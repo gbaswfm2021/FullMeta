@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head>
+  <script type="importmap">{"imports":{"@fullmeta/":"/components/"}}</script>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827"><title>FullMeta | Embedded editor</title>
+  <style>
+    :root{color-scheme:dark;font-family:Inter,"Segoe UI",sans-serif;background:#0b1018;color:#edf4fb}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0b1018;font-size:13px}
+    #editor-host{width:100%;height:100dvh}
+    #editor-host>p{padding:12px;color:#ff8787}
+  </style>
+</head><body>
+  <div id="editor-host"><p role="status">Loading editor…</p></div>
+  <script type="module" src="./runtime/embedded-editor-page.js"></script>
+</body></html>

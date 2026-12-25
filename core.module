@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/components/core",
+  "title": "Core",
+  "type": "object",
+  "x-fullmeta-version": 1,
+  "x-fullmeta-uses": [],
+  "x-fullmeta-native": {
+    "rust": {
+      "fullmeta-core-sdk": "sdk-rust/core",
+      "fullmeta-model-sdk": "sdk-rust/model",
+      "fullmeta-operation-contracts-sdk": "sdk-rust/operation-contracts"
+    }
+  },
+  "x-fullmeta-exports": {
+    "validation": "validation.js",
+    "components": "components.js",
+    "schema": "schema.js",
+    "model": "model-rust/js/api.js",
+    "nativeOperations": "runtime/native-operations.js",
+    "default": "index.js"
+  }
+}

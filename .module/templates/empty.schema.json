@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/components/module/templates/empty.schema.json",
+  "title": "Empty module",
+  "type": "object",
+  "x-fullmeta-schema": "module",
+  "x-fullmeta-uses": [],
+  "x-fullmeta-exports": {}
+}

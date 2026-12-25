@@ -1,0 +1,11 @@
+.fullmeta-panel-editor{width:100%;height:100%;min-height:0}
+.panel-shell [hidden]{display:none!important}
+.panel-shell .document-path{padding:6px 14px;font-size:12px;color:var(--muted);overflow-wrap:anywhere;border-bottom:1px solid var(--border)}
+.panel-shell>.workspace,.panel-shell>.wrap>.workspace{display:grid;min-height:0}
+.panel-shell .workspace>.tree,.panel-shell .right-workspace>section{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto;padding:10px;gap:8px}
+.panel-shell.single-pane[data-workspace-layout="stacked"] .right-workspace{grid-template-rows:minmax(0,1fr)}
+.panel-shell.single-pane[data-workspace-layout="columns"]>.wrap>.workspace{grid-template-columns:minmax(150px,var(--tree-width)) 12px minmax(0,1fr)}
+.panel-shell.single-pane[data-workspace-layout="columns"] .right-workspace>.graphics-panel{grid-column:3}
+.panel-shell>.app-statusbar{line-height:26px;font-size:12px;color:#a5bcd5}
+.panel-shell .app-file-menu-list a{display:block;padding:7px 14px;color:inherit;text-decoration:none}
+.panel-shell .app-file-menu-list a:hover{background:var(--panel2)}

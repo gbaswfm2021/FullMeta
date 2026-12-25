@@ -1,0 +1,70 @@
+{
+  "meshFormat": "fullmeta-v2",
+  "integrationMeasure": {"radiusCoordinate": "y"},
+  "form": {
+    "format": "fullmeta-transient-form/1",
+    "dimension": 2,
+    "fields": [
+      {"id": "P", "components": 1, "unit": "1"},
+      {"id": "U", "components": 2, "unit": "1"}
+    ],
+    "terms": [
+      {"testField": "P", "trialField": "P", "test": "value", "trial": "value", "coefficient": "one", "timeDerivative": "state"},
+      {"testField": "U", "trialField": "U", "test": "value", "trial": "value", "coefficient": "one", "timeDerivative": "state"},
+      {"testField": "P", "trialField": "P", "test": "value", "trial": "gradient", "coefficient": "pAdvection", "timeDerivative": "none"},
+      {"testField": "U", "trialField": "U", "test": "value", "trial": "gradient", "coefficient": "uAdvection", "timeDerivative": "none"},
+      {"testField": "P", "trialField": "U", "test": "value", "trial": "divergence", "coefficient": "c", "timeDerivative": "none"},
+      {"testField": "P", "trialField": "U", "test": "value", "trial": "value", "coefficient": "cylindrical", "timeDerivative": "none"},
+      {"testField": "U", "trialField": "P", "test": "value", "trial": "gradient", "coefficient": "c", "timeDerivative": "none"}
+    ]
+  },
+  "coefficients": {
+    "scalars": {
+      "one": 1,
+      "c": 343,
+      "u0": {"symbol": "meanUx"},
+      "radialGeometry": {"divide": [{"symbol": "c"}, {"symbol": "y"}]}
+    },
+    "matrices": {
+      "pAdvection": {"values": [["u0", 0]]},
+      "uAdvection": {"values": [["u0", 0, 0, 0], [0, 0, "u0", 0]]},
+      "cylindrical": {"values": [[0, "radialGeometry"]]}
+    }
+  },
+  "essentialByType": {
+    "fixedRadial": {"field": "U", "component": 1, "valuePointer": "/value"}
+  },
+  "naturalByType": {
+    "incomingAcoustic": {
+      "inputs": {"incoming": {"path": "/value", "unit": "1"}},
+      "coefficients": {
+        "gain": {"multiply": [0.5, {"add": [343, {"multiply": [-1, {"symbol": "meanUx"}, {"symbol": "nx"}]}]}]},
+        "negativeGain": {"multiply": [-1, {"symbol": "gain"}]}
+      },
+      "matrixTerms": [
+        {"testField": "P", "trialField": "P", "test": "value", "trial": "value", "coefficient": "gain"},
+        {"testField": "P", "trialField": "U", "test": "value", "trial": "normal", "coefficient": "negativeGain"},
+        {"testField": "U", "trialField": "P", "test": "normal", "trial": "value", "coefficient": "negativeGain"},
+        {"testField": "U", "trialField": "U", "test": "normal", "trial": "normal", "coefficient": "gain"}
+      ],
+      "loadTerms": [
+        {"testField": "P", "test": "value", "source": "incoming", "coefficient": "gain"},
+        {"testField": "U", "test": "normal", "source": "incoming", "coefficient": "negativeGain"}
+      ]
+    }
+  },
+  "selectionPlan": {"collections": [
+    {
+      "name": "essential", "path": "/model/physics", "mapSection": "boundarySelections",
+      "kind": "identifiedEntries", "types": ["fixedRadial"], "missing": "error",
+      "disabled": "skip", "duplicates": "keepAll", "declaredTag": "ignore",
+      "coverage": ["assignedInMesh"], "positiveMeshTags": true
+    },
+    {
+      "name": "natural", "path": "/model/physics", "mapSection": "boundarySelections",
+      "kind": "identifiedEntries", "types": ["incomingAcoustic"], "missing": "error",
+      "disabled": "skip", "duplicates": "reject", "declaredTag": "ignore",
+      "coverage": ["assignedInMesh"], "positiveMeshTags": true
+    }
+  ]}
+}

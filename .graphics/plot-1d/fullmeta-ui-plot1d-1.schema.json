@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-fullmeta-schema": "method",
+  "$id": "https://fullmeta.local/ui/fullmeta-ui-plot1d-1.schema.json",
+  "title": "FullMeta UI Plot 1D Data 1",
+  "description": "Method-neutral line-series data accepted by the shared plot1d renderer. Canvas and event handling belong to the host UI.",
+  "type": "object",
+  "required": [
+    "series"
+  ],
+  "properties": {
+    "background": {
+      "type": "string",
+      "description": "Optional CSS color used to clear the plot canvas."
+    },
+    "xAxis": {
+      "$ref": "#/$defs/axis"
+    },
+    "yAxes": {
+      "type": "object",
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/axis"
+        },
+        "right": {
+          "$ref": "#/$defs/axis"
+        }
+      },
+      "additionalProperties": false
+    },
+    "series": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/series"
+      }
+    },
+    "variant": {
+      "enum": [
+        "standard",
+        "complex"
+      ],
+      "default": "standard"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "axis": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "point": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 3,
+      "items": false,
+      "description": "A standard point is [x,y]. A complex point is [x,real,imaginary]."
+    },
+    "series": {
+      "type": "object",
+      "required": [
+        "points"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "points": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "axis": {
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "style": {
+          "enum": [
+            "solid",
+            "dashed",
+            "dotted"
+          ]
+        },
+        "color": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "if": {
+    "required": [
+      "variant"
+    ],
+    "properties": {
+      "variant": {
+        "const": "complex"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "series": {
+        "items": {
+          "properties": {
+            "points": {
+              "items": {
+                "minItems": 3
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "series": {
+        "items": {
+          "properties": {
+            "points": {
+              "items": {
+                "maxItems": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

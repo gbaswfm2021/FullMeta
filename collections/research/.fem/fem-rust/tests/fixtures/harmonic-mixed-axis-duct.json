@@ -1,0 +1,78 @@
+{
+  "preparedMixedHarmonic": {
+    "characteristics": {
+      "meshFormat": "fullmeta-v2",
+      "integrationMeasure": {"radiusCoordinate": "y"},
+      "form": {
+        "format": "fullmeta-transient-form/1",
+        "dimension": 2,
+        "fields": [
+          {"id": "A", "components": 1, "unit": "1"},
+          {"id": "B", "components": 1, "unit": "1"},
+          {"id": "V", "components": 1, "unit": "1"},
+          {"id": "S", "components": 1, "unit": "1"}
+        ],
+        "terms": [
+          {"testField": "A", "trialField": "A", "test": "value", "trial": "value", "coefficient": "one", "timeDerivative": "state"},
+          {"testField": "B", "trialField": "B", "test": "value", "trial": "value", "coefficient": "one", "timeDerivative": "state"},
+          {"testField": "V", "trialField": "V", "test": "value", "trial": "value", "coefficient": "one", "timeDerivative": "state"},
+          {"testField": "S", "trialField": "S", "test": "value", "trial": "value", "coefficient": "one", "timeDerivative": "state"},
+          {"testField": "A", "trialField": "A", "test": "value", "trial": "gradient", "coefficient": "axialPositive", "timeDerivative": "none"},
+          {"testField": "B", "trialField": "B", "test": "value", "trial": "gradient", "coefficient": "axialNegative", "timeDerivative": "none"},
+          {"testField": "A", "trialField": "V", "test": "value", "trial": "gradient", "coefficient": "radialHalf", "timeDerivative": "none"},
+          {"testField": "B", "trialField": "V", "test": "value", "trial": "gradient", "coefficient": "radialHalf", "timeDerivative": "none"},
+          {"testField": "A", "trialField": "V", "test": "value", "trial": "value", "coefficient": "radialGeometry", "timeDerivative": "none"},
+          {"testField": "B", "trialField": "V", "test": "value", "trial": "value", "coefficient": "radialGeometry", "timeDerivative": "none"},
+          {"testField": "V", "trialField": "A", "test": "value", "trial": "gradient", "coefficient": "radialFull", "timeDerivative": "none"},
+          {"testField": "V", "trialField": "B", "test": "value", "trial": "gradient", "coefficient": "radialFull", "timeDerivative": "none"}
+        ]
+      },
+      "coefficients": {
+        "scalars": {
+          "one": 1,
+          "c": 343,
+          "minusC": {"multiply": [-1, {"symbol": "c"}]},
+          "halfC": {"multiply": [0.5, {"symbol": "c"}]},
+          "radialGeometry": {"divide": [{"symbol": "halfC"}, {"symbol": "y"}]}
+        },
+        "matrices": {
+          "axialPositive": {"values": [["c", 0]]},
+          "axialNegative": {"values": [["minusC", 0]]},
+          "radialHalf": {"values": [[0, "halfC"]]},
+          "radialFull": {"values": [[0, "c"]]}
+        }
+      },
+      "essentialByType": {
+        "incomingA": {"field": "A", "component": 0, "valuePointer": "/value"},
+        "incomingB": {"field": "B", "component": 0, "valuePointer": "/value"},
+        "fixedRadial": {"field": "V", "component": 0, "valuePointer": "/value"}
+      },
+      "selectionPlan": {"collections": [{
+        "name": "essential", "path": "/model/physics", "mapSection": "boundarySelections",
+        "kind": "identifiedEntries", "types": ["incomingA", "incomingB", "fixedRadial"],
+        "missing": "error", "disabled": "skip", "duplicates": "keepAll", "declaredTag": "ignore",
+        "coverage": ["assignedInMesh"], "positiveMeshTags": true
+      }]}
+    }
+  },
+  "resultPlans": {
+    "characteristics": {
+      "document": {"object": {
+        "schema": {"literal": "fullmeta-test-harmonic-duct/1"},
+        "frequencyHz": {"input": "frequency"},
+        "nodes": {"input": "nodes"},
+        "triangles": {"input": "cells"},
+        "fields": {"object": {
+          "A": {"field": {"input": "A", "unit": "1", "source": "solved"}},
+          "B": {"field": {"input": "B", "unit": "1", "source": "solved"}},
+          "V": {"field": {"input": "V", "unit": "1", "source": "solved"}},
+          "S": {"field": {"input": "S", "unit": "1", "source": "solved"}}
+        }}
+      }},
+      "csv": [
+        {"header": "frequency_Hz", "input": "frequency", "format": "fixed"},
+        {"header": "residual", "input": "solverResidual", "format": "scientific"}
+      ]
+    }
+  }
+}

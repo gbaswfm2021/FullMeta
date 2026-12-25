@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/contracts/native-operation-tools.generated.schema.json",
+  "x-fullmeta-schema": "method",
+  "title": "Generated native operation tool inputs",
+  "$comment": "Source exact-byte SHA256 6aa5d0aaac8105292e0f4477a68afe5f4ead4b002da8e5f5e8093a90a307dd68. Input schemas are descriptors, not executable authorization.",
+  "$defs": {}
+}

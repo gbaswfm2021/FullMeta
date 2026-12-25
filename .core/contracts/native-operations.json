@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/contracts/native-operations.json",
+  "format": "fullmeta-native-operations/1",
+  "operations": {},
+  "$defs": {}
+}

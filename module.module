@@ -1,0 +1,2657 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/components/module",
+  "title": "Module",
+  "type": "object",
+  "x-fullmeta-version": 1,
+  "x-fullmeta-uses": [
+    "core"
+  ],
+  "x-fullmeta-widgets": [
+    {
+      "id": "candidateDialog",
+      "label": "Candidate dialog",
+      "module": "model-editor/candidate-dialog.js",
+      "category": "component",
+      "exports": [
+        "draftProperty",
+        "withDraftProperty",
+        "CandidateField",
+        "CandidateRows",
+        "SchemaCandidateDialog",
+        "createCandidateDialog"
+      ]
+    },
+    {
+      "id": "dialogControls",
+      "label": "Dialog controls",
+      "module": "model-editor/bulk-dialog-controls.js",
+      "category": "component",
+      "exports": [
+        "cleanBulkData",
+        "bulkState",
+        "updateBulkState",
+        "sameBulkValue",
+        "bulkPointer",
+        "DialogField",
+        "BulkText",
+        "BulkSelect",
+        "BulkToggle",
+        "BulkButton"
+      ]
+    },
+    {
+      "id": "schemaPathPicker",
+      "label": "Schema path picker",
+      "module": "shared/schema-authoring-path-picker.js",
+      "category": "component",
+      "exports": [
+        "SchemaAuthoringPathPicker",
+        "createSchemaAuthoringPathPicker",
+        "schemaAuthoringPathEntries",
+        "schemaAuthoringPathRepresentations"
+      ]
+    },
+    {
+      "id": "dialogContent",
+      "label": "Dialog content",
+      "module": "shared/dialog-content.js",
+      "category": "component",
+      "exports": [
+        "DialogContent"
+      ]
+    },
+    {
+      "id": "annotationEditor",
+      "label": "Annotation editor",
+      "module": "annotation-editor/widget.js",
+      "category": "component",
+      "exports": [
+        "AnnotationControl",
+        "WidgetAnnotationEditor",
+        "renderWidgetAnnotationEditor",
+        "matchesDesignCondition",
+        "annotationRow",
+        "adoptAnnotationRows"
+      ]
+    },
+    {
+      "id": "settingRow",
+      "label": "Setting row",
+      "module": "shared/react/setting-row.js",
+      "category": "component",
+      "exports": [
+        "SettingRow"
+      ]
+    },
+    {
+      "id": "contextMenu",
+      "label": "Context menu",
+      "module": "menus/context-menu.js",
+      "category": "component",
+      "exports": [
+        "useContextMenu"
+      ]
+    },
+    {
+      "id": "filePicker",
+      "label": "File picker",
+      "module": "shared/file-picker/file-picker.js",
+      "category": "component",
+      "exports": [
+        "WorkspaceFilePicker",
+        "WorkspaceFileButton",
+        "createWorkspaceFilePicker",
+        "validateWorkspacePickerState",
+        "canonicalWorkspacePath"
+      ]
+    },
+    {
+      "id": "structuredValueEditor",
+      "label": "Structured value editor",
+      "module": "shared/structured-value-editor.js",
+      "category": "component",
+      "exports": [
+        "StructuredValueEditor",
+        "mountStructuredValueEditor",
+        "readStructuredValueDraft",
+        "structuredValueDraft",
+        "validateStructuredValueDraftShape"
+      ]
+    },
+    {
+      "id": "collectionControls",
+      "label": "Collection controls",
+      "module": "shared/react/collection-controls.js",
+      "category": "component",
+      "exports": [
+        "RowMoveControls",
+        "ChoiceRowActions",
+        "CollectionError",
+        "CollectionRowMove",
+        "CollectionButton",
+        "collectionCommand",
+        "collectionFieldChange"
+      ]
+    },
+    {
+      "id": "quantityValueControl",
+      "label": "Quantity value control",
+      "module": "shared/quantity-value-control.js",
+      "category": "component",
+      "exports": [
+        "QuantityValueControl",
+        "createQuantityValueControl"
+      ]
+    },
+    {
+      "id": "markdown",
+      "label": "Markdown",
+      "module": "documentation/widget.js",
+      "category": "component",
+      "exports": [
+        "DocumentationMarkdown",
+        "documentationViewerUrl"
+      ]
+    },
+    {
+      "id": "standardMenus",
+      "label": "Standard menus",
+      "module": "menus/standard-menus.js",
+      "category": "component",
+      "exports": [
+        "EditMenu",
+        "ComputeMenu",
+        "HelpMenu",
+        "HelpDialog",
+        "HelpContent",
+        "RecommendedApplicationsContent",
+        "RecommendedVersionsContent"
+      ]
+    },
+    {
+      "id": "panelEditor",
+      "label": "Panel editor",
+      "module": "panel-editor/widget.js",
+      "category": "component",
+      "exports": [
+        "mountEditor"
+      ],
+      "editor": {
+        "mount": "mountEditor",
+        "options": {
+          "type": "object",
+          "required": [
+            "content"
+          ],
+          "properties": {
+            "content": {
+              "type": "string"
+            },
+            "layout": {
+              "type": "string",
+              "enum": [
+                "stacked",
+                "columns"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    {
+      "id": "documentResources",
+      "label": "Document Resources",
+      "module": "widgets/document-resources/widget.js",
+      "exports": [
+        "declaredDocumentWidgets",
+        "documentWidgetAtPath",
+        "documentValueAtPath",
+        "mountDocumentWidgetIndex",
+        "DocumentResources",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "component",
+      "presentation": true
+    },
+    {
+      "id": "dynamicPropertySet",
+      "label": "Dynamic Property Set",
+      "module": "widgets/dynamic-property-set/widget.js",
+      "exports": [
+        "dynamicPropertySetDesignLabel",
+        "renderDynamicPropertySetDesignEditor",
+        "renderDynamicPropertySet",
+        "validateDynamicPropertySetAnnotation",
+        "DynamicPropertySet",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderDynamicPropertySet"
+      },
+      "authoring": {
+        "render": "renderDynamicPropertySetDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-dynamicPropertySet",
+            "authoring": {
+              "fields": [
+                {
+                  "key": "source",
+                  "label": "Property source",
+                  "required": true
+                },
+                {
+                  "key": "groupLabel",
+                  "label": "Property group label"
+                },
+                {
+                  "key": "emptyMessage",
+                  "label": "Empty message"
+                }
+              ],
+              "heading": "Dynamic property set",
+              "label": "Dynamic property set",
+              "mode": "annotationForm",
+              "validationContract": "fullmeta-ui-dynamicPropertySet-1.schema.json"
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "requiresEmptyUiGroup": true,
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "dynamicPropertySet"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "jsonChoiceTable",
+      "label": "Json Choice Table",
+      "module": "widgets/json-choice-table/widget.js",
+      "exports": [
+        "createJsonChoiceTable",
+        "JsonChoiceTable",
+        "Widget",
+        "createJsonChoiceDraft",
+        "jsonChoiceTypes",
+        "mountWidget"
+      ],
+      "category": "component",
+      "presentation": true
+    },
+    {
+      "id": "keyedChoiceMatrix",
+      "label": "Keyed Choice Matrix",
+      "module": "widgets/keyed-choice-matrix/widget.js",
+      "exports": [
+        "keyedChoiceMatrixDesignLabel",
+        "renderKeyedChoiceMatrixDesignEditor",
+        "keyedChoiceValues",
+        "renderKeyedChoiceMatrix",
+        "applyKeyedChoiceMatrixChange",
+        "applyKeyedChoiceMatrixAction",
+        "validateKeyedChoiceMatrixAnnotation",
+        "KeyedChoiceMatrix",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderKeyedChoiceMatrix"
+      },
+      "authoring": {
+        "render": "renderKeyedChoiceMatrixDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-keyedChoiceMatrix",
+            "authoring": {
+              "fields": [
+                {
+                  "key": "choiceSource",
+                  "label": "Choice source",
+                  "properties": [
+                    {
+                      "key": "valueProperty",
+                      "label": "Value property",
+                      "omitWhenFocused": true
+                    },
+                    {
+                      "advancedWhenFocused": true,
+                      "key": "schemaFilter",
+                      "label": "Filter records by schema annotation",
+                      "summary": "Filter choices by model context (optional)",
+                      "type": "schemaFilter"
+                    }
+                  ],
+                  "required": true,
+                  "scopes": [
+                    "root",
+                    "document",
+                    "model",
+                    "component",
+                    "engine",
+                    "runtime"
+                  ],
+                  "type": "source"
+                },
+                {
+                  "key": "choiceKeyProperty",
+                  "label": "Choice key property",
+                  "required": true
+                },
+                {
+                  "key": "valueMapProperty",
+                  "label": "Value map property",
+                  "required": true
+                },
+                {
+                  "key": "omittedValue",
+                  "label": "Omitted value",
+                  "required": true
+                },
+                {
+                  "key": "choiceLabels",
+                  "label": "Choice labels",
+                  "type": "stringMap"
+                },
+                {
+                  "key": "addLabel",
+                  "label": "Add row button"
+                },
+                {
+                  "key": "removeLabel",
+                  "label": "Remove row button"
+                },
+                {
+                  "advanced": true,
+                  "key": "choiceLabelTemplate",
+                  "label": "Choice label template"
+                },
+                {
+                  "advanced": true,
+                  "key": "rowLabelTemplate",
+                  "label": "Row label template"
+                },
+                {
+                  "advanced": true,
+                  "key": "removeAriaLabelTemplate",
+                  "label": "Remove accessibility label template"
+                },
+                {
+                  "advanced": true,
+                  "key": "choiceAriaLabelTemplate",
+                  "label": "Choice accessibility label template"
+                },
+                {
+                  "advanced": true,
+                  "key": "choiceSetProperty",
+                  "label": "Choice set property"
+                },
+                {
+                  "advanced": true,
+                  "key": "choiceSetsByValue",
+                  "label": "Choice sets by value",
+                  "type": "stringListMap"
+                },
+                {
+                  "advanced": true,
+                  "key": "initialChoiceByValue",
+                  "label": "Initial choice by value",
+                  "type": "initialChoice"
+                },
+                {
+                  "advanced": true,
+                  "key": "initialChoiceValue",
+                  "label": "Initial choice value"
+                },
+                {
+                  "advanced": true,
+                  "key": "candidateLimit",
+                  "label": "Candidate limit",
+                  "type": "integer"
+                },
+                {
+                  "advanced": true,
+                  "key": "noChoicesMessage",
+                  "label": "No choices message"
+                },
+                {
+                  "advanced": true,
+                  "key": "noUniqueChoiceMessage",
+                  "label": "No unique choice message"
+                },
+                {
+                  "advanced": true,
+                  "key": "missingChoiceLabel",
+                  "label": "Missing choice label"
+                },
+                {
+                  "advanced": true,
+                  "key": "missingChoiceLabelTemplate",
+                  "label": "Missing choice label template"
+                },
+                {
+                  "advanced": true,
+                  "key": "choiceHelp",
+                  "label": "Choice help"
+                },
+                {
+                  "advanced": true,
+                  "key": "summaryLabelTemplate",
+                  "label": "Summary label template"
+                },
+                {
+                  "advanced": true,
+                  "key": "summaryHelp",
+                  "label": "Summary help"
+                },
+                {
+                  "advanced": true,
+                  "key": "summaryCodes",
+                  "label": "Summary codes",
+                  "type": "stringMap"
+                },
+                {
+                  "advanced": true,
+                  "key": "helpText",
+                  "label": "Help text"
+                },
+                {
+                  "advanced": true,
+                  "key": "changeMessage",
+                  "label": "Change message"
+                },
+                {
+                  "advanced": true,
+                  "key": "addMessage",
+                  "label": "Add message"
+                },
+                {
+                  "advanced": true,
+                  "key": "removeKeyMessage",
+                  "label": "Remove key message"
+                },
+                {
+                  "advanced": true,
+                  "key": "minimumRowsMessage",
+                  "label": "Minimum rows message"
+                },
+                {
+                  "advanced": true,
+                  "key": "maximumRowsMessage",
+                  "label": "Maximum rows message"
+                }
+              ],
+              "heading": "Keyed choice matrix",
+              "label": "Keyed choice matrix",
+              "mode": "annotationForm",
+              "ownedUiAnnotations": [
+                "choiceLabels"
+              ],
+              "validationContract": "fullmeta-ui-keyedChoiceMatrix-1.schema.json"
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "requiresEmptyUiGroup": true,
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "keyedChoiceMatrix"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "modelEditorBehavior",
+      "label": "Model Editor Behavior",
+      "module": "model-editor-behavior/widget.js",
+      "exports": [
+        "createActions",
+        "bindRegisteredActions",
+        "modelEditorUiIssues",
+        "modelEditorPathMatches",
+        "modelEditorSelectionHasRole",
+        "modelEditorSelectionMatches",
+        "modelEditorActionBindings",
+        "modelEditorSelectionPanels",
+        "modelEditorUnitChoices",
+        "modelEditorScenarioId",
+        "modelEditorScenario",
+        "modelEditorScenarioDimension",
+        "modelEditorNewModelChoices",
+        "modelEditorGraphicsComponentId",
+        "modelEditorNotes",
+        "modelEditorNote",
+        "modelEditorTitle",
+        "runCommandPreview",
+        "runStorageCleanup",
+        "runStreamAction"
+      ],
+      "category": "component",
+      "provider": {
+        "kind": "behavior"
+      }
+    },
+    {
+      "id": "quantity",
+      "label": "Quantity",
+      "module": "widgets/quantity/widget.js",
+      "exports": [
+        "quantityDesignLabel",
+        "renderQuantityDesignEditor",
+        "renderQuantity",
+        "renderQuantityUnitControl",
+        "validateQuantityAnnotation",
+        "Quantity",
+        "QuantityUnitControl",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderQuantity"
+      },
+      "authoring": {
+        "render": "renderQuantityDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-quantity",
+            "authoring": {
+              "advancedHeading": "Field behavior",
+              "defaultValue": {
+                "clearLabel": "Clear default",
+                "control": "quantityValue",
+                "controlLabel": "Default quantity",
+                "defaultUnitFromAnnotation": "defaultUnit",
+                "heading": "Default value",
+                "hideWhenInheritedWithoutLocalValue": true,
+                "key": "default",
+                "label": "Quantity default",
+                "position": "beforeAnnotation",
+                "unitChoices": {
+                  "merge": "intersection",
+                  "schemaProperty": "unit"
+                },
+                "validationMessage": "Complete the quantity default expression and unit, or clear it."
+              },
+              "fields": [
+                {
+                  "key": "unitReadOnly",
+                  "label": "Unit read only",
+                  "type": "boolean"
+                },
+                {
+                  "key": "unitGroup",
+                  "label": "Unit group"
+                },
+                {
+                  "key": "defaultUnit",
+                  "label": "Default unit"
+                },
+                {
+                  "advanced": true,
+                  "key": "hidden",
+                  "label": "Hidden in the model editor",
+                  "type": "boolean"
+                },
+                {
+                  "advanced": true,
+                  "key": "optionalToggleLabel",
+                  "label": "Optional toggle label"
+                },
+                {
+                  "addLabel": "Add property",
+                  "advanced": true,
+                  "key": "createWithProperties",
+                  "label": "Create with properties",
+                  "type": "stringList"
+                },
+                {
+                  "addLabel": "Add property",
+                  "advanced": true,
+                  "key": "clearWithProperties",
+                  "label": "Clear with properties",
+                  "type": "stringList"
+                }
+              ],
+              "heading": "UI annotations",
+              "label": "Quantity",
+              "mode": "annotationForm",
+              "validationContract": "fullmeta-ui-quantity-1.schema.json",
+              "ownedUiAnnotations": [
+                "hidden",
+                "optionalToggleLabel",
+                "createWithProperties",
+                "clearWithProperties"
+              ]
+            },
+            "context": "schemaWidget",
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "quantity"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "quantityVector",
+      "label": "Quantity Vector",
+      "module": "widgets/quantity-vector/widget.js",
+      "exports": [
+        "mountQuantityVectorDefaultEditor",
+        "quantityVectorDesignLabel",
+        "renderQuantityVectorDesignEditor",
+        "renderQuantityVector",
+        "initialQuantityVectorValue",
+        "validateQuantityVectorAnnotation",
+        "QuantityVector",
+        "QuantityVectorDefaultEditor",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderQuantityVector"
+      },
+      "authoring": {
+        "render": "renderQuantityVectorDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-quantityVector",
+            "authoring": {
+              "annotationLabel": "Quantity vector",
+              "arrayTable": {
+                "ariaLabel": "Quantity vector labels and default values",
+                "clearDefault": "Clear default",
+                "columns": [
+                  {
+                    "ariaLabelTemplate": "Component {index} label",
+                    "cell": "rowHeader",
+                    "control": "text",
+                    "source": "rowLabel"
+                  },
+                  {
+                    "ariaLabelTemplate": "Component {index} default",
+                    "control": "quantityValue",
+                    "source": "defaultValue"
+                  }
+                ],
+                "defaultValidationMessage": "Complete the quantity vector default from the first component, or clear it.",
+                "defaultValueFields": [
+                  {
+                    "required": true,
+                    "targetProperty": "expression",
+                    "type": "string",
+                    "valueKey": "expression"
+                  },
+                  {
+                    "choicesSource": "itemSchema",
+                    "controlOption": "allowedUnits",
+                    "required": true,
+                    "targetProperty": "unit",
+                    "type": "string",
+                    "valueKey": "unit"
+                  }
+                ],
+                "defaultValueKey": "default",
+                "heading": "Default values",
+                "labelsValidationMessage": "Each quantity vector component needs a nonempty label.",
+                "maximumEditableItems": 32,
+                "minimumItemsFallback": 1,
+                "omitAnnotationKeysWhenSaving": [
+                  "label"
+                ],
+                "rowLabelsKey": "componentLabels"
+              },
+              "defaultLabel": "Quantity vector default",
+              "labels": {
+                "applyVariant": "Apply variant values",
+                "componentsHeading": "Components",
+                "incompleteVariant": "Fill every component expression for this default.",
+                "saveSource": "Save applied source document",
+                "variantComponentInitial": "{variant} {component} initial",
+                "variantHeading": "Field defaults by variant",
+                "variantNote": "Each default is declared on this field in its source schema. Existing model values are unchanged.",
+                "variantSelector": "Variant",
+                "variantTable": "Quantity vector initial expressions by variant"
+              },
+              "messages": {
+                "appliedStatus": "Applied field defaults in {file}. Save to keep the change.",
+                "savedStatus": "Saved {file}.",
+                "unchangedStatus": "{file} has no new changes to save."
+              },
+              "mode": "configuredArray",
+              "validationContract": "fullmeta-ui-quantityVector-1.schema.json",
+              "variantEditor": {
+                "componentKeyPath": [
+                  "key"
+                ],
+                "componentLabelPath": [
+                  "label"
+                ],
+                "componentsPath": [
+                  "components"
+                ],
+                "control": "quantityValue",
+                "copyKeys": {
+                  "appliedStatus": "appliedMessage",
+                  "applyVariant": "applyLabel",
+                  "incompleteVariant": "incompleteMessage",
+                  "saveSource": "saveLabel",
+                  "savedStatus": "savedMessage",
+                  "variantComponentInitial": "componentAriaLabelTemplate",
+                  "variantHeading": "heading",
+                  "variantNote": "note",
+                  "variantSelector": "selectorLabel",
+                  "variantTable": "tableAriaLabel"
+                },
+                "copyPath": [
+                  "x-fullmeta-ui-program",
+                  "componentVariantCopy"
+                ],
+                "defaultPath": [
+                  "default"
+                ],
+                "fieldWrites": [
+                  {
+                    "required": true,
+                    "targetProperty": "expression",
+                    "type": "string",
+                    "valueKey": "expression",
+                    "writePolicy": "replace"
+                  },
+                  {
+                    "componentFallbackPath": [
+                      "unit"
+                    ],
+                    "required": true,
+                    "targetProperty": "unit",
+                    "type": "string",
+                    "valueKey": "unit",
+                    "writePolicy": "ifMissing"
+                  }
+                ],
+                "fields": [
+                  {
+                    "control": "text",
+                    "key": "componentSource",
+                    "label": "Component source"
+                  },
+                  {
+                    "control": "checkbox",
+                    "key": "unitReadOnly",
+                    "label": "Use the component's declared unit"
+                  }
+                ],
+                "initialValueFields": [
+                  {
+                    "path": [
+                      "expressions"
+                    ],
+                    "source": "variantKeyed",
+                    "valueKey": "expression"
+                  },
+                  {
+                    "path": [
+                      "unit"
+                    ],
+                    "source": "component",
+                    "valueKey": "unit"
+                  }
+                ],
+                "providerExport": "quantityVectorDesignerVariants",
+                "providerModulePath": [
+                  "x-fullmeta-ui-program",
+                  "componentSourceModule"
+                ],
+                "sourceKey": "componentSource",
+                "sourceRequiredMessage": "Choose a nonempty component source.",
+                "unitReadOnly": true,
+                "valueShape": "object",
+                "variantLabelPath": [
+                  "label"
+                ]
+              }
+            },
+            "context": "schemaWidget",
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "rawAnnotationPlacement": "otherFields",
+            "requiresAny": [
+              "componentLabels",
+              "componentSource"
+            ],
+            "schemaLayout": "array",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "quantityVector"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "referenceSelector",
+      "label": "Reference Selector",
+      "module": "widgets/reference-selector/widget.js",
+      "exports": [
+        "referenceSelectorDesignLabel",
+        "renderReferenceSelectorDesignEditor",
+        "referenceFilterDraft",
+        "referenceTargetSchemaFromDraft",
+        "createReferenceFilterEditor",
+        "renderReferenceSelector",
+        "validateReferenceSelectorAnnotation",
+        "validateReferenceSelectorOptions",
+        "ReferenceFilterEditor",
+        "ReferenceSelector",
+        "Widget",
+        "mountWidget",
+        "referenceFilterDraftAfterCommand"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderReferenceSelector"
+      },
+      "authoring": {
+        "render": "renderReferenceSelectorDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-referenceSelector",
+            "authoring": {
+              "fields": [
+                {
+                  "key": "maxVisibleOptions",
+                  "label": "Maximum visible options",
+                  "maximum": 20,
+                  "minimum": 2,
+                  "type": "integer",
+                  "validationMessage": "Maximum visible options must be between 2 and 20."
+                },
+                {
+                  "key": "emptyMessage",
+                  "label": "Empty message"
+                }
+              ],
+              "heading": "Reference selector",
+              "label": "Reference selector",
+              "mode": "annotationForm",
+              "validationContract": "fullmeta-ui-referenceSelector-1.schema.json"
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "referenceSelector"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "relatedFields",
+      "label": "Related Fields",
+      "module": "widgets/related-fields/widget.js",
+      "exports": [
+        "relatedFieldsDesignLabel",
+        "renderRelatedFieldsDesignEditor",
+        "renderRelatedFields",
+        "validateRelatedFieldsAnnotation",
+        "RelatedFields",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderRelatedFields"
+      },
+      "authoring": {
+        "render": "renderRelatedFieldsDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-relatedFields",
+            "authoring": {
+              "fields": [
+                {
+                  "key": "siblings",
+                  "label": "Sibling fields",
+                  "required": true,
+                  "type": "siblings"
+                }
+              ],
+              "heading": "Related fields",
+              "label": "Related fields",
+              "mode": "annotationForm",
+              "validationContract": "fullmeta-ui-relatedFields-1.schema.json"
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "requiresEmptyUiGroup": true,
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "relatedFields"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "repeatableChoiceTable",
+      "label": "Repeatable Choice Table",
+      "module": "widgets/repeatable-choice-table/widget.js",
+      "exports": [
+        "repeatableChoiceTableDesignLabel",
+        "renderRepeatableChoiceTableDesignEditor",
+        "renderRepeatableChoiceTable",
+        "validateRepeatableChoiceTableAnnotation",
+        "RepeatableChoiceTable",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderRepeatableChoiceTable"
+      },
+      "authoring": {
+        "render": "renderRepeatableChoiceTableDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-repeatableChoiceTable",
+            "authoring": {
+              "fields": [
+                {
+                  "key": "choiceSource",
+                  "label": "Choice source",
+                  "properties": [
+                    {
+                      "key": "valueProperty",
+                      "label": "Value property"
+                    }
+                  ],
+                  "required": true,
+                  "type": "source"
+                },
+                {
+                  "key": "choiceValueProperty",
+                  "label": "Choice value property"
+                },
+                {
+                  "key": "choiceAssignments",
+                  "label": "Choice assignments",
+                  "type": "stringMap"
+                },
+                {
+                  "key": "uniqueBy",
+                  "label": "Unique row property"
+                },
+                {
+                  "key": "labels",
+                  "label": "Column labels",
+                  "type": "stringMap"
+                },
+                {
+                  "key": "addLabel",
+                  "label": "Add row button"
+                },
+                {
+                  "key": "removeLabel",
+                  "label": "Remove row button"
+                },
+                {
+                  "advanced": true,
+                  "key": "generatedIdProperty",
+                  "label": "Generated ID property"
+                },
+                {
+                  "advanced": true,
+                  "key": "generatedIdTemplate",
+                  "label": "Generated ID template"
+                },
+                {
+                  "advanced": true,
+                  "key": "generatedIdPrefix",
+                  "label": "Generated ID prefix"
+                },
+                {
+                  "advanced": true,
+                  "key": "rowDefaults",
+                  "label": "Row defaults",
+                  "type": "typedMap"
+                },
+                {
+                  "advanced": true,
+                  "key": "siblingMirrors",
+                  "label": "Sibling mirrors",
+                  "type": "stringMap"
+                },
+                {
+                  "advanced": true,
+                  "key": "choiceLabelTemplate",
+                  "label": "Choice label template"
+                },
+                {
+                  "advanced": true,
+                  "key": "choiceDescriptionTemplate",
+                  "label": "Choice description template"
+                },
+                {
+                  "advanced": true,
+                  "key": "rowLabelTemplate",
+                  "label": "Row label template"
+                },
+                {
+                  "advanced": true,
+                  "key": "removeAriaLabelTemplate",
+                  "label": "Remove accessibility label template"
+                },
+                {
+                  "advanced": true,
+                  "key": "ariaLabel",
+                  "label": "Table accessibility label"
+                },
+                {
+                  "advanced": true,
+                  "key": "helpText",
+                  "label": "Help text"
+                },
+                {
+                  "advanced": true,
+                  "key": "emptyMessage",
+                  "label": "Empty message"
+                },
+                {
+                  "advanced": true,
+                  "key": "noChoicesMessage",
+                  "label": "No choices message"
+                },
+                {
+                  "advanced": true,
+                  "key": "noUniqueChoiceMessage",
+                  "label": "No unique choice message"
+                },
+                {
+                  "advanced": true,
+                  "key": "noAvailableChoicesMessage",
+                  "label": "No available choices message"
+                },
+                {
+                  "advanced": true,
+                  "key": "invalidChoiceMessage",
+                  "label": "Invalid choice message"
+                },
+                {
+                  "advanced": true,
+                  "key": "duplicateChoiceMessage",
+                  "label": "Duplicate choice message"
+                },
+                {
+                  "advanced": true,
+                  "key": "changeMessage",
+                  "label": "Change message"
+                },
+                {
+                  "advanced": true,
+                  "key": "removeMessage",
+                  "label": "Remove message"
+                },
+                {
+                  "advanced": true,
+                  "key": "minimumRowsMessage",
+                  "label": "Minimum rows message"
+                },
+                {
+                  "advanced": true,
+                  "key": "maximumRowsMessage",
+                  "label": "Maximum rows message"
+                },
+                {
+                  "advanced": true,
+                  "key": "addMessage",
+                  "label": "Add message"
+                },
+                {
+                  "advanced": true,
+                  "key": "addMessageTemplate",
+                  "label": "Add message template"
+                }
+              ],
+              "heading": "Repeatable choice table",
+              "label": "Repeatable choice table",
+              "mode": "annotationForm",
+              "ownedUiAnnotations": [
+                "labels"
+              ],
+              "validationContract": "fullmeta-ui-repeatableChoiceTable-1.schema.json"
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "requiresEmptyUiGroup": true,
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "repeatableChoiceTable"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "scan",
+      "label": "Scan",
+      "module": "widgets/scan/widget.js",
+      "exports": [
+        "scanModeValue",
+        "initialScanValues",
+        "applyScanChange",
+        "applyScanAction",
+        "scanDesignLabel",
+        "renderScanDesignEditor",
+        "renderScanRow",
+        "renderScan",
+        "scanFieldSchema",
+        "scanRowConfiguration",
+        "scanModes",
+        "scanModesForSchema",
+        "scanChoiceRecords",
+        "scanChoiceValue",
+        "scanChoiceLabel",
+        "scanFallbackQuantity",
+        "validateScanAnnotation",
+        "Scan",
+        "ScanRowCells",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderScan"
+      },
+      "authoring": {
+        "render": "renderScanDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-scan",
+            "authoring": {
+              "fields": [
+                {
+                  "entries": [
+                    [
+                      "parameterAriaLabelTemplate",
+                      "Choice accessibility label"
+                    ],
+                    [
+                      "valueRemoveAriaLabelTemplate",
+                      "Remove value accessibility label"
+                    ],
+                    [
+                      "removeValue",
+                      "Remove value button"
+                    ],
+                    [
+                      "addValuesTemplate",
+                      "Add value button template"
+                    ]
+                  ],
+                  "group": "labels",
+                  "key": "labels",
+                  "label": "Action labels",
+                  "type": "namedLabels"
+                },
+                {
+                  "defaultScope": "model",
+                  "group": "bindings",
+                  "key": "choiceSource",
+                  "label": "Choice source",
+                  "pathLabel": "Choice path",
+                  "pathMinimumItems": 1,
+                  "pathSegmentLabel": "Choice path segment",
+                  "required": true,
+                  "requiredMessage": "Choose a source scope and path, and complete the scan property bindings.",
+                  "scopeLabel": "Choice scope",
+                  "scopes": [
+                    "root",
+                    "document",
+                    "model",
+                    "component",
+                    "engine",
+                    "runtime"
+                  ],
+                  "type": "source",
+                  "validationMessage": "Choose a source scope and path, and complete the scan property bindings."
+                },
+                {
+                  "group": "bindings",
+                  "key": "choiceValueProperty",
+                  "label": "Choice value property",
+                  "required": true,
+                  "requiredMessage": "Choose a source scope and path, and complete the scan property bindings."
+                },
+                {
+                  "group": "bindings",
+                  "key": "rowChoiceProperty",
+                  "label": "Row choice property",
+                  "required": true,
+                  "requiredMessage": "Choose a source scope and path, and complete the scan property bindings."
+                },
+                {
+                  "group": "bindings",
+                  "key": "rowValuesProperty",
+                  "label": "Row values property",
+                  "required": true,
+                  "requiredMessage": "Choose a source scope and path, and complete the scan property bindings."
+                },
+                {
+                  "group": "bindings",
+                  "key": "sourceExpressionProperty",
+                  "label": "Source expression property (optional)"
+                },
+                {
+                  "group": "bindings",
+                  "key": "sourceUnitProperty",
+                  "label": "Source unit property (optional)"
+                },
+                {
+                  "group": "bindings",
+                  "key": "choiceLabelTemplate",
+                  "label": "Choice label template (optional)"
+                }
+              ],
+              "groups": [
+                {
+                  "heading": "Scan labels",
+                  "key": "labels"
+                },
+                {
+                  "heading": "Scan source and bindings",
+                  "key": "bindings"
+                }
+              ],
+              "label": "Scan",
+              "mode": "annotationForm",
+              "validationContract": "fullmeta-ui-scan-1.schema.json",
+              "ownedUiAnnotations": [
+                "labels"
+              ]
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "requiresEmptyUiGroup": true,
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "scan"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "scanTable",
+      "label": "Scan Table",
+      "module": "widgets/scan-table/widget.js",
+      "exports": [
+        "applyScanTableChange",
+        "applyScanTableAction",
+        "scanTableDesignLabel",
+        "renderScanTableDesignEditor",
+        "renderScanTable",
+        "validateScanTableAnnotation",
+        "ScanTable",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderScanTable"
+      },
+      "authoring": {
+        "render": "renderScanTableDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-scanTable",
+            "authoring": {
+              "fields": [
+                {
+                  "entries": [
+                    [
+                      "addParameter",
+                      "Add row button"
+                    ],
+                    [
+                      "removeParameter",
+                      "Remove row button"
+                    ],
+                    [
+                      "parameterRemoveAriaLabelTemplate",
+                      "Remove row accessibility label"
+                    ]
+                  ],
+                  "key": "labels",
+                  "label": "Action labels",
+                  "type": "namedLabels"
+                }
+              ],
+              "heading": "Scan table labels",
+              "label": "Scan table",
+              "mode": "annotationForm",
+              "ownedUiAnnotations": [
+                "labels"
+              ],
+              "validationContract": "fullmeta-ui-scanTable-1.schema.json"
+            },
+            "declarationOverview": {
+              "arrayHeading": "Each row contains"
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "requiresEmptyUiGroup": true,
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "scanTable"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "tabularSliceSelector",
+      "label": "Tabular Slice Selector",
+      "module": "widgets/tabular-slice-selector/widget.js",
+      "exports": [
+        "tabularSliceSelectorDesignLabel",
+        "renderTabularSliceSelectorDesignEditor",
+        "renderTabularSliceSelector",
+        "applyTabularSliceSelectorChange",
+        "validateTabularSliceSelectorAnnotation",
+        "TabularSliceSelector",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderTabularSliceSelector"
+      },
+      "authoring": {
+        "render": "renderTabularSliceSelectorDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-tabularSliceSelector",
+            "authoring": {
+              "defaultValue": {
+                "control": "numberMap",
+                "heading": "Initial fixed values",
+                "key": "default",
+                "label": "Initial fixed values default",
+                "labels": {
+                  "addLabel": "Add initial value",
+                  "declareLabel": "Declare a default selection",
+                  "emptyMessage": "No fixed values; the selector uses available samples.",
+                  "keyAriaName": "parameter",
+                  "keyPlaceholder": "Parameter",
+                  "removeLabel": "Remove",
+                  "valueAriaName": "sampled value",
+                  "valuePlaceholder": "Sampled value"
+                },
+                "validationMessage": "Each initial value needs a unique parameter and a finite sampled number."
+              },
+              "fields": [
+                {
+                  "key": "selectionMode",
+                  "label": "Selection mode",
+                  "options": [
+                    "fixed",
+                    "slice"
+                  ],
+                  "required": true
+                },
+                {
+                  "key": "dataSource",
+                  "label": "Data source",
+                  "required": true,
+                  "scopes": [
+                    "root",
+                    "document",
+                    "component",
+                    "engine",
+                    "runtime"
+                  ],
+                  "type": "source"
+                },
+                {
+                  "key": "varyingColumnProperty",
+                  "label": "Varying column property",
+                  "visibleWhen": {
+                    "equals": "slice",
+                    "field": "selectionMode"
+                  }
+                },
+                {
+                  "key": "unitProperty",
+                  "label": "Unit property",
+                  "visibleWhen": {
+                    "equals": "slice",
+                    "field": "selectionMode"
+                  }
+                },
+                {
+                  "advanced": true,
+                  "key": "tableIdProperty",
+                  "label": "Table ID property override"
+                },
+                {
+                  "advanced": true,
+                  "key": "ownerIdProperty",
+                  "label": "Owner ID property override"
+                },
+                {
+                  "advanced": true,
+                  "key": "fixedValuesProperty",
+                  "label": "Fixed values property override"
+                },
+                {
+                  "advanced": true,
+                  "key": "showDefault",
+                  "label": "Show selector when model value is absent",
+                  "type": "boolean"
+                },
+                {
+                  "advanced": true,
+                  "key": "defaultWhenSiblingPropertyPresent",
+                  "label": "When absent, show if sibling property is present",
+                  "visibleWhen": {
+                    "field": "showDefault",
+                    "notEquals": true
+                  }
+                },
+                {
+                  "advanced": true,
+                  "entries": [
+                    [
+                      "varyingColumn",
+                      "Varying column"
+                    ],
+                    [
+                      "allValues",
+                      "All values"
+                    ],
+                    [
+                      "fixedValue",
+                      "Fixed value"
+                    ]
+                  ],
+                  "key": "labels",
+                  "label": "Control labels",
+                  "type": "namedLabels"
+                },
+                {
+                  "advanced": true,
+                  "key": "emptyMessage",
+                  "label": "No data message"
+                },
+                {
+                  "advanced": true,
+                  "key": "noChoicesMessage",
+                  "label": "No choices message"
+                },
+                {
+                  "advanced": true,
+                  "key": "helpText",
+                  "label": "Help text"
+                },
+                {
+                  "advanced": true,
+                  "key": "selectionAdjustedMessage",
+                  "label": "Adjusted selection message"
+                },
+                {
+                  "advanced": true,
+                  "key": "changeMessage",
+                  "label": "Change confirmation message"
+                }
+              ],
+              "heading": "Tabular slice selector",
+              "label": "Tabular slice selector",
+              "mode": "annotationForm",
+              "ownedUiAnnotations": [
+                "labels",
+                "showDefault",
+                "defaultWhenSiblingPropertyPresent"
+              ],
+              "validationContract": "fullmeta-ui-tabularSliceSelector-1.schema.json"
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "requiresEmptyUiGroup": true,
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "tabularSliceSelector"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "tree",
+      "label": "Tree",
+      "module": "tree/widget.js",
+      "exports": [
+        "treeDesignLabel",
+        "renderTreeDesignEditor",
+        "populateTreeSection",
+        "renderSchemaTree",
+        "configureTreeSections",
+        "labelCase",
+        "treePathMatches",
+        "treeConditionMatches",
+        "resolveTreeDescriptor",
+        "createSchemaTreeActionPlans",
+        "createTreeItem",
+        "setTreeToggleState",
+        "createTreeToggle",
+        "validateUiTreeAnnotation",
+        "createTreeViewState",
+        "reduceTreeViewState",
+        "projectSchemaTree",
+        "visibleTreeItems",
+        "SchemaTree",
+        "mountReactTree",
+        "Tree",
+        "TreeDesignEditor",
+        "Widget",
+        "mountWidget",
+        "TreeInlineRename"
+      ],
+      "category": "field",
+      "authoring": {
+        "render": "renderTreeDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "annotationKey": "x-fullmeta-ui-tree",
+            "authoring": {
+              "booleanOptions": [
+                [
+                  "",
+                  "Not specified"
+                ],
+                [
+                  "true",
+                  "Yes"
+                ],
+                [
+                  "false",
+                  "No"
+                ]
+              ],
+              "emptyNode": {
+                "path": [],
+                "role": "collection"
+              },
+              "heading": "Tree composition",
+              "labels": {
+                "addChild": "Add children",
+                "addPathSegment": "Add path segment",
+                "addRootItem": "Add top-level item",
+                "children": "Children",
+                "childrenPath": "Children path",
+                "down": "Down",
+                "humanizeKeys": "Humanize keys",
+                "maxDepth": "Maximum depth",
+                "maxDepthAria": "Maximum tree depth",
+                "modelPath": "Model path",
+                "moreSettings": "More tree settings",
+                "node": "Tree node",
+                "nodeTitle": "Title",
+                "pathSegment": "Path segment",
+                "remove": "Remove",
+                "role": "Role",
+                "rootChildren": "Top-level tree items",
+                "scope": "Scope",
+                "showHeading": "Show heading",
+                "up": "Up",
+                "useLocalNode": "Use local tree node"
+              },
+              "mode": "tree",
+              "ownedUiAnnotations": [
+                "label",
+                "widget",
+                "placeholder"
+              ],
+              "roles": [
+                "collectionLink",
+                "componentCollections",
+                "objectRoot",
+                "rootItems",
+                "componentRoot",
+                "optionalItem",
+                "collection",
+                "transparent",
+                "children",
+                "objectProperties",
+                "schemaDeclarations"
+              ],
+              "scopes": [
+                [
+                  "",
+                  "Not specified"
+                ],
+                [
+                  "model",
+                  "Model"
+                ]
+              ],
+              "textFields": [
+                {
+                  "key": "ownerNameProperty",
+                  "label": "Owner name property"
+                },
+                {
+                  "key": "itemLabelProperty",
+                  "label": "Item label property"
+                },
+                {
+                  "key": "labelProperty",
+                  "label": "Label property"
+                },
+                {
+                  "key": "itemClass",
+                  "label": "Item class"
+                },
+                {
+                  "key": "disabledClass",
+                  "label": "Disabled class"
+                },
+                {
+                  "key": "sectionClass",
+                  "label": "Section class"
+                }
+              ]
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "tree"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "validationProgram",
+      "label": "Validation Program",
+      "module": "validation-program/widget.js",
+      "authoring": {
+        "tools": [
+          {
+            "id": "programTable",
+            "label": "Bulk validation rules",
+            "entry": "createValidationProgramTableDialog"
+          },
+          {
+            "id": "recipeTable",
+            "label": "Validation rule recipes",
+            "entry": "createValidationRuleRecipeTable"
+          },
+          {
+            "id": "programDesigner",
+            "label": "Validation program designer",
+            "entry": "createValidationProgramDesigner"
+          }
+        ]
+      },
+      "exports": [
+        "createValidationExpressionDialog",
+        "createValidationExpressionInput",
+        "validationOperationNames",
+        "validationTextCompletions",
+        "sameValidationExpression",
+        "parseValidationExpression",
+        "printableValidationExpression",
+        "losslessValidationExpression",
+        "validationExpressionVariables",
+        "validationExpressionReadTargets",
+        "validationAssertionEditIssue",
+        "validationEditDraftIssue",
+        "validationRulePointerParts",
+        "validationRuleAtPointer",
+        "documentWithValidationAssertion",
+        "documentWithValidationEdits",
+        "validationRuleRecipeFromRule",
+        "validationRuleFromRecipe",
+        "createValidationRuleRecipeTable",
+        "semanticAssertions",
+        "createValidationProgramDesigner",
+        "createValidationProgramTableDialog",
+        "validationStatementFromDraft",
+        "validationProgramDraft",
+        "validationRulesFromJson",
+        "validationRuleImportTemplates",
+        "validationRuleChangeCounts",
+        "validationProgramWithImportedRules",
+        "validationRuleRecipeTemplates",
+        "createValidationRuleRecipeRow",
+        "validationProgramDiagnostics",
+        "assertValidationProgramSemantics",
+        "fullMetaValidationProgramKeys",
+        "isFullMetaValidationProgram",
+        "isFullMetaValidationProgramKey",
+        "declarativeValidationFormat",
+        "declarativeRuleSources",
+        "declarativeConstraintTypes",
+        "createDeclarativeObligation",
+        "compileDeclarativeValidation",
+        "declarativeValidationDiagnostics",
+        "declarativeProgramState",
+        "programWithDeclarativeObligations",
+        "declarativeDocumentDiagnostics",
+        "assertDeclarativeDocument",
+        "createDeclarativeRuleAuthoring",
+        "declarativeValidationDefinitions",
+        "declarativeValidationProgramSchema",
+        "DeclarativeView",
+        "ValidationDesignerSettings",
+        "ValidationDesignerTree",
+        "ValidationExpressionDialog",
+        "ValidationExpressionInput",
+        "ValidationProgram",
+        "ValidationProgramTable",
+        "ValidationRecipeRow",
+        "ValidationRecipeTable",
+        "Widget",
+        "mountWidget",
+        "validationExpressionTokens",
+        "ValidationDialog"
+      ],
+      "category": "component",
+      "presentation": true
+    },
+    {
+      "id": "valueControl",
+      "label": "Value Control",
+      "module": "widgets/value-control/widget.js",
+      "exports": [
+        "valueControlDesignLabel",
+        "renderValueControlDesignEditor",
+        "renderValueControl",
+        "validateValueControlAnnotation",
+        "ValueControl",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "field",
+      "field": {
+        "render": "renderValueControl"
+      },
+      "authoring": {
+        "render": "renderValueControlDesignEditor",
+        "schemaAuthoringProfile": {
+          "context": "schemaAuthoring",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "advancedFields": "collapsed",
+            "advancedFieldsNote": "These schema fields are preserved here for inspection and editing, including referenced schema structure.",
+            "annotationKey": "x-fullmeta-ui-valueControl",
+            "authoring": {
+              "choices": {
+                "editLabels": true,
+                "fieldLabel": "Value control choices",
+                "key": "enum",
+                "label": "Allowed values and display labels",
+                "labelsFieldLabel": "Value control choice labels",
+                "labelsKey": "choiceLabels",
+                "labelsMessage": "Each choice display label must be nonempty text."
+              },
+              "declarationValidator": "schemaValue",
+              "defaultValue": {
+                "addItemLabel": "Add value",
+                "ariaLabel": "Default value",
+                "arrayLabel": "Values",
+                "arrayMessage": "Default values must match the array declaration.",
+                "control": "jsonSchemaTyped",
+                "declareLabel": "Declare a default",
+                "heading": "Default value",
+                "itemAriaLabel": "Default item",
+                "key": "default",
+                "label": "Value control default",
+                "noLabel": "No",
+                "nullLabel": "Null",
+                "numberMessage": "Enter a finite number for every default value.",
+                "removeItemLabel": "Remove",
+                "valueLabel": "Value",
+                "yesLabel": "Yes"
+              },
+              "draftStatus": "Updated the value control. Apply item and Save to keep the change.",
+              "fields": [
+                {
+                  "advancedWhen": {
+                    "path": "annotation.optionalToggleLabel",
+                    "present": false
+                  },
+                  "key": "optionalToggleLabel",
+                  "label": "Presence toggle label"
+                },
+                {
+                  "advancedWhen": {
+                    "path": "annotation.hiddenWhenSiblingPropertyEquals",
+                    "present": false
+                  },
+                  "key": "hiddenWhenSiblingPropertyEquals",
+                  "label": "Hide when sibling equals",
+                  "type": "siblingCondition"
+                },
+                {
+                  "advancedWhen": {
+                    "not": {
+                      "all": [
+                        {
+                          "equals": "string",
+                          "path": "schema.type"
+                        },
+                        {
+                          "path": "source.enum",
+                          "present": false
+                        },
+                        {
+                          "path": "annotation.choiceSource",
+                          "present": false
+                        }
+                      ]
+                    }
+                  },
+                  "key": "placeholder",
+                  "label": "Placeholder"
+                },
+                {
+                  "advancedWhen": {
+                    "not": {
+                      "all": [
+                        {
+                          "equals": "string",
+                          "path": "schema.type"
+                        },
+                        {
+                          "path": "source.enum",
+                          "present": false
+                        },
+                        {
+                          "path": "annotation.choiceSource",
+                          "present": false
+                        }
+                      ]
+                    }
+                  },
+                  "key": "multiline",
+                  "label": "Multiple lines",
+                  "type": "boolean",
+                  "visibleWhen": {
+                    "any": [
+                      {
+                        "path": "annotation.multiline",
+                        "present": true
+                      },
+                      {
+                        "all": [
+                          {
+                            "equals": "string",
+                            "path": "schema.type"
+                          },
+                          {
+                            "path": "source.enum",
+                            "present": false
+                          },
+                          {
+                            "path": "annotation.choiceSource",
+                            "present": false
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "advanced": true,
+                  "key": "choiceLabels",
+                  "label": "Choice labels",
+                  "type": "stringMap",
+                  "visibleWhen": {
+                    "path": "source.enum",
+                    "present": false
+                  }
+                },
+                {
+                  "advancedWhen": {
+                    "path": "annotation.choiceSource",
+                    "present": false
+                  },
+                  "key": "choiceSource",
+                  "label": "Choice source",
+                  "properties": [
+                    {
+                      "key": "valueProperty",
+                      "label": "Value property"
+                    },
+                    {
+                      "key": "labelTemplate",
+                      "label": "Label template"
+                    }
+                  ],
+                  "scopes": [
+                    "root",
+                    "document",
+                    "model",
+                    "component",
+                    "engine",
+                    "runtime"
+                  ],
+                  "type": "source"
+                },
+                {
+                  "advanced": true,
+                  "key": "onChangeAction",
+                  "label": "Change action"
+                }
+              ],
+              "label": "Value control",
+              "mode": "schemaValueForm",
+              "ownedUiAnnotations": [
+                "placeholder",
+                "choiceLabels",
+                "choiceSource",
+                "optionalToggleLabel",
+                "hiddenWhenSiblingPropertyEquals"
+              ],
+              "validationContract": "fullmeta-ui-valueControl-1.schema.json"
+            },
+            "editor": "annotation",
+            "placement": "primary",
+            "rawAnnotation": "advanced",
+            "schemaLayout": "focused",
+            "showHeading": true
+          },
+          "target": {
+            "kind": "widget",
+            "name": "valueControl"
+          }
+        }
+      },
+      "presentation": true
+    },
+    {
+      "id": "modelEditor",
+      "label": "Model editor",
+      "category": "component",
+      "description": "Three-panel model and schema workspace. One instance per browser document.",
+      "module": "model-editor/widget.js",
+      "exports": [
+        "resolveDeclaredSettings",
+        "editorWidgetNames",
+        "renderSchemaStructure",
+        "schemaItemTemplateFactory",
+        "createSchemaDocumentPackage",
+        "createSchemaProjectPackage",
+        "declaredSchemaAuthoringTools",
+        "schemaWithValidationRuleDrafts",
+        "schemaWithValidationRuleRecipes",
+        "createBulkSchemaAuthoringDialog",
+        "schemaAuthoringRowsFromText",
+        "schemaWithAuthoringBatch",
+        "mountEditor",
+        "createEditorWidgetDialog",
+        "modelEditorAvailability",
+        "compareEditorRuntime",
+        "describeEditorRuntimeMismatches",
+        "captureEditorDialogState",
+        "validateEditorDialogState",
+        "restoreEditorDialogState",
+        "captureEditorPanelState",
+        "restoreEditorPanelState",
+        "validateEditorWorkspaceState",
+        "captureEditorFocus",
+        "restoreEditorFocus",
+        "inspectEditorSurface",
+        "loadSchemaDocumentInterpreter",
+        "createApplicationPanelLifecycle",
+        "Widget",
+        "CandidateField",
+        "CandidateRows",
+        "SchemaCandidateDialog",
+        "createCandidateDialog",
+        "draftProperty",
+        "schemaWithConditionalDefinitions",
+        "schemaWithDefinitionPatches",
+        "schemaWithDefinitionRows",
+        "schemaWithObjectRules",
+        "schemaWithRootConstraints",
+        "withDraftProperty",
+        "ProjectIntegrationForm",
+        "nestedStructureTargets",
+        "parseSchemaPointer",
+        "projectIntegrationFormInput",
+        "projectIntegrationInputValue",
+        "renderProjectIntegrationForm",
+        "rootContractImportPath",
+        "runtimeRouteFromDraft",
+        "schemaTreeAnnotationEditPaths",
+        "schemaTreeAnnotationNodes",
+        "schemaWithFactoredDefinition",
+        "schemaWithGeneratedFieldOverlays",
+        "schemaWithLocalDefinitions",
+        "schemaWithRuntimeRoutes",
+        "schemaWithSiblingDefinitionCopies",
+        "schemaWithTreeAnnotationEdits",
+        "siblingDefinitionOwners",
+        "BulkEditActionsEditor",
+        "BulkFieldConstraintsEditor",
+        "BulkReferencesEditor",
+        "BulkSchemaAuthoringEditor",
+        "FieldConstraintRow",
+        "InsertionEffectEditor",
+        "bulkEditActionsDialogCandidate",
+        "bulkEditActionsDialogDraft",
+        "bulkFieldConstraintsDialogCandidate",
+        "bulkFieldConstraintsDialogDraft",
+        "bulkReferenceDialogCandidate",
+        "bulkReferenceDialogDraft",
+        "bulkSchemaAuthoringDialogCandidate",
+        "bulkSchemaAuthoringDialogDraft",
+        "constraintCrossSelection",
+        "createBulkEditActionsDialog",
+        "createBulkFieldConstraintsDialog",
+        "createBulkReferenceDialog",
+        "fieldConstraintDraft",
+        "schemaWithBulkEditActions",
+        "schemaWithBulkFieldConstraints",
+        "schemaWithBulkReferences",
+        "stageSchemaAuthoringRows",
+        "createBulkRootContractsDialog",
+        "createConditionalDefinitionsDialog",
+        "createDefinitionPatchesDialog",
+        "createDefinitionRefactorDialog",
+        "createDefinitionWorksheetDialog",
+        "createGeneratedFieldOverlaysDialog",
+        "createLocalDefinitionsDialog",
+        "createNestedStructureDialog",
+        "createObjectRulesDialog",
+        "createRootConstraintsDialog",
+        "createRuntimeRouteDialog",
+        "createSchemaBranchAuditDialog",
+        "createSchemaTreeAnnotationsDialog",
+        "createSiblingDefinitionCopyDialog",
+        "SchemaField",
+        "SchemaObject",
+        "SchemaStructure",
+        "SettingRow",
+        "createSettingsController",
+        "createTreeController",
+        "validateDialogPrivateState",
+        "createAdditionalEditorCommands",
+        "describeAdditionalEditorCommands",
+        "inspectAdditionalEditorAvailability",
+        "createBulkAnnotationDialog",
+        "createBulkWidgetSettingsDialog"
+      ],
+      "editor": {
+        "mount": "mountEditor",
+        "options": {
+          "type": "object",
+          "properties": {
+            "treeWidthPx": {
+              "title": "Initial tree width (px)",
+              "type": "integer",
+              "minimum": 210,
+              "maximum": 420
+            },
+            "graphicsHeightPercent": {
+              "title": "Initial graphics height (%)",
+              "type": "number",
+              "minimum": 25,
+              "maximum": 75
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "authoring": {
+        "tools": [
+          {
+            "id": "bulk-schema-authoring",
+            "label": "Bulk schema authoring",
+            "entry": "createBulkSchemaAuthoringDialog"
+          },
+          {
+            "id": "editor-widget",
+            "label": "Editor widget",
+            "entry": "createEditorWidgetDialog"
+          }
+        ],
+        "schemaAuthoring": {
+          "presentation": {
+            "declarationOverview": {
+              "arrayHeading": "Each item contains",
+              "arrayItemFields": true,
+              "maxPreviewFields": 8,
+              "nestedHeading": "Contains",
+              "nestedObjectFields": true,
+              "propertyDescriptions": true,
+              "propertyLabels": true,
+              "variantHeading": "Allowed forms",
+              "variantOptions": true
+            },
+            "effectiveProperties": true,
+            "propertiesFirst": true,
+            "schemaPropertyTable": true,
+            "widgetSpecializations": true
+          },
+          "tree": {
+            "actionMenus": [
+              {
+                "entries": [
+                  {
+                    "action": "schema.addChildItem",
+                    "label": "Add schema structure…"
+                  },
+                  {
+                    "action": "schema.promoteTreeChildren",
+                    "label": "Move children up one level"
+                  },
+                  {
+                    "action": "schema.moveTreeItemUp",
+                    "label": "Move up"
+                  },
+                  {
+                    "action": "schema.moveTreeItemDown",
+                    "label": "Move down"
+                  },
+                  {
+                    "action": "schema.duplicateItem",
+                    "label": "Duplicate item"
+                  },
+                  {
+                    "action": "schema.renameTitle",
+                    "label": "Rename..."
+                  },
+                  {
+                    "action": "schema.deleteItem",
+                    "label": "Delete item"
+                  }
+                ],
+                "when": {
+                  "path": [
+                    "**"
+                  ],
+                  "scope": "item"
+                }
+              }
+            ],
+            "children": [
+              {
+                "childrenPath": [
+                  "x-fullmeta-ui-tree",
+                  "children"
+                ],
+                "maxDepth": 6,
+                "path": [],
+                "role": "schemaDeclarations",
+                "title": "Schema declarations"
+              },
+              {
+                "children": [
+                  {
+                    "humanizeKeys": false,
+                    "maxDepth": 6,
+                    "path": [],
+                    "role": "objectProperties"
+                  }
+                ],
+                "path": [
+                  "x-fullmeta-ui-schemaAuthoring"
+                ],
+                "role": "objectRoot",
+                "title": "Schema authoring UI"
+              }
+            ],
+            "menuTargets": [
+              {
+                "arrayPath": {
+                  "from": "itemPath"
+                },
+                "when": {
+                  "path": [
+                    "**"
+                  ],
+                  "scope": "item"
+                }
+              }
+            ]
+          },
+          "documentWidgets": [
+            {
+              "context": "schemaAuthoring",
+              "id": "graphicsConsole",
+              "label": "Graphics console",
+              "path": [
+                "x-fullmeta-ui-graphicsConsole"
+              ],
+              "placement": "rootSettings",
+              "related": [
+                {
+                  "label": "Graphics interfaces",
+                  "path": [
+                    "x-fullmeta-ui-graphicsInterfaces"
+                  ]
+                }
+              ],
+              "widget": "graphicsConsole"
+            },
+            {
+              "context": "schemaAuthoring",
+              "id": "graphicsInterfaces",
+              "label": "Graphics interfaces",
+              "path": [
+                "x-fullmeta-ui-graphicsInterfaces"
+              ],
+              "placement": "rootSettings",
+              "widget": "graphicsInterfaces"
+            },
+            {
+              "context": "schemaAuthoring",
+              "id": "modelEditorUi",
+              "label": "Model Editor UI",
+              "path": [
+                "x-fullmeta-ui-modelEditor"
+              ],
+              "placement": "rootSettings",
+              "widget": "structured"
+            },
+            {
+              "context": "schemaAuthoring",
+              "id": "programUi",
+              "label": "Program UI",
+              "path": [
+                "x-fullmeta-ui-program"
+              ],
+              "placement": "rootSettings",
+              "widget": "structured"
+            },
+            {
+              "context": "schemaAuthoring",
+              "id": "treeUi",
+              "label": "Tree UI",
+              "path": [
+                "x-fullmeta-ui-tree"
+              ],
+              "placement": "rootSettings",
+              "widget": "structured"
+            },
+            {
+              "context": "schemaAuthoring",
+              "id": "uiBehavior",
+              "label": "UI behavior",
+              "path": [
+                "x-fullmeta-ui-behavior"
+              ],
+              "placement": "rootSettings",
+              "widget": "structured"
+            },
+            {
+              "context": "schemaAuthoring",
+              "id": "schemaAuthoringUi",
+              "label": "Schema authoring UI",
+              "path": [
+                "x-fullmeta-ui-schemaAuthoring"
+              ],
+              "placement": "rootSettings",
+              "widget": "structured"
+            },
+            {
+              "context": "schemaAuthoring",
+              "id": "annotationCatalog",
+              "label": "UI annotation catalog",
+              "path": [
+                "x-fullmeta-ui-annotationCatalog"
+              ],
+              "placement": "rootSettings",
+              "widget": "structured"
+            },
+            {
+              "context": "schemaAuthoring",
+              "id": "schemaSource",
+              "label": "Schema source",
+              "path": [],
+              "placement": "rootSettings",
+              "widget": "source"
+            }
+          ],
+          "tools": [
+            {
+              "group": "Field authoring",
+              "id": "bulk-annotations",
+              "label": "Bulk UI annotations"
+            },
+            {
+              "group": "Field authoring",
+              "id": "bulk-widgets",
+              "label": "Bulk widget settings"
+            },
+            {
+              "group": "Field authoring",
+              "id": "bulk-constraints",
+              "label": "Bulk field constraints"
+            },
+            {
+              "group": "Field authoring",
+              "id": "nested-structure",
+              "label": "Nested field structure"
+            },
+            {
+              "group": "Field authoring",
+              "id": "bulk-edit-actions",
+              "label": "Bulk collection actions"
+            },
+            {
+              "group": "Field authoring",
+              "id": "bulk-references",
+              "label": "Bulk field references"
+            },
+            {
+              "entry": "createValidationProgramTableDialog",
+              "group": "Validation rules",
+              "id": "bulk-validation",
+              "label": "Bulk validation rules",
+              "widget": "validationProgram"
+            },
+            {
+              "entry": "createValidationRuleRecipeTable",
+              "group": "Validation rules",
+              "id": "rule-recipes",
+              "label": "Validation rule recipes",
+              "widget": "validationProgram"
+            },
+            {
+              "group": "Root contracts",
+              "id": "bulk-contracts",
+              "label": "Root contracts"
+            },
+            {
+              "group": "Root contracts",
+              "id": "tree-annotations",
+              "label": "Tree annotations"
+            },
+            {
+              "group": "Root contracts",
+              "id": "runtime-routes",
+              "label": "Runtime API routes"
+            },
+            {
+              "group": "Root contracts",
+              "id": "root-constraints",
+              "label": "Root schema constraints"
+            },
+            {
+              "group": "Field authoring",
+              "id": "object-rules",
+              "label": "Object rules"
+            },
+            {
+              "group": "Root contracts",
+              "id": "conditional-definitions",
+              "label": "Conditional definitions"
+            },
+            {
+              "group": "Root contracts",
+              "id": "local-definitions",
+              "label": "Local definitions"
+            },
+            {
+              "group": "Root contracts",
+              "id": "definition-patches",
+              "label": "Patch reusable definitions"
+            },
+            {
+              "group": "Field authoring",
+              "id": "generated-overlays",
+              "label": "Generated field overlays"
+            },
+            {
+              "group": "Root contracts",
+              "id": "definition-worksheet",
+              "label": "Reusable definition worksheet"
+            },
+            {
+              "group": "Root contracts",
+              "id": "definition-refactor",
+              "label": "Factor schema reference"
+            },
+            {
+              "group": "Root contracts",
+              "id": "copy-definitions",
+              "label": "Copy reusable definitions"
+            },
+            {
+              "entry": "createEditorWidgetDialog",
+              "group": "Integration",
+              "id": "editor-widget",
+              "label": "Editor widget",
+              "widget": "modelEditor"
+            }
+          ]
+        }
+      },
+      "presentation": {
+        "mount": "mountEditor"
+      }
+    }
+  ],
+  "x-fullmeta-host": {
+    "defaultSchema": "method.method",
+    "defaultEditor": "modelEditor"
+  },
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "Title"
+    },
+    "description": {
+      "type": "string",
+      "title": "Description"
+    },
+    "x-fullmeta-version": {
+      "type": "integer",
+      "title": "Version"
+    },
+    "x-fullmeta-schema": {
+      "title": "Interpreter",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "id": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "x-fullmeta-uses": {
+      "type": "array",
+      "title": "Uses",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "x-fullmeta-exports": {
+      "type": "object",
+      "title": "Exports"
+    }
+  },
+  "x-fullmeta-exports": {
+    "tasks": "tasks.js",
+    "widgetCatalog": "shared/catalog.js",
+    "annotations": "annotations.js",
+    "schemaLoading": "annotations/schema-selection.js",
+    "widgetDesign": "widget-design.js",
+    "menus": "menus.js",
+    "webMcp": "runtime/webmcp.js",
+    "default": "index.js",
+    "treeInference": "tree/tree-inference.js",
+    "workspaceLayout": "runtime/workspace-layout.js",
+    "ui": "ui.js",
+    "tableData": "shared/tables/data.js",
+    "plotStyle": "shared/plots/style.js",
+    "fieldColor": "shared/plots/field-color.js"
+  }
+}

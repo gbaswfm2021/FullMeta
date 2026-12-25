@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-fullmeta-schema": "method",
+  "$id": "https://fullmeta.local/ui/schemas/fullmeta-ui-behavior-1.schema.json",
+  "title": "FullMeta UI behavior language version 1",
+  "description": "Field presentation and widgets, compatible field formats and versioned schema-authoring profiles. Widget settings are additionally checked against the contract named by their registered profile.",
+  "oneOf": [
+    { "$ref": "#/$defs/fieldBehavior" },
+    { "$ref": "#/$defs/widgetProfile" }
+  ],
+  "$defs": {
+    "fieldBehavior": {
+      "oneOf": [
+        { "$ref": "#/$defs/directField" },
+        { "$ref": "#/$defs/payloadField" },
+        { "$ref": "#/$defs/versionedField" }
+      ]
+    },
+    "directField": {
+      "type": "object",
+      "description": "New fields use presentation and widget directly. An empty object disables an inferred selector.",
+      "anyOf": [{ "maxProperties": 0 }, { "required": ["presentation"] }, { "required": ["widget"] }],
+      "properties": {
+        "presentation": { "type": "object", "not": { "required": ["label"] } },
+        "widget": {
+          "type": "object",
+          "required": ["type"],
+          "properties": {
+            "type": { "type": "string", "minLength": 1 },
+            "settings": { "type": "object", "default": {} }
+          }
+        },
+        "format": false, "target": false, "context": false, "payload": false
+      }
+    },
+    "payloadField": {
+      "type": "object",
+      "required": ["payload"],
+      "properties": { "payload": { "$ref": "#/$defs/versionedField/properties/payload" } },
+      "additionalProperties": false
+    },
+    "versionedField": {
+      "type": "object",
+      "required": ["format", "target", "context", "payload"],
+      "properties": {
+        "format": { "const": "fullmeta-ui-behavior/1" },
+        "target": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": { "kind": { "const": "field" } },
+          "additionalProperties": true
+        },
+        "context": { "const": "projectEditing" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "presentation": { "type": "object", "not": { "required": ["label"] } },
+            "widget": {
+              "type": "object",
+              "required": ["type", "settings"],
+              "properties": {
+                "type": { "type": "string", "minLength": 1 },
+                "settings": { "type": "object" }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "widgetProfile": {
+      "type": "object",
+      "required": ["format", "target", "context", "payload"],
+      "properties": {
+        "format": { "const": "fullmeta-ui-behavior/1" },
+        "target": {
+          "type": "object",
+          "required": ["kind", "name"],
+          "properties": {
+            "kind": { "const": "widget" },
+            "name": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": true
+        },
+        "context": { "const": "schemaAuthoring" },
+        "payload": {
+          "type": "object",
+          "required": ["annotationKey", "authoring"],
+          "properties": {
+            "annotationKey": { "type": "string", "minLength": 1 },
+            "authoring": { "type": "object" },
+            "settingsContract": { "type": "string", "format": "uri-reference" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

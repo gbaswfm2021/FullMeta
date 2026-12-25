@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/platform/schemas/empty.schema.json",
+  "title": "Empty schema",
+  "description": "Define the task fields under model. FullMeta infers the tree and collection actions.",
+  "type": "object",
+  "properties": {
+    "model": {
+      "type": "object",
+      "title": "Model",
+      "properties": {}
+    }
+  },
+  "x-fullmeta-schema": "method",
+  "x-fullmeta-ui-editor": {
+    "widget": "modelEditor"
+  },
+  "x-fullmeta-ui-tree": {
+    "infer": true,
+    "inferActions": true
+  }
+}

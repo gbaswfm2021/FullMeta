@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/components/graphics",
+  "title": "Graphics",
+  "type": "object",
+  "x-fullmeta-version": 1,
+  "x-fullmeta-uses": [
+    "core",
+    "module"
+  ],
+  "x-fullmeta-widgets": [
+    {
+      "id": "canvasSurface",
+      "label": "Canvas surface",
+      "module": "shared/canvas-surface.js",
+      "category": "component",
+      "exports": [
+        "CanvasSurface"
+      ]
+    },
+    {
+      "id": "diagram",
+      "label": "Diagram",
+      "module": "diagram/widget.js",
+      "category": "component",
+      "exports": [
+        "mountDiagram"
+      ]
+    },
+    {
+      "id": "colorbar",
+      "label": "Colorbar",
+      "module": "colorbar/widget.js",
+      "exports": [
+        "drawColorbar",
+        "Colorbar",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "component",
+      "presentation": true
+    },
+    {
+      "id": "graphicsConsole",
+      "label": "Graphics Console",
+      "module": "graphics-console/widget.js",
+      "exports": [
+        "mountGraphicsContextView",
+        "graphicsPathMatches",
+        "graphicsSelectionRule",
+        "graphicsSceneForSelection",
+        "graphicsWidgetForLayer",
+        "graphicsLayerForRole",
+        "graphicsLayerInput",
+        "graphicsTabForRole",
+        "graphicsBindingValue",
+        "graphicsSceneInputs",
+        "graphicsFocusTargets",
+        "graphicsConsoleIssues",
+        "mergeGraphicsConsoleDraft",
+        "mountGraphicsConsoleDesignEditor",
+        "renderGraphicsConsoleAuthoring",
+        "mergeGraphicsInterfacesDraft",
+        "mountGraphicsInterfacesDesignEditor",
+        "validateGraphicsInterfacesEditorState",
+        "drawGraphicsConsoleOverview",
+        "graphicsConsoleOverviewTooltipAt",
+        "graphicsConsoleOverviewWidget",
+        "genericGraphicsWidgets",
+        "drawPlot1d",
+        "drawPlot2d",
+        "drawPlot3d",
+        "drawScalarPlot",
+        "plot1dColors",
+        "plot1dColor",
+        "createGraphicsLayerRegistry",
+        "GraphicsConsole",
+        "GraphicsConsoleAuthoring",
+        "GraphicsConsoleDesignEditor",
+        "GraphicsContext",
+        "GraphicsInterfacesEditor",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "component",
+      "presentation": true
+    },
+    {
+      "id": "plot1d",
+      "label": "Plot 1d",
+      "module": "plot-1d/widget.js",
+      "exports": [
+        "drawPlot1d",
+        "drawTabularPlot",
+        "Plot1d",
+        "PlotLegend",
+        "TabularPlot",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "graphics",
+      "graphics": {
+        "kind": "series",
+        "dimensions": [
+          1
+        ],
+        "render": "drawPlot1d",
+        "dataSchema": "./plot-1d/fullmeta-ui-plot1d-1.schema.json"
+      },
+      "presentation": true
+    },
+    {
+      "id": "plot2d",
+      "label": "Plot 2d",
+      "module": "plot-2d/widget.js",
+      "exports": [
+        "drawPlot2d",
+        "Plot2d",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "graphics",
+      "graphics": {
+        "kind": "scalarSurface",
+        "dimensions": [
+          2
+        ],
+        "render": "drawPlot2d",
+        "dataSchema": "./plot-2d/fullmeta-ui-plot2d-1.schema.json"
+      },
+      "presentation": true
+    },
+    {
+      "id": "plot3d",
+      "label": "Plot 3d",
+      "module": "plot-3d/widget.js",
+      "exports": [
+        "drawPlot3d",
+        "Plot3d",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "graphics",
+      "graphics": {
+        "kind": "scalarSurface",
+        "dimensions": [
+          3
+        ],
+        "render": "drawPlot3d",
+        "dataSchema": "./plot-3d/fullmeta-ui-plot3d-1.schema.json"
+      },
+      "presentation": true
+    },
+    {
+      "id": "plotTable",
+      "label": "Plot Table",
+      "module": "plot-table/widget.js",
+      "exports": [
+        "selectPlotTableView",
+        "renderPlotTableToolbar",
+        "showPlotTableView",
+        "renderPlotTableSections",
+        "PlotTable",
+        "PlotTableSections",
+        "PlotTableToolbar",
+        "Widget",
+        "mountPlotTableSections",
+        "mountPlotTableToolbar",
+        "mountWidget"
+      ],
+      "category": "component",
+      "presentation": true
+    },
+    {
+      "id": "resultView",
+      "label": "Result View",
+      "module": "result-view/widget.js",
+      "exports": [
+        "resolveResultView",
+        "showResultViewSurface",
+        "ResultView",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "component",
+      "presentation": true
+    },
+    {
+      "id": "sceneView",
+      "label": "Scene View",
+      "module": "scene-view/widget.js",
+      "exports": [
+        "drawSceneView",
+        "sceneViewRenderer",
+        "CanvasSurface",
+        "LayeredScene",
+        "SceneView",
+        "Widget",
+        "drawLayeredScene",
+        "mountWidget"
+      ],
+      "category": "component",
+      "presentation": true
+    },
+    {
+      "id": "selectionHighlight",
+      "label": "Selection Highlight",
+      "module": "selection-highlight/widget.js",
+      "exports": [
+        "selectionHighlightBindingValue",
+        "resolveSelectionHighlight",
+        "selectionHighlightPrimitives",
+        "selectionHighlightWidget"
+      ],
+      "category": "component",
+      "provider": {
+        "kind": "overlayData"
+      }
+    },
+    {
+      "id": "table",
+      "label": "Table",
+      "module": "table/widget.js",
+      "exports": [
+        "renderTabularTable",
+        "renderTable",
+        "Table",
+        "Widget",
+        "mountWidget"
+      ],
+      "category": "graphics",
+      "graphics": {
+        "kind": "table",
+        "dimensions": [
+          1
+        ],
+        "render": "renderTable",
+        "dataSchema": "./table/fullmeta-ui-table-1.schema.json"
+      },
+      "presentation": true
+    }
+  ],
+  "x-fullmeta-tools": [
+    {
+      "widget": "modelEditor",
+      "module": "editor-tools.js"
+    }
+  ],
+  "x-fullmeta-exports": {
+    "default": "index.js"
+  }
+}

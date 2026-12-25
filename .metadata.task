@@ -1,0 +1,15 @@
+{
+  "x-fullmeta-schema": [
+    {
+      "name": "workspace",
+      "id": "https://fullmeta.local/platform/workspace/workspace.schema.json",
+      "version": 1
+    },
+    {
+      "name": "knowledge-graph",
+      "id": "https://fullmeta.local/knowledge-graph.fmeta",
+      "version": 1
+    }
+  ],
+  "title": "Workspace"
+}

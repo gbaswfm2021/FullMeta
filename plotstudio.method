@@ -1,0 +1,1931 @@
+{
+  "$id": "https://fullmeta.local/applications/plotstudio/plotstudio.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "application": "plotstudio",
+  "title": "PlotStudio",
+  "type": "object",
+  "properties": {
+    "application": {
+      "const": "plotstudio",
+      "title": "Method"
+    },
+    "model": {
+      "type": "object",
+      "properties": {
+        "page": {
+          "type": "array",
+          "title": "Page",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "readOnly": true
+              },
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "default": "Page"
+              },
+              "exportName": {
+                "type": "string",
+                "title": "Download name (optional)"
+              },
+              "scene": {
+                "type": "object",
+                "title": "Figure editing data",
+                "description": "Coordinate mappings, resolved layers and links to the companion SVG.",
+                "readOnly": true,
+                "additionalProperties": true
+              },
+              "graphicsOverrides": {
+                "type": "array",
+                "title": "SVG object edits",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "stroke": {
+                      "type": "string"
+                    },
+                    "fill": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "group": {
+                      "type": "string"
+                    },
+                    "stroke-width": {
+                      "type": "number"
+                    },
+                    "font-size": {
+                      "type": "number"
+                    },
+                    "opacity": {
+                      "type": "number"
+                    },
+                    "order": {
+                      "type": "number"
+                    },
+                    "hidden": {
+                      "type": "boolean"
+                    },
+                    "matrix": {
+                      "type": "array",
+                      "minItems": 6,
+                      "maxItems": 6,
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "filename": {
+                "type": "string",
+                "title": "Filename",
+                "default": "figure",
+                "description": "Output stem, without an extension. Export replaces the file of this name."
+              },
+              "width": {
+                "type": "number",
+                "title": "Width (in)",
+                "default": 7,
+                "description": "Stroke in points or bar width in data units."
+              },
+              "height": {
+                "type": "number",
+                "title": "Height (in)",
+                "default": 5
+              },
+              "fontSize": {
+                "type": "number",
+                "title": "Font size",
+                "default": 8,
+                "description": "Size in points. Zero inherits page size on labels."
+              },
+              "dpi": {
+                "type": "number",
+                "title": "Resolution (dpi)",
+                "default": 350
+              },
+              "ink": {
+                "type": "string",
+                "title": "Ink",
+                "default": "#152f4c"
+              },
+              "rows": {
+                "type": "number",
+                "default": 1,
+                "title": "Rows"
+              },
+              "cols": {
+                "type": "number",
+                "default": 1,
+                "title": "Cols"
+              },
+              "left": {
+                "type": "number",
+                "default": 0.1,
+                "title": "Left"
+              },
+              "right": {
+                "type": "number",
+                "default": 0.05,
+                "title": "Right"
+              },
+              "bottom": {
+                "type": "number",
+                "default": 0.15,
+                "title": "Bottom"
+              },
+              "top": {
+                "type": "number",
+                "default": 0.12,
+                "title": "Top"
+              },
+              "hgap": {
+                "type": "number",
+                "default": 0.12,
+                "title": "Hgap"
+              },
+              "vgap": {
+                "type": "number",
+                "default": 0.18,
+                "title": "Vgap"
+              },
+              "trim": {
+                "type": "boolean",
+                "default": false
+              },
+              "padding": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 144,
+                "default": 5
+              },
+              "layoutMode": {
+                "type": "string"
+              },
+              "columnWidths": {
+                "type": "string"
+              },
+              "rowHeights": {
+                "type": "string"
+              },
+              "direction": {
+                "type": "string"
+              },
+              "layoutRows": {
+                "type": "string"
+              },
+              "styleFile": {
+                "type": "string"
+              },
+              "layout": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "item": {
+                      "type": "string"
+                    },
+                    "parent": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "weight": {
+                      "type": "number"
+                    },
+                    "gap": {
+                      "type": "number"
+                    },
+                    "start": {
+                      "type": "number"
+                    },
+                    "end": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "publication": {
+                "type": "object",
+                "properties": {
+                  "family": {
+                    "type": "string"
+                  },
+                  "lineWidth": {
+                    "type": "number"
+                  },
+                  "lineColor": {
+                    "type": "string"
+                  },
+                  "axisWidth": {
+                    "type": "number"
+                  },
+                  "markerSize": {
+                    "type": "number"
+                  },
+                  "titleRatio": {
+                    "type": "number"
+                  },
+                  "legendRatio": {
+                    "type": "number"
+                  },
+                  "tickRatio": {
+                    "type": "number"
+                  },
+                  "gridColor": {
+                    "type": "string"
+                  }
+                }
+              },
+              "labelFormat": {
+                "type": "string"
+              },
+              "labelOrder": {
+                "type": "string"
+              },
+              "labelPosition": {
+                "type": "string"
+              },
+              "labelWeight": {
+                "type": "string",
+                "enum": [
+                  "",
+                  "Bold",
+                  "Normal"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "sources": {
+          "type": "array",
+          "title": "Data sources",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "readOnly": true
+              },
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "default": "Data sources"
+              },
+              "symbol": {
+                "type": "string",
+                "title": "Symbol",
+                "default": "data",
+                "description": "Unique expression name or panel identifier."
+              },
+              "path": {
+                "type": "string",
+                "title": "Path",
+                "default": "data.csv",
+                "description": "CSV with column headers, JSON or NPZ. Relative to this task."
+              },
+              "project": {
+                "type": "string"
+              },
+              "application": {
+                "type": "string"
+              },
+              "studyId": {
+                "type": "string"
+              },
+              "run": {
+                "type": "string"
+              },
+              "artifact": {
+                "type": "string"
+              },
+              "sourceType": {
+                "type": "string"
+              },
+              "autoTable": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "variables": {
+          "type": "array",
+          "title": "Expressions",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "readOnly": true
+              },
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "default": "Expressions"
+              },
+              "symbol": {
+                "type": "string",
+                "title": "Symbol",
+                "default": "u",
+                "description": "Unique expression name or panel identifier."
+              },
+              "expression": {
+                "type": "string",
+                "title": "Expression",
+                "default": "data['x']",
+                "description": "Use earlier symbols, e.g. abs(data['real'] + 1j*data['imag'])**2."
+              },
+              "parameter": {
+                "type": "boolean",
+                "default": false,
+                "title": "Parameter"
+              },
+              "unit": {
+                "type": "string",
+                "default": "",
+                "title": "Unit"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ]
+          }
+        },
+        "panels": {
+          "type": "array",
+          "title": "Panels",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "readOnly": true
+              },
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "default": "Panels"
+              },
+              "symbol": {
+                "type": "string",
+                "title": "Symbol",
+                "default": "axes",
+                "description": "Unique expression name or panel identifier."
+              },
+              "title": {
+                "type": "string",
+                "title": "Title",
+                "default": ""
+              },
+              "rect": {
+                "type": "string",
+                "title": "Position",
+                "default": "[0.12,0.14,0.8,0.74]",
+                "description": "[left, bottom, width, height] in page fractions."
+              },
+              "xlabel": {
+                "type": "string",
+                "title": "X label",
+                "default": ""
+              },
+              "ylabel": {
+                "type": "string",
+                "title": "Y label",
+                "default": ""
+              },
+              "xlim": {
+                "type": "string",
+                "title": "X limits",
+                "default": ""
+              },
+              "ylim": {
+                "type": "string",
+                "title": "Y limits",
+                "default": ""
+              },
+              "xticks": {
+                "type": "string",
+                "title": "Xticks",
+                "default": ""
+              },
+              "yticks": {
+                "type": "string",
+                "title": "Yticks",
+                "default": ""
+              },
+              "xticklabels": {
+                "type": "string",
+                "title": "Xticklabels",
+                "default": ""
+              },
+              "yticklabels": {
+                "type": "string",
+                "title": "Yticklabels",
+                "default": ""
+              },
+              "frame": {
+                "type": "string",
+                "title": "Frame",
+                "default": "axes",
+                "enum": [
+                  "axes",
+                  "box",
+                  "off"
+                ]
+              },
+              "grid": {
+                "type": "boolean",
+                "title": "Grid",
+                "default": true
+              },
+              "equal": {
+                "type": "boolean",
+                "title": "Equal",
+                "default": false
+              },
+              "logY": {
+                "type": "boolean",
+                "title": "Log y",
+                "default": false
+              },
+              "background": {
+                "type": "string",
+                "title": "Background",
+                "default": "white"
+              },
+              "legend": {
+                "type": "string",
+                "title": "Legend",
+                "default": "",
+                "description": "Leave empty, specify a location such as upper left, or use page with an anchor."
+              },
+              "anchor": {
+                "type": "string",
+                "title": "Anchor",
+                "default": "[0.5,0.96]"
+              },
+              "columns": {
+                "type": "number",
+                "title": "Columns",
+                "default": 1
+              },
+              "logX": {
+                "type": "boolean",
+                "default": false,
+                "title": "Logx"
+              },
+              "legendFrame": {
+                "type": "boolean",
+                "default": false,
+                "title": "Legendframe"
+              },
+              "legendSize": {
+                "type": "number",
+                "default": 0,
+                "title": "Legendsize"
+              },
+              "cell": {
+                "type": "string"
+              },
+              "rs": {
+                "type": "number"
+              },
+              "cs": {
+                "type": "number"
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "glbFile": {
+                "type": "string",
+                "title": "GLB file"
+              },
+              "projection3d": {
+                "type": "string",
+                "title": "3D projection"
+              },
+              "camera3d": {
+                "type": "string",
+                "title": "3D camera"
+              },
+              "panelType": {
+                "type": "string",
+                "title": "panelType"
+              },
+              "skipLabel": {
+                "type": "boolean"
+              },
+              "componentName": {
+                "type": "string"
+              },
+              "instanceOf": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "layers": {
+          "type": "array",
+          "title": "Layers",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "readOnly": true
+              },
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "default": "Layers"
+              },
+              "panel": {
+                "type": "string",
+                "title": "Panel",
+                "default": "axes",
+                "description": "Enter a panel symbol, or page for a page annotation."
+              },
+              "kind": {
+                "type": "string",
+                "title": "Kind",
+                "default": "line",
+                "enum": [
+                  "line",
+                  "points",
+                  "step",
+                  "bars",
+                  "field",
+                  "contour",
+                  "map",
+                  "vertical",
+                  "polygon",
+                  "circle",
+                  "text",
+                  "arrow",
+                  "cuboid",
+                  "histogram",
+                  "area",
+                  "error",
+                  "callout",
+                  "horizontal",
+                  "rectangle",
+                  "drawingGroup",
+                  "image",
+                  "connector",
+                  "junction"
+                ],
+                "readOnly": true
+              },
+              "visible": {
+                "type": "boolean",
+                "title": "Visible",
+                "default": true
+              },
+              "x": {
+                "type": "string",
+                "title": "X expression",
+                "default": "[0,1]"
+              },
+              "y": {
+                "type": "string",
+                "title": "Y expression",
+                "default": "[0,1]"
+              },
+              "z": {
+                "type": "string",
+                "title": "Z expression",
+                "default": "",
+                "description": "Field, radius, or value to substitute for {} in a text label."
+              },
+              "label": {
+                "type": "string",
+                "title": "Label",
+                "default": ""
+              },
+              "color": {
+                "type": "string",
+                "title": "Color",
+                "default": "#186cc0"
+              },
+              "fill": {
+                "type": "string",
+                "title": "Fill",
+                "default": ""
+              },
+              "width": {
+                "type": "number",
+                "title": "Width",
+                "default": 1.1,
+                "description": "Stroke in points or bar width in data units."
+              },
+              "style": {
+                "type": "string",
+                "title": "Style",
+                "default": "-",
+                "enum": [
+                  "-",
+                  "--",
+                  ":",
+                  "-."
+                ]
+              },
+              "marker": {
+                "type": "string",
+                "title": "Marker",
+                "default": ""
+              },
+              "size": {
+                "type": "number",
+                "title": "Size",
+                "default": 4,
+                "description": "Marker diameter in points."
+              },
+              "cells": {
+                "type": "string",
+                "title": "Cells",
+                "default": "",
+                "description": "Triangle indices (N x 3)."
+              },
+              "levels": {
+                "type": "string",
+                "title": "Levels",
+                "default": ""
+              },
+              "extent": {
+                "type": "string",
+                "title": "Extent",
+                "default": "",
+                "description": "[xmin, xmax, ymin, ymax]"
+              },
+              "palette": {
+                "type": "string",
+                "title": "Palette",
+                "default": "viridis",
+                "description": "Matplotlib colormap or comma-separated colors."
+              },
+              "range": {
+                "type": "string",
+                "title": "Range",
+                "default": ""
+              },
+              "colorbar": {
+                "type": "string",
+                "title": "Colorbar",
+                "default": "",
+                "description": "[left, bottom, width, height] in page fractions."
+              },
+              "ticks": {
+                "type": "string",
+                "title": "Ticks",
+                "default": ""
+              },
+              "samples": {
+                "type": "string",
+                "title": "Samples",
+                "default": ""
+              },
+              "mirror": {
+                "type": "boolean",
+                "title": "Mirror",
+                "default": false
+              },
+              "interpolation": {
+                "type": "string",
+                "title": "Interpolation",
+                "default": "bilinear",
+                "enum": [
+                  "bilinear",
+                  "nearest",
+                  "bicubic"
+                ]
+              },
+              "align": {
+                "type": "string",
+                "title": "Align",
+                "default": "center",
+                "enum": [
+                  "left",
+                  "center",
+                  "right"
+                ]
+              },
+              "fontSize": {
+                "type": "number",
+                "title": "Font size",
+                "default": 0,
+                "description": "Size in points. Zero inherits page size on labels."
+              },
+              "bold": {
+                "type": "boolean",
+                "title": "Bold",
+                "default": false
+              },
+              "numberFormat": {
+                "type": "string",
+                "title": "Number format",
+                "default": ""
+              },
+              "first": {
+                "type": "number",
+                "default": 1,
+                "title": "First"
+              },
+              "last": {
+                "type": "number",
+                "default": 0,
+                "title": "Last"
+              },
+              "groups": {
+                "type": "number",
+                "default": 1,
+                "title": "Groups"
+              },
+              "group": {
+                "type": "number",
+                "default": 1,
+                "title": "Group"
+              },
+              "gap": {
+                "type": "number",
+                "default": 0,
+                "title": "Gap"
+              },
+              "transform": {
+                "type": "string",
+                "default": "",
+                "title": "Transform"
+              },
+              "sweep": {
+                "type": "string",
+                "default": "",
+                "title": "Sweep"
+              },
+              "cases": {
+                "type": "string",
+                "default": "",
+                "title": "Cases"
+              },
+              "colors": {
+                "type": "string",
+                "default": "",
+                "title": "Colors"
+              },
+              "wrap": {
+                "type": "number",
+                "default": 0,
+                "title": "Wrap"
+              },
+              "dimensions": {
+                "type": "string",
+                "default": "",
+                "title": "Dimensions"
+              },
+              "projection": {
+                "type": "string",
+                "default": "",
+                "title": "Projection"
+              },
+              "bins": {
+                "type": "number",
+                "default": 15,
+                "title": "Bins"
+              },
+              "dataset": {
+                "type": "string"
+              },
+              "scaleRef": {
+                "type": "string"
+              },
+              "styleRef": {
+                "type": "string"
+              },
+              "domain": {
+                "type": "string"
+              },
+              "rowKey": {
+                "type": "string"
+              },
+              "rowValues": {
+                "type": "string"
+              },
+              "curveRef": {
+                "type": "string"
+              },
+              "otherRef": {
+                "type": "string"
+              },
+              "caseValue": {
+                "type": "string"
+              },
+              "annotation": {
+                "type": "string"
+              },
+              "startValue": {
+                "type": "number"
+              },
+              "endValue": {
+                "type": "number"
+              },
+              "dx": {
+                "type": "number"
+              },
+              "dy": {
+                "type": "number"
+              },
+              "attachTo": {
+                "type": "string"
+              },
+              "anchorPoint": {
+                "type": "string"
+              },
+              "coordinate": {
+                "type": "string"
+              },
+              "inheritLine": {
+                "type": "boolean"
+              },
+              "boxWidth": {
+                "type": "number",
+                "title": "boxWidth",
+                "exclusiveMinimum": 0
+              },
+              "boxHeight": {
+                "type": "number",
+                "title": "boxHeight",
+                "exclusiveMinimum": 0
+              },
+              "radius": {
+                "type": "number",
+                "title": "radius",
+                "minimum": 0
+              },
+              "inset": {
+                "type": "number",
+                "title": "inset",
+                "minimum": 0
+              },
+              "scale": {
+                "type": "number",
+                "title": "scale",
+                "exclusiveMinimum": 0
+              },
+              "textColor": {
+                "type": "string",
+                "title": "textColor"
+              },
+              "valign": {
+                "type": "string",
+                "title": "valign",
+                "enum": [
+                  "top",
+                  "center",
+                  "bottom"
+                ]
+              },
+              "parentGroup": {
+                "type": "string",
+                "title": "parentGroup"
+              },
+              "fromBox": {
+                "type": "string",
+                "title": "fromBox"
+              },
+              "toBox": {
+                "type": "string",
+                "title": "toBox"
+              },
+              "startSide": {
+                "type": "string",
+                "title": "startSide"
+              },
+              "endSide": {
+                "type": "string",
+                "title": "endSide"
+              },
+              "route": {
+                "type": "string",
+                "title": "route"
+              },
+              "path": {
+                "type": "string",
+                "title": "path"
+              },
+              "keepAspect": {
+                "type": "boolean",
+                "title": "keepAspect"
+              },
+              "opacity": {
+                "type": "number",
+                "title": "opacity"
+              },
+              "imageCrop": {
+                "type": "string",
+                "title": "imageCrop"
+              },
+              "indexed": {
+                "type": "boolean",
+                "title": "indexed"
+              },
+              "componentName": {
+                "type": "string"
+              },
+              "instanceOf": {
+                "type": "string"
+              },
+              "instanceRoot": {
+                "type": "string"
+              },
+              "originId": {
+                "type": "string"
+              },
+              "appearance": {
+                "type": "string"
+              },
+              "pinTo": {
+                "type": "string"
+              },
+              "pinSide": {
+                "type": "string"
+              },
+              "pinX": {
+                "type": "number"
+              },
+              "pinY": {
+                "type": "number"
+              },
+              "overrides": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "seriesInk": {
+                "type": "string"
+              },
+              "inkCase": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              },
+              "startX": {
+                "type": "number"
+              },
+              "startY": {
+                "type": "number"
+              },
+              "endX": {
+                "type": "number"
+              },
+              "endY": {
+                "type": "number"
+              },
+              "contentRef": {
+                "type": "string"
+              },
+              "sampleAnchor": {
+                "type": "string"
+              },
+              "suffix": {
+                "type": "string"
+              },
+              "placementMode": {
+                "type": "string"
+              },
+              "xUnit": {
+                "type": "string"
+              },
+              "yUnit": {
+                "type": "string"
+              },
+              "labelX": {
+                "type": "number"
+              },
+              "labelY": {
+                "type": "number"
+              },
+              "usePublication": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          }
+        },
+        "datasets": {
+          "type": "array",
+          "title": "Datasets",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "readOnly": true
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string"
+              },
+              "alias": {
+                "type": "string"
+              },
+              "nodes": {
+                "type": "string"
+              },
+              "connectivity": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "string"
+              },
+              "domain": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              },
+              "crop": {
+                "type": "string"
+              },
+              "condition": {
+                "type": "string"
+              },
+              "expression": {
+                "type": "string"
+              },
+              "rows": {
+                "type": "number"
+              },
+              "cols": {
+                "type": "number"
+              },
+              "quantities": {
+                "type": "string"
+              },
+              "previewField": {
+                "type": "string"
+              },
+              "xExpr": {
+                "type": "string"
+              },
+              "yExpr": {
+                "type": "string"
+              },
+              "definition": {
+                "type": "string"
+              },
+              "fields": {
+                "$ref": "#/$defs/expressionFields"
+              },
+              "quantity": {
+                "type": "string"
+              },
+              "rowsExpr": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "decorations": {
+          "type": "array",
+          "title": "Decorations",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "readOnly": true
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "panel": {
+                "type": "string"
+              },
+              "legend": {
+                "type": "string"
+              },
+              "anchor": {
+                "type": "string"
+              },
+              "columns": {
+                "type": "number"
+              },
+              "legendSize": {
+                "type": "number"
+              },
+              "legendFrame": {
+                "type": "boolean"
+              },
+              "palette": {
+                "type": "string"
+              },
+              "range": {
+                "type": "string"
+              },
+              "colorbar": {
+                "type": "string"
+              },
+              "ticks": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "orientation": {
+                "type": "string"
+              },
+              "scaleRef": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "visible": {
+                "type": "boolean"
+              },
+              "attachTo": {
+                "type": "string"
+              },
+              "anchorPoint": {
+                "type": "string"
+              },
+              "dx": {
+                "type": "number"
+              },
+              "dy": {
+                "type": "number"
+              },
+              "instanceRoot": {
+                "type": "string"
+              },
+              "originId": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "styles": {
+          "type": "array",
+          "title": "Styles",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "readOnly": true
+              },
+              "name": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "cases": {
+                "type": "string"
+              },
+              "colors": {
+                "type": "string"
+              },
+              "labels": {
+                "type": "string"
+              },
+              "lines": {
+                "type": "string"
+              },
+              "series": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "color": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "values": {
+                "type": "object"
+              },
+              "parameterName": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "ordering": {
+                "type": "string"
+              },
+              "dataset": {
+                "type": "string"
+              },
+              "autoCases": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "definitions": {
+          "type": "array",
+          "title": "Definitions",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "fields": {
+                "$ref": "#/$defs/expressionFields"
+              }
+            }
+          }
+        },
+        "evaluations": {
+          "type": "array",
+          "title": "Evaluations",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "dataset": {
+                "type": "string"
+              },
+              "quantity": {
+                "type": "string"
+              },
+              "operation": {
+                "type": "string"
+              },
+              "domain": {
+                "type": "string"
+              },
+              "weighting": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "required": [
+        "page",
+        "sources",
+        "variables",
+        "panels",
+        "layers"
+      ]
+    }
+  },
+  "required": [
+    "application",
+    "model"
+  ],
+  "x-fullmeta-runtime": {
+    "schema": "fullmeta-model-runtime/1",
+    "storage": {
+      "modelFile": "plotstudio.json",
+      "projectRootFolder": ".",
+      "resultsDirectory": "plots",
+      "runsDirectory": "plotstudio_runs"
+    },
+    "externalPrograms": {
+      "plotRenderer": {
+        "allowedEntries": [
+          "--render"
+        ],
+        "executable": "render.py",
+        "pathType": "relative"
+      }
+    }
+  },
+  "x-fullmeta-ui-editor": {
+    "widget": "modelEditor"
+  },
+  "x-fullmeta-ui-tree": {
+    "children": [
+      {
+        "role": "collection",
+        "path": [
+          "model",
+          "page"
+        ],
+        "title": "Page"
+      },
+      {
+        "role": "collection",
+        "path": [
+          "model",
+          "sources"
+        ],
+        "title": "Data sources"
+      },
+      {
+        "role": "collection",
+        "path": [
+          "model",
+          "variables"
+        ],
+        "title": "Expressions"
+      },
+      {
+        "role": "collection",
+        "path": [
+          "model",
+          "panels"
+        ],
+        "title": "Panels"
+      },
+      {
+        "role": "collection",
+        "path": [
+          "model",
+          "layers"
+        ],
+        "title": "Layers"
+      }
+    ],
+    "optionalObjects": [],
+    "actionMenus": [
+      {
+        "when": {
+          "path": [
+            "model",
+            "page"
+          ],
+          "scope": "collection"
+        },
+        "entries": [
+          {
+            "action": "add-page",
+            "label": "Add Page",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "page"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Page"
+              },
+              "filename": "figure",
+              "width": 7,
+              "height": 5,
+              "fontSize": 8,
+              "dpi": 350,
+              "ink": "#152f4c"
+            }
+          }
+        ]
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "sources"
+          ],
+          "scope": "collection"
+        },
+        "entries": [
+          {
+            "action": "add-sources",
+            "label": "Add Data source",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "sources"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Data source"
+              },
+              "symbol": "data",
+              "path": "data.csv"
+            }
+          }
+        ]
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "variables"
+          ],
+          "scope": "collection"
+        },
+        "entries": [
+          {
+            "action": "add-variables",
+            "label": "Add Expression",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "variables"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Expression"
+              },
+              "symbol": "u",
+              "expression": "data['x']"
+            }
+          }
+        ]
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "panels"
+          ],
+          "scope": "collection"
+        },
+        "entries": [
+          {
+            "action": "add-panels",
+            "label": "Add Panel",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "panels"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Panel"
+              },
+              "symbol": "axes",
+              "title": "",
+              "rect": "[0.12,0.14,0.8,0.74]",
+              "xlabel": "",
+              "ylabel": "",
+              "xlim": "",
+              "ylim": "",
+              "xticks": "",
+              "yticks": "",
+              "xticklabels": "",
+              "yticklabels": "",
+              "frame": "axes",
+              "grid": true,
+              "equal": false,
+              "logY": false,
+              "background": "white",
+              "legend": "",
+              "anchor": "[0.5,0.96]",
+              "columns": 1
+            }
+          }
+        ]
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "layers"
+          ],
+          "scope": "collection"
+        },
+        "entries": [
+          {
+            "action": "add-line",
+            "label": "Add Line",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Line"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "line",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "color": "#186cc0",
+              "width": 1.1,
+              "label": "",
+              "marker": "",
+              "size": 4,
+              "fill": "",
+              "style": "-"
+            }
+          },
+          {
+            "action": "add-points",
+            "label": "Add Points",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Points"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "points",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "color": "#186cc0",
+              "width": 1.1,
+              "label": "",
+              "marker": "",
+              "size": 4,
+              "fill": "",
+              "style": "-"
+            }
+          },
+          {
+            "action": "add-step",
+            "label": "Add Step",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Step"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "step",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "color": "#186cc0",
+              "width": 1.1,
+              "label": "",
+              "marker": "",
+              "size": 4,
+              "fill": "",
+              "style": "-"
+            }
+          },
+          {
+            "action": "add-bars",
+            "label": "Add Bars",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Bars"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "bars",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "width": 0.7,
+              "color": "#186cc0",
+              "label": ""
+            }
+          },
+          {
+            "action": "add-field",
+            "label": "Add Field",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Field"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "field",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "z": "",
+              "extent": "",
+              "range": "",
+              "palette": "viridis",
+              "colorbar": "",
+              "ticks": "",
+              "label": "",
+              "interpolation": "bilinear",
+              "cells": "",
+              "samples": "",
+              "mirror": false
+            }
+          },
+          {
+            "action": "add-contour",
+            "label": "Add Contour",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Contour"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "contour",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "cells": "",
+              "levels": "",
+              "z": "",
+              "color": "#186cc0",
+              "width": 1.1
+            }
+          },
+          {
+            "action": "add-map",
+            "label": "Add Map",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Map"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "map",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "z": "",
+              "extent": "",
+              "range": "",
+              "palette": "viridis",
+              "colorbar": "",
+              "ticks": "",
+              "label": "",
+              "interpolation": "bilinear"
+            }
+          },
+          {
+            "action": "add-vertical",
+            "label": "Add Vertical",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Vertical"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "vertical",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "color": "#186cc0",
+              "width": 1.1,
+              "style": "-"
+            }
+          },
+          {
+            "action": "add-polygon",
+            "label": "Add Polygon",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Polygon"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "polygon",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "color": "#186cc0",
+              "fill": "",
+              "width": 1.1
+            }
+          },
+          {
+            "action": "add-circle",
+            "label": "Add Circle",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Circle"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "circle",
+              "x": "0.5",
+              "y": "0.5",
+              "z": "0.5",
+              "fill": "",
+              "color": "#186cc0",
+              "width": 1.1
+            }
+          },
+          {
+            "action": "add-text",
+            "label": "Add Text",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Text"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "text",
+              "x": "0.5",
+              "y": "0.5",
+              "label": "Label",
+              "z": "",
+              "numberFormat": "",
+              "color": "#186cc0",
+              "fontSize": 0,
+              "bold": false,
+              "align": "center"
+            }
+          },
+          {
+            "action": "add-arrow",
+            "label": "Add Arrow",
+            "template": {
+              "id": {
+                "$generate": "id",
+                "base": "layers"
+              },
+              "name": {
+                "$generate": "name",
+                "base": "Arrow"
+              },
+              "visible": true,
+              "panel": "axes",
+              "kind": "arrow",
+              "x": "[0,1]",
+              "y": "[0,1]",
+              "color": "#186cc0",
+              "label": "",
+              "align": "center",
+              "marker": "",
+              "width": 1.1
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "x-fullmeta-ui-graphicsConsole": {
+    "schema": "fullmeta-graphics-console/1",
+    "defaultScene": "document",
+    "presentation": {
+      "axes": [
+        [
+          "x",
+          [
+            1,
+            0,
+            0
+          ],
+          "#e26976"
+        ],
+        [
+          "y",
+          [
+            0,
+            1,
+            0
+          ],
+          "#55cbb7"
+        ]
+      ],
+      "widgets": {
+        "geometry": {
+          "label": "Figure",
+          "showSceneControls": false
+        }
+      }
+    },
+    "scenes": {
+      "document": {
+        "kind": "layered",
+        "surface": {
+          "widget": "geometry"
+        },
+        "layers": []
+      }
+    }
+  },
+  "$defs": {
+    "expressionFields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "expression": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "x-fullmeta-version": 1,
+  "x-fullmeta-uses": [
+    "module",
+    "graphics",
+    "geometry"
+  ],
+  "description": "Compose scientific figures from stored results and export PDF, SVG or PNG.",
+  "x-fullmeta-exports": {
+    "package": "package.js",
+    "schemaLoader": "schema-documents.js"
+  }
+}

@@ -1,0 +1,13 @@
+# Rust build products and temporary build environment
+/gs-rust/.build/
+/gs-rust/.build-environment/
+/gs-rust/target/
+# Include the built engine, even if the surrounding workspace ignores .exe files.
+!/gs-rust/gs-engine.exe
+
+# Local implementation notes and evidence
+/implementation/
+
+# Generated study results and local logs
+gerchbergsaxton_runs/
+*.log

@@ -1,0 +1,164 @@
+{
+  "application": "fem",
+  "metadata": {
+    "id": "Specacoustic2d",
+    "name": "Specacoustic2d"
+  },
+  "modelFormat": "fem-model/2",
+  "scenario": {
+    "dimension": 2,
+    "physics": "acoustics",
+    "profileId": "acoustic-2d"
+  },
+  "x-fullmeta-schema": "../../applications/fem/fem.schema.json",
+  "model": {
+    "units": "m",
+    "parameters": [],
+    "variables": [],
+    "pointwiseVariables": [],
+    "integrationOperators": [],
+    "geometry": {
+      "features": [
+        {
+          "id": "domainShape",
+          "name": "Domain",
+          "type": "rectangle",
+          "position": [
+            {
+              "expression": "0",
+              "unit": "m"
+            },
+            {
+              "expression": "0",
+              "unit": "m"
+            }
+          ],
+          "size": [
+            {
+              "expression": "1",
+              "unit": "m"
+            },
+            {
+              "expression": "1",
+              "unit": "m"
+            }
+          ]
+        }
+      ],
+      "tolerance": {
+        "expression": "1e-9",
+        "unit": "m"
+      }
+    },
+    "materials": [
+      {
+        "id": "material",
+        "name": "Material",
+        "selectionId": "domain",
+        "density": {
+          "expression": "1.225",
+          "unit": "kg/m^3"
+        },
+        "soundSpeed": {
+          "expression": "343",
+          "unit": "m/s"
+        },
+        "lossFactor": "0"
+      }
+    ],
+    "mesh": {
+      "elementFamily": "triangle",
+      "gmsh": {
+        "algorithm3D": 1,
+        "elementOrder": 1,
+        "optimize": true,
+        "optimizeNetgen": true,
+        "optimizeThreshold": 0.25,
+        "smoothing": 10,
+        "threads": 1
+      },
+      "maxSize": {
+        "expression": "0.5",
+        "unit": "m"
+      },
+      "minSize": {
+        "expression": "0.2",
+        "unit": "m"
+      },
+      "meshSizeControls": [],
+      "periodicPairs": []
+    },
+    "physics": {
+      "id": "physics",
+      "name": "Physics",
+      "type": "acoustics",
+      "formulation": "pressure",
+      "domainSelectionIds": [
+        "domain"
+      ],
+      "frequency": {
+        "expression": "1",
+        "unit": "Hz"
+      },
+      "impedance_boundary": {
+        "id": "impedance_boundary",
+        "name": "Impedance boundary",
+        "type": "impedance",
+        "selectionId": "boundary",
+        "impedance": {
+          "expression": "411.6",
+          "unit": "Pa*s/m"
+        },
+        "incidentField": {
+          "expression": "0",
+          "unit": "1"
+        },
+        "polarization": [
+          {
+            "expression": "0",
+            "unit": "Pa"
+          }
+        ]
+      }
+    },
+    "study": [
+      {
+        "id": "study",
+        "name": "Harmonic study",
+        "type": "frequencyDomain",
+        "physicsId": "physics",
+        "discretization": {
+          "fieldFormulation": "pressure",
+          "elementOrder": 1
+        }
+      }
+    ],
+    "results": [],
+    "selections": [
+      {
+        "id": "domain",
+        "name": "Domain",
+        "entity": "domain",
+        "addresses": [
+          {
+            "membership": {
+              "domainShape": "inside"
+            }
+          }
+        ]
+      },
+      {
+        "id": "boundary",
+        "name": "Boundary",
+        "entity": "boundary",
+        "addresses": [
+          {
+            "membership": {
+              "domainShape": "boundary"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

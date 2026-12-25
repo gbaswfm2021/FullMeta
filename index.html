@@ -1,8 +1,8 @@
-<!doctype html>
-<html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>FullMeta</title></head>
-<body>
-<p><a href="platform/loader.html?model=index.json">Open FullMeta</a></p>
-<script>location.replace(new URL('platform/loader.html?model=index.json', location.href));</script>
-</body>
-</html>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>FullMeta</title>
+<a href="loader.html?model=.metadata.task">Open FullMeta</a>
+<script type="module">
+const url=new URL(document.querySelector('a').href);
+const folder=new URL(location.href).searchParams.get('folder');
+if(folder)url.searchParams.set('folder',folder);
+location.replace(url);
+</script></html>

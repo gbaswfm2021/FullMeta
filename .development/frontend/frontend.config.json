@@ -1,0 +1,46 @@
+{
+  "format": "fullmeta-frontend-config/1",
+  "sharedSourceRoots": [
+    "components"
+  ],
+  "watchRoots": [
+    "components",
+    "components/core/contracts"
+  ],
+  "watchFiles": [
+    "components/module/runtime/loader.js",
+    "loader.html",
+    "module.module",
+    "components/module/fullmeta.css"
+  ],
+  "linkRoots": [
+    "components"
+  ],
+  "typecheckRoots": [
+    "components"
+  ],
+  "linkEntryPoints": [
+    "components/module/runtime/loader.js",
+    "components/workspace/js/launcher.js"
+  ],
+  "nodeOnlyModules": [
+    "components/core/runtime/external-program-registry.js",
+    "components/core/validation/generate-validation-schema.mjs",
+    "components/core/core-rust/build-wasm.mjs",
+    "components/core/model-rust/build-wasm.mjs",
+    "components/core/sdk-rust/update.mjs",
+    "components/core/contracts/check-native-operation-bindings.mjs",
+    "components/core/contracts/generate-native-operations.mjs",
+    "components/core/schema/schema-interpreters.mjs",
+    "components/core/runtime/stage-native-executable.mjs"
+  ],
+  "nodeBridgeModules": [
+    "components/core/document/state.js",
+    "components/core/schema/reader.js",
+    "components/core/core-rust/js/api.js",
+    "components/core/model-rust/js/api.js"
+  ],
+  "runtimeOutput": "components/module/shared/react/react-runtime.js",
+  "manifestOutput": "components/module/generated/frontend-build.json",
+  "target": "es2022"
+}

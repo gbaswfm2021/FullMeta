@@ -1,0 +1,2 @@
+# The executable and Kernel compare the exact native operation contract bytes.
+/native-operations.json text eol=lf

@@ -1,0 +1,16 @@
+[package]
+name = "fullmeta-kernel-server"
+version = "0.1.0"
+edition = "2024"
+description = "Rust HTTP host for FullMeta document kernels"
+
+[[bin]]
+name = "fullmeta-kernel"
+path = "src/main.rs"
+
+[dependencies]
+flate2 = "1"
+fullmeta-core = { path = "../.core/core-rust" }
+fullmeta-operation-contracts = { path = "../.core/operation-contracts-rust" }
+serde = "1.0"
+serde_json = { version = "1.0", features = ["float_roundtrip"] }

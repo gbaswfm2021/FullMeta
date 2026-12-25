@@ -1,0 +1,26 @@
+{
+  "collections/research/fem.method": {
+    "hash": "dba0d575e9014c06541f46189954a78beb77e025e81ae75583256280f543e9ad"
+  },
+  "collections/research/gerchbergsaxton.method": {
+    "hash": "16ad850af09824a702c4e12d81c4edf094aa4cdb1f2007e06ff4384f842158d8"
+  },
+  "collections/research/optimizer.method": {
+    "hash": "72235da034b2f2d2026e8f044b3cdd0cb23d2b702adc06262529cab9a6d53017"
+  },
+  "plotstudio.method": {
+    "hash": "fb94bd1bae17e299ee99021ac827aaf780c1559762ea69e199d2f7b5f62f5771"
+  },
+  "collections/research/raytracing.method": {
+    "hash": "0295f2d69d62c45ed9f7b3b9d6d9c0c0faf7b13bc4bd960cec64dfe3583a85a3"
+  },
+  "collections/research/raytracing3d.method": {
+    "hash": "b0ec6090bf07cd14672e161dfd0ea3d8ee7c757fc27df451ab2ee13964b2c7b5"
+  },
+  "method.method": {
+    "hash": "6c06279a09b20a36808a4382faef75e8ea05ba4578eada6a5e9aca625a21bea5"
+  },
+  "workspace.method": {
+    "hash": "8a3d18f83feebcdae0394a2a5e6c6f8c343eaedf0e70a729758da62ff64a6907"
+  }
+}

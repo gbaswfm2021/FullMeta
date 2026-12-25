@@ -1,0 +1,6 @@
+{
+  "modelEditor": [
+    "@fullmeta/graphics/editor-tools.js",
+    "@fullmeta/method/editor-tools.js"
+  ]
+}

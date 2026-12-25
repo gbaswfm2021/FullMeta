@@ -1,0 +1,108 @@
+{
+  "$id": "https://fullmeta.local/knowledge-graph.fmeta",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Explore how documents, schemas, source files and results are connected. Edit the title, description and tags of the open folder.",
+  "properties": {
+    "description": {
+      "type": "string"
+    },
+    "tags": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "title": {
+      "type": "string"
+    },
+    "x-fullmeta-schema": {
+      "title": "Interpreting schema",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "id": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      ]
+    }
+  },
+  "required": [
+    "x-fullmeta-schema"
+  ],
+  "title": "Knowledge graph",
+  "type": "object",
+  "x-fullmeta-ui-editor": {
+    "widget": "panelEditor",
+    "options": {
+      "content": "knowledgeGraphPanels",
+      "layout": "stacked"
+    }
+  },
+  "x-fullmeta-uses": [
+    "module",
+    "metadata",
+    "graphics"
+  ],
+  "x-fullmeta-version": 1,
+  "x-fullmeta-widgets": [
+    {
+      "id": "knowledgeGraphPanels",
+      "label": "Knowledge graph",
+      "module": "widget.js",
+      "category": "component",
+      "exports": [
+        "mountPanels"
+      ]
+    }
+  ]
+}

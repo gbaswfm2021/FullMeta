@@ -1,0 +1,22 @@
+[package]
+name = "fullmeta-model"
+version = "0.1.0"
+edition = "2024"
+description = "Model JSON schema validation and edit transactions for FullMeta"
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+fullmeta-core = { path = "../core-rust" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+regex-automata = { version = "0.4.18", default-features = false, features = ["std", "meta", "unicode"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rquickjs-core = "0.15"
+
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"

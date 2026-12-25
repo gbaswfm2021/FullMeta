@@ -1,0 +1,8 @@
+// Public validation interface. Internal modules import their dependencies directly.
+export {compileDeclarativeValidation, declarativeDocumentDiagnostics, declarativeProgramState, assertDeclarativeDocument, defaultValidationStage, programWithDeclarativeObligations, declarativeRuleSources, withRuntimeRules, declarativeValidationDiagnostics, compareDeclarativeObligations, declarativeValidationFormat, declarativeConstraintTypes, compareConditions, createDeclarativeObligation, equivalentDeclarativeObligations} from './validation/declarative-rules.js';
+export {sourceProgramFormat, isFullMetaValidationProgramKey, fullMetaValidationProgramKeys, isSourceProgram, isFullMetaValidationProgram} from './validation/program-contract.js';
+export {validationProgramDiagnostics, assertValidationProgramSemantics} from './validation/semantic-validation.js';
+export {losslessValidationExpression, validationExpressionVariables, printableValidationExpression, parseValidationExpression, validationOperationNames, sameValidationExpression, validationAssertionEditIssue, validationExpressionReadTargets, validationTextCompletions} from './validation/expression-language.js';
+export {validationRuleImportTemplates, validationRuleChangeCounts, validationRulesFromJson} from './validation/json-import.js';
+export {declarativeValidationProgramSchema, declarativeValidationDefinitions} from './validation/declarative-schema.js';
+export {validationEditDraftIssue, validationRulePointerParts, documentWithValidationAssertion, documentWithValidationEdits, validationRuleAtPointer} from './validation/expression-source.js';

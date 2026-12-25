@@ -1,0 +1,793 @@
+{
+  "$id": "https://fullmeta.local/applications/optimizer/optimizer.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "application": "optimizer",
+  "description": "Bounded optimization with Bayesian search, Adam, AdamW and L-BFGS.",
+  "properties": {
+    "application": {
+      "const": "optimizer",
+      "title": "Method"
+    },
+    "model": {
+      "type": "object",
+      "title": "Optimization",
+      "properties": {
+        "problem": {
+          "type": "object",
+          "title": "FEM and objective",
+          "properties": {
+            "femModel": {
+              "default": "",
+              "minLength": 1,
+              "title": "FEM model file",
+              "type": "string",
+              "description": "Saved model under projects/ or ./ relative to this task. Load inputs to see available choices."
+            },
+            "studyId": {
+              "default": "stationary",
+              "minLength": 1,
+              "title": "Study ID",
+              "type": "string"
+            },
+            "objective": {
+              "default": "J",
+              "minLength": 1,
+              "title": "Objective expression",
+              "type": "string",
+              "description": "A solver output or a scalar expression in SI values, e.g. abs(t)^2. Use par_name for a proposed parameter in its declared unit."
+            },
+            "objectiveUnit": {
+              "default": "1",
+              "title": "Objective unit",
+              "type": "string"
+            },
+            "direction": {
+              "default": "minimize",
+              "enum": [
+                "minimize",
+                "maximize"
+              ],
+              "title": "Direction",
+              "type": "string"
+            },
+            "component": {
+              "type": "string",
+              "title": "Complex component",
+              "default": "Require real",
+              "description": "Select the component before reducing samples.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              },
+              "enum": [
+                "Require real",
+                "Real",
+                "Imaginary",
+                "Magnitude"
+              ]
+            },
+            "reduction": {
+              "type": "string",
+              "title": "Samples",
+              "default": "Single",
+              "description": "Reduce frequencies, time samples or modes to one objective.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              },
+              "enum": [
+                "Single",
+                "First",
+                "Last",
+                "Mean",
+                "Minimum",
+                "Maximum",
+                "RMS",
+                "Index"
+              ]
+            },
+            "sampleIndex": {
+              "type": "number",
+              "title": "Sample number",
+              "default": 1,
+              "description": "One-based sample or mode for Index.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              },
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [
+            "femModel",
+            "studyId",
+            "objective",
+            "objectiveUnit",
+            "direction"
+          ],
+          "x-fullmeta-ui-behavior": {
+            "presentation": {
+              "propertyOrder": [
+                "femModel",
+                "studyId",
+                "objective",
+                "objectiveUnit",
+                "direction",
+                "component",
+                "reduction",
+                "sampleIndex"
+              ]
+            }
+          }
+        },
+        "design": {
+          "type": "object",
+          "title": "Design variables",
+          "properties": {
+            "variables": {
+              "default": [
+                {
+                  "name": "p",
+                  "unit": "1",
+                  "lower": 0,
+                  "upper": 1,
+                  "scale": "linear"
+                }
+              ],
+              "items": {
+                "properties": {
+                  "lower": {
+                    "title": "Lower bound",
+                    "type": "number"
+                  },
+                  "name": {
+                    "minLength": 1,
+                    "title": "Parameter",
+                    "type": "string"
+                  },
+                  "scale": {
+                    "default": "linear",
+                    "enum": [
+                      "linear",
+                      "log"
+                    ],
+                    "title": "Scale",
+                    "type": "string"
+                  },
+                  "unit": {
+                    "title": "Unit",
+                    "type": "string"
+                  },
+                  "upper": {
+                    "title": "Upper bound",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "name",
+                  "lower",
+                  "upper",
+                  "unit",
+                  "scale"
+                ],
+                "type": "object"
+              },
+              "minItems": 1,
+              "title": "Design variables",
+              "type": "array"
+            }
+          },
+          "required": [
+            "variables"
+          ],
+          "x-fullmeta-ui-behavior": {
+            "presentation": {
+              "propertyOrder": [
+                "variables"
+              ]
+            }
+          }
+        },
+        "cases": {
+          "type": "object",
+          "title": "Evaluation cases",
+          "properties": {
+            "evaluationCases": {
+              "default": {
+                "parameter": "",
+                "unit": "1",
+                "values": [
+                  1,
+                  5
+                ],
+                "aggregation": "mean"
+              },
+              "description": "Evaluate each proposed design with the same values for all design variables and aggregate the named global variable across the listed values of one FEM parameter.",
+              "properties": {
+                "parameter": {
+                  "minLength": 1,
+                  "title": "Case parameter",
+                  "type": "string"
+                },
+                "unit": {
+                  "minLength": 1,
+                  "title": "Case parameter unit",
+                  "type": "string"
+                },
+                "values": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 100,
+                  "minItems": 2,
+                  "title": "Case values",
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "aggregation": {
+                  "default": "mean",
+                  "enum": [
+                    "mean",
+                    "sum",
+                    "worst"
+                  ],
+                  "title": "Case aggregation",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "parameter",
+                "unit",
+                "values",
+                "aggregation"
+              ],
+              "title": "Evaluation cases",
+              "type": "object",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "optionalToggleLabel": "Evaluate multiple cases"
+                }
+              }
+            }
+          },
+          "required": [],
+          "x-fullmeta-ui-behavior": {
+            "presentation": {
+              "propertyOrder": [
+                "evaluationCases"
+              ]
+            }
+          }
+        },
+        "study": {
+          "type": "object",
+          "title": "Optimization study",
+          "properties": {
+            "strategy": {
+              "default": "bayesian",
+              "enum": [
+                "bayesian",
+                "adam",
+                "adamw",
+                "lbfgs"
+              ],
+              "title": "Search method",
+              "description": "For Adam, AdamW or L-BFGS choose adjoint for supported stationary thermal objectives or numerical for other studies.",
+              "type": "string"
+            },
+            "budget": {
+              "default": 12,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Evaluation budget",
+              "type": "integer"
+            },
+            "seed": {
+              "default": 1,
+              "maximum": 4294967295,
+              "minimum": 0,
+              "title": "Random seed",
+              "type": "integer"
+            },
+            "initialPoints": {
+              "default": 3,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Initial design points",
+              "description": "Seeded samples for Bayesian search. Gradient methods start from the first sample.",
+              "type": "integer"
+            },
+            "candidates": {
+              "type": "integer",
+              "title": "Bayesian candidates",
+              "minimum": 16,
+              "maximum": 4096,
+              "default": 512,
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            },
+            "learningRate": {
+              "title": "Learning rate",
+              "description": "Step size in normalized design coordinates. Defaults to 0.08.",
+              "type": "number",
+              "default": 0.08,
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            },
+            "memory": {
+              "type": "integer",
+              "title": "L-BFGS memory",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 6,
+              "description": "Maximum number of curvature pairs.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            },
+            "gradientMethod": {
+              "type": "string",
+              "title": "Gradient",
+              "default": "adjoint",
+              "description": "Use numerical for mapped geometry, complex responses and nonstationary studies. Adjoint requires fixed stationary thermal P1.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              },
+              "enum": [
+                "adjoint",
+                "numerical"
+              ]
+            },
+            "differenceStep": {
+              "type": "number",
+              "title": "Step / design range",
+              "default": 0.0001,
+              "description": "Fraction of the bounded design interval, at most 0.1.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              },
+              "exclusiveMinimum": 0
+            },
+            "verifyGradient": {
+              "title": "Check first gradient",
+              "default": false,
+              "type": "boolean",
+              "description": "Compare the initial gradient with a separate central difference.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            },
+            "gradientTolerance": {
+              "title": "Relative gradient tolerance",
+              "default": 0.05,
+              "type": "number",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              },
+              "exclusiveMinimum": 0
+            },
+            "skipInvalid": {
+              "title": "Skip failed designs",
+              "default": false,
+              "type": "boolean",
+              "description": "Bayesian search can skip recognized solver or geometry failures. Cancellation and data errors always stop.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            },
+            "weightDecay": {
+              "title": "Weight decay",
+              "description": "AdamW shrinks each normalized coordinate toward its lower bound before the adaptive step. Zero reproduces Adam. Learning rate times weight decay must be at most one.",
+              "type": "number",
+              "default": 0.01,
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              },
+              "minimum": 0
+            }
+          },
+          "required": [
+            "strategy",
+            "budget",
+            "seed",
+            "initialPoints"
+          ],
+          "x-fullmeta-ui-behavior": {
+            "presentation": {
+              "propertyOrder": [
+                "strategy",
+                "budget",
+                "seed",
+                "initialPoints",
+                "candidates",
+                "learningRate",
+                "weightDecay",
+                "memory",
+                "gradientMethod",
+                "differenceStep",
+                "verifyGradient",
+                "gradientTolerance",
+                "skipInvalid"
+              ]
+            }
+          }
+        },
+        "results": {
+          "type": "object",
+          "title": "Results",
+          "properties": {
+            "display": {
+              "type": "string",
+              "title": "Curves",
+              "enum": [
+                "Each design and best",
+                "Each design",
+                "Best so far"
+              ],
+              "default": "Each design and best"
+            },
+            "scale": {
+              "type": "string",
+              "title": "Vertical scale",
+              "enum": [
+                "Linear",
+                "Log10"
+              ],
+              "default": "Linear"
+            },
+            "ylabel": {
+              "type": "string",
+              "title": "Vertical label",
+              "default": "Objective"
+            },
+            "historyFile": {
+              "type": "string",
+              "title": "Saved history file",
+              "default": "",
+              "description": "Optional saved history under projects/. Only the current method is shown. The latest run takes priority.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            },
+            "quantity": {
+              "title": "Plot",
+              "default": "Objective",
+              "type": "string",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              },
+              "enum": [
+                "Objective",
+                "Raw objective",
+                "Design variables",
+                "Constraint violations",
+                "Gradient norm"
+              ]
+            }
+          },
+          "required": [
+            "display",
+            "scale",
+            "ylabel"
+          ],
+          "x-fullmeta-ui-behavior": {
+            "presentation": {
+              "propertyOrder": [
+                "display",
+                "scale",
+                "ylabel",
+                "historyFile",
+                "quantity"
+              ]
+            }
+          }
+        },
+        "constraints": {
+          "type": "object",
+          "title": "Constraints",
+          "properties": {
+            "limits": {
+              "title": "Constraints",
+              "type": "array",
+              "default": [],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": {
+                    "title": "Expression",
+                    "default": "",
+                    "type": "string",
+                    "x-fullmeta-ui-behavior": {
+                      "presentation": {
+                        "showDefault": true
+                      }
+                    },
+                    "minLength": 1
+                  },
+                  "relation": {
+                    "title": "Relation",
+                    "default": "<=",
+                    "type": "string",
+                    "x-fullmeta-ui-behavior": {
+                      "presentation": {
+                        "showDefault": true
+                      }
+                    },
+                    "enum": [
+                      "<=",
+                      ">=",
+                      "="
+                    ]
+                  },
+                  "limit": {
+                    "title": "Limit",
+                    "default": 0,
+                    "type": "number",
+                    "x-fullmeta-ui-behavior": {
+                      "presentation": {
+                        "showDefault": true
+                      }
+                    }
+                  },
+                  "weight": {
+                    "title": "Penalty weight",
+                    "default": 1,
+                    "type": "number",
+                    "x-fullmeta-ui-behavior": {
+                      "presentation": {
+                        "showDefault": true
+                      }
+                    },
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "expression",
+                  "relation",
+                  "limit",
+                  "weight"
+                ]
+              },
+              "description": "Each rule penalizes the largest violation across samples. Weight multiplies squared violation.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            }
+          },
+          "x-fullmeta-ui-behavior": {
+            "presentation": {
+              "propertyOrder": [
+                "limits"
+              ]
+            }
+          }
+        },
+        "termination": {
+          "type": "object",
+          "title": "Termination",
+          "properties": {
+            "stopAtTarget": {
+              "title": "Stop at objective target",
+              "default": false,
+              "type": "boolean",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            },
+            "targetValue": {
+              "title": "Target",
+              "default": 0,
+              "type": "number",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            },
+            "patience": {
+              "title": "Designs without improvement",
+              "default": 0,
+              "type": "integer",
+              "description": "Zero disables early stopping.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              },
+              "minimum": 0
+            }
+          },
+          "x-fullmeta-ui-behavior": {
+            "presentation": {
+              "propertyOrder": [
+                "stopAtTarget",
+                "targetValue",
+                "patience"
+              ]
+            }
+          }
+        },
+        "queue": {
+          "type": "object",
+          "title": "Study list",
+          "properties": {
+            "files": {
+              "title": "Optimizer files",
+              "default": "",
+              "type": "string",
+              "description": "Comma-separated paths to saved tasks. Use ./ for a file relative to this task.",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            },
+            "continueOnError": {
+              "title": "Continue after a failed study",
+              "default": false,
+              "type": "boolean",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "showDefault": true
+                }
+              }
+            }
+          },
+          "x-fullmeta-ui-behavior": {
+            "presentation": {
+              "propertyOrder": [
+                "files",
+                "continueOnError"
+              ]
+            }
+          }
+        }
+      },
+      "required": [
+        "problem",
+        "design",
+        "cases",
+        "study",
+        "results"
+      ]
+    }
+  },
+  "required": [
+    "application",
+    "model"
+  ],
+  "title": "Optimizer",
+  "type": "object",
+  "x-fullmeta-runtime": {
+    "schema": "fullmeta-model-runtime/1",
+    "storage": {
+      "modelFile": "optimization.json",
+      "projectRootFolder": ".",
+      "resultsDirectory": "optimizer_results",
+      "runsDirectory": "optimizer_runs"
+    }
+  },
+  "x-fullmeta-ui-editor": {
+    "widget": "modelEditor"
+  },
+  "x-fullmeta-ui-tree": {
+    "children": [
+      {
+        "role": "objectRoot",
+        "path": [
+          "model",
+          "problem"
+        ],
+        "title": "FEM and objective",
+        "children": []
+      },
+      {
+        "role": "objectRoot",
+        "path": [
+          "model",
+          "design"
+        ],
+        "title": "Design variables",
+        "children": []
+      },
+      {
+        "role": "objectRoot",
+        "path": [
+          "model",
+          "constraints"
+        ],
+        "title": "Constraints",
+        "children": []
+      },
+      {
+        "role": "objectRoot",
+        "path": [
+          "model",
+          "cases"
+        ],
+        "title": "Evaluation cases",
+        "children": []
+      },
+      {
+        "role": "objectRoot",
+        "path": [
+          "model",
+          "study"
+        ],
+        "title": "Optimization study",
+        "children": []
+      },
+      {
+        "role": "objectRoot",
+        "path": [
+          "model",
+          "termination"
+        ],
+        "title": "Termination",
+        "children": []
+      },
+      {
+        "role": "objectRoot",
+        "path": [
+          "model",
+          "results"
+        ],
+        "title": "Results",
+        "children": []
+      },
+      {
+        "role": "objectRoot",
+        "path": [
+          "model",
+          "queue"
+        ],
+        "title": "Study list",
+        "children": []
+      }
+    ]
+  },
+  "x-fullmeta-version": 1,
+  "x-fullmeta-uses": [
+    "module",
+    "graphics",
+    "fem",
+    "core"
+  ],
+  "x-fullmeta-exports": {
+    "package": "package.js",
+    "schemaLoader": "schema-documents.js"
+  }
+}

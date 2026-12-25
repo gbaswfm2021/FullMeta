@@ -1,0 +1,66 @@
+{
+  "format": "fullmeta-nonlinear-volume/1",
+  "dimension": 2,
+  "fields": [
+    {
+      "id": "velocity",
+      "components": 2
+    },
+    {
+      "id": "pressure",
+      "components": 1
+    },
+    {
+      "id": "temperature",
+      "components": 1
+    },
+    {
+      "id": "turbulentK",
+      "components": 1
+    },
+    {
+      "id": "dissipation",
+      "components": 1
+    }
+  ],
+  "bindings": [
+    {
+      "symbol": "u",
+      "field": "velocity",
+      "component": 0,
+      "operator": "value"
+    }
+  ],
+  "coefficients": {
+    "traction_x": {
+      "multiply": [
+        {
+          "symbol": "pressureOut"
+        },
+        {
+          "symbol": "normalX"
+        }
+      ]
+    },
+    "traction_r": {
+      "multiply": [
+        {
+          "symbol": "pressureOut"
+        },
+        {
+          "symbol": "normalR"
+        }
+      ]
+    }
+  },
+  "terms": [
+    {
+      "field": "velocity",
+      "test": "value",
+      "sources": [
+        "traction_x",
+        "traction_r"
+      ]
+    }
+  ]
+}

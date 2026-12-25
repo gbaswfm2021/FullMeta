@@ -1,0 +1,230 @@
+{
+  "application": "fem",
+  "metadata": {
+    "id": "FiniteStrainPreflight",
+    "name": "FiniteStrainPreflight"
+  },
+  "modelFormat": "fem-model/2",
+  "scenario": {
+    "dimension": 3,
+    "physics": "elasticity",
+    "profileId": "finite-strain-3d"
+  },
+  "x-fullmeta-schema": "../../applications/fem/fem.schema.json",
+  "model": {
+    "units": "m",
+    "parameters": [],
+    "variables": [],
+    "pointwiseVariables": [],
+    "integrationOperators": [],
+    "geometry": {
+      "features": [
+        {
+          "id": "block",
+          "name": "Block",
+          "type": "box",
+          "position": [
+            {
+              "expression": "0",
+              "unit": "m"
+            },
+            {
+              "expression": "0",
+              "unit": "m"
+            },
+            {
+              "expression": "0",
+              "unit": "m"
+            }
+          ],
+          "size": [
+            {
+              "expression": "1",
+              "unit": "m"
+            },
+            {
+              "expression": "1",
+              "unit": "m"
+            },
+            {
+              "expression": "1",
+              "unit": "m"
+            }
+          ]
+        }
+      ],
+      "tolerance": {
+        "expression": "1e-9",
+        "unit": "m"
+      }
+    },
+    "materials": [
+      {
+        "id": "solid",
+        "name": "Solid",
+        "selectionId": "domain",
+        "youngModulus": {
+          "expression": "12",
+          "unit": "Pa"
+        },
+        "poissonRatio": "0.25"
+      }
+    ],
+    "mesh": {
+      "elementFamily": "tetrahedron",
+      "gmsh": {
+        "algorithm3D": 1,
+        "elementOrder": 1,
+        "optimize": true,
+        "optimizeNetgen": true,
+        "optimizeThreshold": 0.25,
+        "smoothing": 10,
+        "threads": 1
+      },
+      "maxSize": {
+        "expression": "0.01",
+        "unit": "m"
+      },
+      "minSize": {
+        "expression": "0.001",
+        "unit": "m"
+      },
+      "meshSizeControls": [],
+      "periodicPairs": []
+    },
+    "physics": {
+      "id": "physics",
+      "name": "Physics",
+      "type": "elasticity",
+      "formulation": "displacement",
+      "domainSelectionIds": [
+        "domain"
+      ],
+      "wall": {
+        "id": "wall",
+        "name": "Fixed boundary",
+        "type": "dirichlet",
+        "selectionId": "boundary",
+        "value": {
+          "expression": "0",
+          "unit": "m"
+        },
+        "fieldValues": [
+          {
+            "expression": "0",
+            "unit": "m"
+          },
+          {
+            "expression": "0",
+            "unit": "m"
+          },
+          {
+            "expression": "0",
+            "unit": "m"
+          }
+        ]
+      }
+    },
+    "study": [
+      {
+        "id": "study",
+        "name": "Stationary",
+        "type": "stationary",
+        "physicsId": "physics",
+        "discretization": {
+          "fieldFormulation": "displacement",
+          "elementOrder": 1
+        },
+        "solver": {
+          "backend": "faer",
+          "ordering": "default",
+          "threads": 1,
+          "constitutiveQuadrature": "standard"
+        },
+        "rigidSphereContact": {
+          "schema": "fullmeta-rigid-sphere-contact-authoring/1",
+          "selectionId": "boundary",
+          "surface": {
+            "type": "hemisphere",
+            "poleAxis": [
+              0,
+              0,
+              1
+            ],
+            "equatorTolerance": {
+              "expression": "0",
+              "unit": "mm"
+            }
+          },
+          "center0": [
+            {
+              "expression": "0",
+              "unit": "m"
+            },
+            {
+              "expression": "0",
+              "unit": "m"
+            },
+            {
+              "expression": "-2.5",
+              "unit": "mm"
+            }
+          ],
+          "centerIncrement": [
+            {
+              "expression": "0",
+              "unit": "m"
+            },
+            {
+              "expression": "0",
+              "unit": "m"
+            },
+            {
+              "expression": "1",
+              "unit": "mm"
+            }
+          ],
+          "radius": {
+            "expression": "2.5",
+            "unit": "mm"
+          },
+          "penalty": {
+            "expression": "1e8",
+            "unit": "N/m^3"
+          },
+          "continuationFactors": [
+            0.5,
+            1
+          ]
+        }
+      }
+    ],
+    "results": [],
+    "selections": [
+      {
+        "id": "domain",
+        "name": "Domain",
+        "entity": "domain",
+        "addresses": [
+          {
+            "membership": {
+              "block": "inside"
+            }
+          }
+        ]
+      },
+      {
+        "id": "boundary",
+        "name": "Boundary",
+        "entity": "boundary",
+        "addresses": [
+          {
+            "membership": {
+              "block": "boundary"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+.psstudio :is(#tree-content,#settings-table,#preview-canvas,#editor-note,#tree-children>p){display:none!important}
+.psstudio #geometry-view{position:relative;flex:1;min-height:0;overflow:hidden}
+.psstudio .psstage{display:flex;position:absolute;inset:0;align-items:stretch;justify-content:center;min-height:0;min-width:0}
+.psstage svg{min-width:0;flex:1}
+.psstage [id^=psL],.psstage [id^=psP]{cursor:pointer}
+.psstudio :is(.pstree,.psform,.psactions,.psdialog,.pscompass) :is(button,input,select){background:#152638;color:#e2eef7;border:1px solid #395268;border-radius:5px;min-width:0;padding:5px 8px;font:12px/1.35 system-ui;box-sizing:border-box}
+.psstudio :is(.pstree,.psform,.psactions,.psdialog) button:hover,.psstudio button.psitem.chosen,.psstudio .psactions button.pending{background:#124849;color:#adfff1;border-color:#309989}
+.psstudio .pstree{padding:3px 7px 35px}
+.psstudio .pstree button{display:block;text-align:left;width:100%;margin:2px auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-color:transparent;background:transparent}
+.psstudio .pstree .psbranch{font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.06em;color:#a4bcce;margin-top:7px}
+.psstudio .pstree .psitem{padding-left:16px}
+.psstudio .pstree .nested{margin-left:24px;width:calc(100% - 24px);padding-left:8px;color:#bfd0df}
+.psstudio .pstree .psplus{color:#68dbc9;display:inline-block;width:auto}
+.psstudio .pstree .psadd{display:block;margin:4px 0 10px 24px;width:calc(100% - 24px);color:#89d6cf}
+.psactions{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:5px 8px;background:#101c29;font-size:12px}
+.psstatus{color:#9dc4d4;overflow-wrap:anywhere}
+.psstatus a{color:#76e5d5}
+.psform>.psactions:first-child{position:sticky;top:0;z-index:3}
+.psstudio .psform{padding-bottom:35px}
+.psstudio .psform .psrow{display:flex;gap:8px;align-items:center;padding:4px 10px;font-size:13px;border-bottom:1px solid #253444}
+.psrow>span{width:23%;min-width:90px}
+.psrow input:not([type=checkbox],[type=color]),.psrow select{flex:1}
+.psstudio .psrow .psinfo{border-radius:50%;padding:1px 7px;color:#8cded0}
+.psstudio .psrow input[type=color]{padding:1px}
+.psstudio .psrow input[type=checkbox]{accent-color:#22c9ac}
+.pscompass{display:grid;grid-template-columns:repeat(3,34px);margin-left:25%}
+.psdialog{background:#111e2c;color:white;border:1px solid #406277;border-radius:10px;max-height:88vh;max-width:93vw;overflow:auto}
+.psdialog::backdrop{background:#020b16ba}
+.psdialog div button{display:block;width:100%;text-align:left;margin:4px}
+.psdata{width:44%;overflow:auto;background:#102030;font-size:12px;padding:6px}
+.psdata td,.psdata th{text-align:left;padding:5px;border-bottom:1px solid #334859;white-space:pre}
+.psdata th{position:sticky;top:0;color:#79dfcf;background:#102030}
+
+.psstudio .psstage{background:#0b141e;padding:5px;box-sizing:border-box}
+.psstudio .psstage svg,.psstudio .psdialog svg{background:transparent!important}
+.psstudio .psstage svg{filter:drop-shadow(0 1px 3px #0006)}
+.psstudio .psstage [id^=psL] path{pointer-events:visiblePainted}
+.psstudio .psstage [id^=psP]>g[id^=patch] path{pointer-events:visibleFill}
+
+.psform details>summary{cursor:pointer;background:#172838;color:#9de1dc;padding:7px 12px;font-weight:600;font-size:13px;border-top:1px solid #334859}
+.psform details{padding-bottom:3px}
+.psdata img{display:block;max-width:100%}
+.psstage [id^=psD],.psstage [id^=psT],.psstage [id^=psX],.psstage [id^=psY]{cursor:pointer}
+
+.pspanel{display:flex;align-items:center}.pspanel .psitem{flex:1;min-width:0}.pspanel button:first-child{padding:2px 6px;color:#83dccc}
+.psmenu button,.psmenu select{display:block;width:100%;text-align:left;margin:3px}
+.psgrid{overflow:auto;padding:5px}.psgrid table{width:100%}.psgrid input,.psgrid select{min-width:55px;width:100%;box-sizing:border-box}.psgrid textarea{width:100%;box-sizing:border-box;background:#101923;color:white}
+.psgrid th{font-size:12px;color:#a5d5dc;text-align:left}.psgrid input[type=color]{max-height:15px}
+.psinvalid{outline:1px solid #ff9c83}.psstudio #geometry-note button{padding:2px 6px;font-size:12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.pswarn{color:#f5ad90}.pswarn:empty{display:none}
+.pssub{display:block;color:#93b6c8;padding:6px 4px;font-weight:600}
+.psstudio .psdialog{max-height:84vh;overflow:auto;max-width:94vw}
+.pstree .psadd{max-width:100%}
+.psstudio .psrow textarea{font:inherit;background:#101a25;color:#e0eff8}
+.psstudio .psrow button:last-child{min-width:22px}
+.psstudio .psrow:has(button:nth-of-type(2)){grid-template-columns:30% minmax(50px,1fr) auto auto}
+/* Reserve only one icon width. Let long object names wrap at narrow widths. */
+.psstudio .pstree .pspanel{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:start}
+.psstudio .pstree .pspanel>button:first-child{width:24px;text-align:center;padding:5px 0;margin:2px 0}
+.psstudio .pstree button.psitem{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;line-height:1.35;height:auto}
+.psstudio .pstree .pspanel>button.psitem{width:100%;min-width:0;margin:2px 0;padding-left:5px}
+.psstudio .pstree .psactions{flex-wrap:wrap}
+.psstudio .pstree .psactions button{white-space:normal;overflow-wrap:anywhere}
+.psstudio .psfind{display:grid;grid-template-columns:1fr;gap:4px;padding:4px 8px}
+.psstudio .psfind :is(input,select){width:100%;min-width:0;box-sizing:border-box;background:#101e2d;color:#cde4ee;border:1px solid #46607a;border-radius:4px;padding:5px}
+.psstudio .pstree .pshit{font-size:12px;white-space:normal;overflow-wrap:anywhere}
+.psstudio .psswatch{display:flex;gap:3px;align-items:center;flex-wrap:wrap;padding-left:4px}
+.psstudio .psswatch button{min-width:24px;font-size:13px;padding:4px;line-height:15px}
+.psstudio .psswatch button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #4ad8ce}
+.psstudio .psswatch.grid9{display:grid;grid-template-columns:repeat(3,30px)}
+.psstudio .psdata td canvas{background:#11283b}
+.psstudio .psform label[hidden],.psstudio .psform details[hidden]{display:none!important}
+.psstudio .pstree button.pshit{width:100%;text-align:left}
+.psstudio .psdata td button{background:#183650;color:#9ee8e2;border:1px solid #416181;border-radius:4px;cursor:pointer}
+
+.psdialog .psgrid {border-collapse:collapse;width:100%}
+.psdialog .psgrid td {padding:1px}
+.psdialog .psgrid tr:first-child {position:sticky;top:0;z-index:1}
+.psdialog .psgrid input {min-width:128px;width:100%;box-sizing:border-box}
+.psdialog .psgrid tr:first-child input {background:#13665f;font-weight:600}
+.psdialog textarea {background:#101d2b;color:#e7f3fa;padding:6px;border:1px solid #52677b;box-sizing:border-box}
+
+.pscasegrid{overflow:auto;max-height:42vh}
+.pscasegrid table{width:100%;border-spacing:4px}
+.pscasegrid th{min-width:132px;text-align:left;color:#b7e9ee;position:sticky;top:0;background:#142535;padding:7px}
+.pscasegrid td textarea{min-width:190px}
+.pscasegrid td input[type=checkbox]{min-width:24px;width:24px;height:18px}
+.psactions details summary{cursor:pointer;padding:4px 7px}
+
+.psstudio .pssource{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;overflow:hidden;background:#0d1722;color:#dbeaf4;font-size:12px}
+.pssource>.psactions:first-child{border-bottom:1px solid #34485b}
+.pssource>.psactions:empty{display:none}
+.pssource>.psactions strong{color:#78ede1}
+.pssource>.psactions:first-child button{margin-left:auto}
+.pssource>.psactions:nth-child(2) button+button{margin-left:4px}
+.pssource>div:last-child{min-height:0;display:flex;flex-direction:column;flex:1}
+.pssource input{width:90px}
+.pssource-scroll{min-height:0;overflow:auto;flex:1;user-select:text}
+.pssource-scroll table{border-spacing:0;width:max-content;min-width:100%;font-variant-numeric:tabular-nums}
+.pssource-scroll :is(td,th){padding:6px 10px;border-right:1px solid #283b50;border-bottom:1px solid #283b50;white-space:pre;text-align:left;user-select:text}
+.pssource-scroll tr:nth-child(even){background:#142130}
+.pssource-scroll tr:hover{background:#1a3246}
+.pssource-scroll th{position:sticky;left:0;background:#17293b;color:#84ddd7;z-index:1}
+.pssource-scroll thead th{top:0;left:auto;z-index:2}
+.pssource-scroll thead th:first-child{left:0;z-index:3}
+.pssource-scroll td button{color:#8ce6f4;border:0;background:none;cursor:pointer;text-decoration:underline}

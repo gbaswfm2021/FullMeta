@@ -1,0 +1,1030 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/platform/ui/widgets/validation-program/validation-program.schema.json",
+  "x-fullmeta-schema": "method",
+  "title": "Validation program",
+  "$comment": "Generated from declarative-schema.js by generate-validation-schema.mjs.",
+  "$defs": {
+    "declarativeValidationOperand": {
+      "type": "object",
+      "properties": {
+        "field": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$"
+        },
+        "source": {
+          "enum": [
+            "root",
+            "model",
+            "schema",
+            "context"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$"
+        },
+        "literal": {},
+        "binding": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "ancestor": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "object": {
+          "type": "object",
+          "maxProperties": 64,
+          "propertyNames": {
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "not": {
+              "enum": [
+                "__proto__",
+                "constructor",
+                "prototype"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/declarativeValidationOperand"
+          }
+        },
+        "array": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/declarativeValidationOperand"
+          }
+        },
+        "norm": {
+          "$ref": "#/$defs/declarativeValidationOperand"
+        },
+        "select": {
+          "type": "object",
+          "required": [
+            "kind",
+            "from"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "items",
+                "keys",
+                "values",
+                "entries"
+              ]
+            },
+            "from": {
+              "$ref": "#/$defs/declarativeValidationOperand"
+            },
+            "where": {
+              "$ref": "#/$defs/declarativeValidationCondition"
+            },
+            "value": {
+              "$ref": "#/$defs/declarativeValidationOperand"
+            },
+            "single": {
+              "type": "boolean"
+            },
+            "flatten": {
+              "type": "boolean"
+            },
+            "childrenPath": {
+              "type": "string",
+              "pattern": "^(?:/(?:[^~]|~[01])*)?$",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": true
+        },
+        "canonicalMap": {
+          "type": "object",
+          "required": [
+            "value",
+            "omitValue"
+          ],
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/declarativeValidationOperand"
+            },
+            "omitValue": {
+              "$ref": "#/$defs/declarativeValidationOperand"
+            }
+          },
+          "additionalProperties": true
+        },
+        "allowErrors": {
+          "type": "boolean"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "field"
+          ],
+          "properties": {
+            "source": false,
+            "literal": false,
+            "binding": false,
+            "ancestor": false,
+            "object": false,
+            "array": false,
+            "norm": false,
+            "select": false,
+            "canonicalMap": false
+          }
+        },
+        {
+          "required": [
+            "source",
+            "path"
+          ],
+          "properties": {
+            "field": false,
+            "literal": false,
+            "binding": false,
+            "ancestor": false,
+            "object": false,
+            "array": false,
+            "norm": false,
+            "select": false,
+            "canonicalMap": false
+          }
+        },
+        {
+          "required": [
+            "literal"
+          ],
+          "properties": {
+            "field": false,
+            "source": false,
+            "binding": false,
+            "ancestor": false,
+            "object": false,
+            "array": false,
+            "norm": false,
+            "select": false,
+            "canonicalMap": false
+          }
+        },
+        {
+          "required": [
+            "binding",
+            "path"
+          ],
+          "properties": {
+            "field": false,
+            "source": false,
+            "literal": false,
+            "ancestor": false,
+            "object": false,
+            "array": false,
+            "norm": false,
+            "select": false,
+            "canonicalMap": false
+          }
+        },
+        {
+          "required": [
+            "ancestor",
+            "path"
+          ],
+          "properties": {
+            "field": false,
+            "source": false,
+            "literal": false,
+            "binding": false,
+            "object": false,
+            "array": false,
+            "norm": false,
+            "select": false,
+            "canonicalMap": false
+          }
+        },
+        {
+          "required": [
+            "object"
+          ],
+          "properties": {
+            "field": false,
+            "source": false,
+            "literal": false,
+            "binding": false,
+            "ancestor": false,
+            "array": false,
+            "norm": false,
+            "select": false,
+            "canonicalMap": false
+          }
+        },
+        {
+          "required": [
+            "array"
+          ],
+          "properties": {
+            "field": false,
+            "source": false,
+            "literal": false,
+            "binding": false,
+            "ancestor": false,
+            "object": false,
+            "norm": false,
+            "select": false,
+            "canonicalMap": false
+          }
+        },
+        {
+          "required": [
+            "norm"
+          ],
+          "properties": {
+            "field": false,
+            "source": false,
+            "literal": false,
+            "binding": false,
+            "ancestor": false,
+            "object": false,
+            "array": false,
+            "select": false,
+            "canonicalMap": false
+          }
+        },
+        {
+          "required": [
+            "select"
+          ],
+          "properties": {
+            "field": false,
+            "source": false,
+            "literal": false,
+            "binding": false,
+            "ancestor": false,
+            "object": false,
+            "array": false,
+            "norm": false,
+            "canonicalMap": false
+          }
+        },
+        {
+          "required": [
+            "canonicalMap"
+          ],
+          "properties": {
+            "field": false,
+            "source": false,
+            "literal": false,
+            "binding": false,
+            "ancestor": false,
+            "object": false,
+            "array": false,
+            "norm": false,
+            "select": false
+          }
+        }
+      ],
+      "additionalProperties": true
+    },
+    "declarativeValidationScope": {
+      "type": "object",
+      "required": [
+        "source",
+        "path"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "root",
+            "model",
+            "schema",
+            "context"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$"
+        },
+        "childrenPath": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$",
+          "minLength": 1
+        },
+        "when": {
+          "$ref": "#/$defs/declarativeValidationCondition"
+        },
+        "nested": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(?:/(?:[^~]|~[01])*)?$"
+              },
+              "childrenPath": {
+                "type": "string",
+                "pattern": "^(?:/(?:[^~]|~[01])*)?$",
+                "minLength": 1
+              },
+              "when": {
+                "$ref": "#/$defs/declarativeValidationCondition"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "declarativeValidationConstraint": {
+      "type": "object",
+      "required": [
+        "type",
+        "subject"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "required",
+            "forbidden",
+            "nonblank",
+            "equals",
+            "notEquals",
+            "unique",
+            "memberOf",
+            "memberOfDifference",
+            "subset",
+            "setEqual",
+            "minimum",
+            "maximum",
+            "range",
+            "minCount",
+            "maxCount",
+            "countRange",
+            "uniqueBy",
+            "semanticCheck",
+            "keyMatchesField",
+            "lessThan",
+            "lessOrEqual",
+            "greaterThan",
+            "greaterOrEqual",
+            "notMemberOf",
+            "productAtMost",
+            "countAtMost",
+            "disjoint",
+            "uniqueCanonicalMapBy"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/declarativeValidationOperand"
+        },
+        "other": {
+          "$ref": "#/$defs/declarativeValidationOperand"
+        },
+        "excluded": {
+          "$ref": "#/$defs/declarativeValidationOperand"
+        },
+        "itemPath": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$"
+        },
+        "entryWhen": {
+          "$ref": "#/$defs/declarativeValidationCondition"
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "countPath": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$"
+        },
+        "collectionPath": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$"
+        },
+        "omitValue": {
+          "type": "string"
+        },
+        "check": {
+          "enum": [
+            "quantity",
+            "expression",
+            "uniqueIds",
+            "rules",
+            "collection"
+          ]
+        },
+        "expose": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "gate": {
+          "type": "boolean"
+        },
+        "subjectInput": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "inputs": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "operand"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "operand": {
+                "$ref": "#/$defs/declarativeValidationOperand"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "required"
+            }
+          },
+          "required": [
+            "type",
+            "subject"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "forbidden"
+            }
+          },
+          "required": [
+            "type",
+            "subject"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "nonblank"
+            }
+          },
+          "required": [
+            "type",
+            "subject"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "equals"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "notEquals"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "unique"
+            }
+          },
+          "required": [
+            "type",
+            "subject"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "memberOf"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "memberOfDifference"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other",
+            "excluded"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "subset"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "setEqual"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "minimum"
+            },
+            "minimum": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "minimum"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "maximum"
+            },
+            "maximum": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "maximum"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "range"
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "minimum",
+            "maximum"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "minCount"
+            },
+            "minimum": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "minimum"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "maxCount"
+            },
+            "maximum": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "maximum"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "countRange"
+            },
+            "minimum": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maximum": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "minimum",
+            "maximum"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "uniqueBy"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "itemPath"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "semanticCheck"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "check",
+            "subjectInput",
+            "inputs"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "keyMatchesField"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "itemPath"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "lessThan"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "lessOrEqual"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "greaterThan"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "greaterOrEqual"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "notMemberOf"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "productAtMost"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other",
+            "countPath",
+            "collectionPath"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "countAtMost"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "disjoint"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "other"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "uniqueCanonicalMapBy"
+            }
+          },
+          "required": [
+            "type",
+            "subject",
+            "itemPath",
+            "omitValue"
+          ]
+        }
+      ],
+      "additionalProperties": true
+    },
+    "declarativeValidationCondition": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/declarativeValidationConstraint"
+        },
+        {
+          "type": "object",
+          "required": [
+            "all"
+          ],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/declarativeValidationCondition"
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": [
+            "any"
+          ],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/declarativeValidationCondition"
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "required": [
+            "not"
+          ],
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/declarativeValidationCondition"
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "declarativeValidationDiagnostic": {
+      "type": "object",
+      "required": [
+        "message"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^(?:/(?:[^~]|~[01])*)?$"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "declarativeValidationObligation": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "scope",
+        "constraint",
+        "diagnostic"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/declarativeValidationScope"
+            },
+            {
+              "type": "string",
+              "pattern": "^(?:/(?:[^~]|~[01])*)?$"
+            }
+          ]
+        },
+        "constraint": {
+          "$ref": "#/$defs/declarativeValidationConstraint"
+        },
+        "diagnostic": {
+          "$ref": "#/$defs/declarativeValidationDiagnostic"
+        },
+        "when": {
+          "$ref": "#/$defs/declarativeValidationCondition"
+        }
+      },
+      "additionalProperties": true
+    },
+    "declarativeValidationSource": {
+      "type": "object",
+      "required": [
+        "format",
+        "obligations"
+      ],
+      "if": {
+        "properties": {
+          "format": {
+            "const": "fullmeta-declarative-rules/1"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "obligations": {
+            "items": {
+              "required": [
+                "stage"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "properties": {
+        "format": {
+          "enum": [
+            "fullmeta-declarative-rules/1",
+            "fullmeta-declarative-rules/2"
+          ]
+        },
+        "obligations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/declarativeValidationObligation"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "declarativeValidationProgram": {
+      "type": "object",
+      "anyOf": [
+        {
+          "required": [
+            "rules"
+          ]
+        },
+        {
+          "required": [
+            "declarative"
+          ],
+          "properties": {
+            "declarative": {
+              "properties": {
+                "format": {
+                  "const": "fullmeta-declarative-rules/2"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "maximumErrors": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "declarative": {
+          "$ref": "#/$defs/declarativeValidationSource"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "$ref": "#/$defs/declarativeValidationProgram"
+}

@@ -1,0 +1,6 @@
+Bundled MathJax TeX input and SVG output runtime.
+
+Upstream package: mathjax-full 3.2.2
+License: Apache-2.0 (see MATHJAX-LICENSE.txt)
+
+This browser ESM bundle uses the TeX, AMS, boldsymbol, mathtools, newcommand, noerrors, and noundefined packages with local SVG glyph paths. It does not fetch scripts, fonts, or other assets from the network.

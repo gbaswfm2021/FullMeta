@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/components/development",
+  "title": "Development",
+  "type": "object",
+  "x-fullmeta-version": 1,
+  "x-fullmeta-uses": [
+    "core",
+    "module",
+    "metadata"
+  ]
+}

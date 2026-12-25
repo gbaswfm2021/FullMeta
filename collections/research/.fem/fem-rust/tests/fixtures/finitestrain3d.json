@@ -1,0 +1,944 @@
+{
+  "contractVersion": "fullmeta-fem-scenario/1",
+  "id": "finite-strain-3d",
+  "boundaryInputs": {
+    "displacement": {
+      "dirichlet": {
+        "mode": "point",
+        "sampling": "point",
+        "prescribed": {
+          "scalar": {
+            "path": "/value",
+            "unit": "m",
+            "number": "real"
+          },
+          "vector": {
+            "path": "/fieldValues",
+            "unit": "m",
+            "number": "real",
+            "components": 3
+          }
+        }
+      }
+    }
+  },
+  "discovery": {
+    "order": 5,
+    "default": false
+  },
+  "version": "1.0.0",
+  "materialBindings": {
+    "displacement": [
+      {
+        "target": "young",
+        "source": "young",
+        "unit": "Pa",
+        "bounds": {
+          "exclusiveMinimum": 0
+        }
+      },
+      {
+        "target": "nu",
+        "source": "nu",
+        "unit": "1",
+        "bounds": {
+          "exclusiveMinimum": -1,
+          "exclusiveMaximum": 0.5
+        }
+      }
+    ]
+  },
+  "selectionPlan": {
+    "collections": [
+      {
+        "name": "domainSources",
+        "cellMapSection": "domainCellSelections",
+        "path": "/model/physics",
+        "mapSection": "physicalGroups",
+        "kind": "identifiedEntries",
+        "missing": "empty",
+        "disabled": "skip",
+        "duplicates": "keepAll",
+        "declaredTag": "ignore",
+        "coverage": [
+          "assignedInMesh"
+        ],
+        "positiveMeshTags": false,
+        "types": [
+          "domainSource",
+          "additionalDomainSource"
+        ]
+      },
+      {
+        "name": "materials",
+        "path": "/model/materials",
+        "mapSection": "physicalGroups",
+        "kind": "array",
+        "missing": "error",
+        "disabled": "include",
+        "duplicates": "reject",
+        "declaredTag": "ignore",
+        "coverage": [
+          "meshAssigned"
+        ],
+        "positiveMeshTags": false
+      },
+      {
+        "name": "boundaries",
+        "path": "/model/physics",
+        "mapSection": "boundarySelections",
+        "kind": "identifiedEntries",
+        "types": [
+          "dirichlet",
+          "neumann",
+          "impedance"
+        ],
+        "missing": "error",
+        "disabled": "skip",
+        "duplicates": "reject",
+        "declaredTag": "ignore",
+        "coverage": [
+          "assignedInMesh"
+        ],
+        "positiveMeshTags": false
+      }
+    ]
+  },
+  "weakForms": {
+    "displacement": {
+      "dimension": 3,
+      "fieldComponents": 3,
+      "element": {
+        "cell": "tetrahedron",
+        "family": "lagrange",
+        "fieldComponents": 3,
+        "orders": [
+          1,
+          2
+        ]
+      },
+      "coefficients": {
+        "lambda3d": {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "young"
+                },
+                {
+                  "symbol": "nu"
+                }
+              ]
+            },
+            {
+              "multiply": [
+                {
+                  "add": [
+                    1,
+                    {
+                      "symbol": "nu"
+                    }
+                  ]
+                },
+                {
+                  "add": [
+                    1,
+                    {
+                      "multiply": [
+                        -2,
+                        {
+                          "symbol": "nu"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "mu": {
+          "divide": [
+            {
+              "symbol": "young"
+            },
+            {
+              "multiply": [
+                2,
+                {
+                  "add": [
+                    1,
+                    {
+                      "symbol": "nu"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "lambda": {
+          "symbol": "lambda3d"
+        },
+        "lambdaPlus2Mu": {
+          "add": [
+            {
+              "symbol": "lambda"
+            },
+            {
+              "multiply": [
+                2,
+                {
+                  "symbol": "mu"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "matrixCoefficients": {
+        "C": {
+          "values": [
+            [
+              "lambdaPlus2Mu",
+              0,
+              0,
+              0,
+              "lambda",
+              0,
+              0,
+              0,
+              "lambda"
+            ],
+            [
+              0,
+              "mu",
+              0,
+              "mu",
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              "mu",
+              0,
+              0,
+              0,
+              "mu",
+              0,
+              0
+            ],
+            [
+              0,
+              "mu",
+              0,
+              "mu",
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "lambda",
+              0,
+              0,
+              0,
+              "lambdaPlus2Mu",
+              0,
+              0,
+              0,
+              "lambda"
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              "mu",
+              0,
+              "mu",
+              0
+            ],
+            [
+              0,
+              0,
+              "mu",
+              0,
+              0,
+              0,
+              "mu",
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              "mu",
+              0,
+              "mu",
+              0
+            ],
+            [
+              "lambda",
+              0,
+              0,
+              0,
+              "lambda",
+              0,
+              0,
+              0,
+              "lambdaPlus2Mu"
+            ]
+          ]
+        }
+      },
+      "terms": [
+        {
+          "test": "symmetricGradient",
+          "trial": "symmetricGradient",
+          "coefficient": "C"
+        }
+      ]
+    }
+  },
+  "essentialForms": {
+    "displacement": {
+      "dirichlet": {
+        "dimension": 3,
+        "fieldComponents": 3,
+        "trace": "value",
+        "functional": "point",
+        "legacyInput": "zeroOnly",
+        "legacyZeroTolerance": 1e-14,
+        "conflictRelativeTolerance": 1e-09,
+        "conflictScaleFloor": 1e-12,
+        "conflictMessage": "Conflicting displacement constraints at {context}.",
+        "legacyMessage": "Elastic Dirichlet scalar value must be zero on {context}; use fieldValues.",
+        "fieldMessage": "Elastic Dirichlet {context} is non-finite."
+      }
+    }
+  },
+  "schemaDocument": {
+    "$defs": {
+      "physicsFormulation": {
+        "enum": [
+          "displacement"
+        ]
+      },
+      "scenario": {
+        "properties": {
+          "dimension": {
+            "const": 3
+          },
+          "physics": {
+            "const": "elasticity"
+          },
+          "profileId": {
+            "const": "finite-strain-3d"
+          }
+        }
+      }
+    },
+    "if": {
+      "properties": {
+        "scenario": {
+          "properties": {
+            "profileId": {
+              "const": "finite-strain-3d"
+            }
+          },
+          "required": [
+            "profileId"
+          ]
+        }
+      },
+      "required": [
+        "scenario"
+      ]
+    },
+    "then": {
+      "properties": {
+        "model": {
+          "properties": {
+            "physics": {
+              "not": {
+                "required": [
+                  "phasorConvention"
+                ]
+              },
+              "properties": {
+                "formulation": {
+                  "enum": [
+                    "displacement"
+                  ]
+                },
+                "type": {
+                  "const": "elasticity"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "title": "FEM elastic 3D profile",
+    "x-fem-capabilities": {
+      "study": {
+        "preparationByProfile": {
+          "finite-strain-3d": {
+            "kind": "stationaryPlan"
+          }
+        },
+        "solverRuntimesByProfile": {
+          "finite-strain-3d": {
+            "faer": {
+              "backend": "faer",
+              "kind": "executable",
+              "programId": "solverElastic3d",
+              "sequenceArgument": "--sequence",
+              "solveArgument": "--solve"
+            },
+            "rivrs": {
+              "backend": "rivrs",
+              "kind": "executable",
+              "programId": "solverElastic3d",
+              "sequenceArgument": "--sequence",
+              "solveArgument": "--solve"
+            }
+          }
+        },
+        "solverSettingsByProfile": {
+          "finite-strain-3d": {
+            "defaults": {
+              "elementOrder": 1,
+              "fieldFormulation": "displacement"
+            }
+          }
+        },
+        "rigidSphereContactByProfile": {
+          "finite-strain-3d": true
+        }
+      }
+    },
+    "x-fem-physics": {
+      "domainSourceLayout": {
+        "title": "Body force density",
+        "componentLabels": [
+          "fx",
+          "fy",
+          "fz"
+        ]
+      },
+      "featureHandlingByType": {
+        "domainSource": "domainSource",
+        "additionalDomainSource": "domainSource"
+      },
+      "boundaryDefaultsByFormulation": {
+        "displacement": {
+          "domainSource": {
+            "values": [
+              {
+                "expression": "0",
+                "unit": "N/m^3"
+              },
+              {
+                "expression": "0",
+                "unit": "N/m^3"
+              },
+              {
+                "expression": "0",
+                "unit": "N/m^3"
+              }
+            ]
+          },
+          "dirichlet": {
+            "value": {
+              "expression": "0",
+              "unit": "m"
+            },
+            "fieldValues": [
+              {
+                "expression": "0",
+                "unit": "m"
+              },
+              {
+                "expression": "0",
+                "unit": "m"
+              },
+              {
+                "expression": "0",
+                "unit": "m"
+              }
+            ]
+          },
+          "neumann": {
+            "value": {
+              "expression": "0",
+              "unit": "Pa"
+            },
+            "fieldValues": [
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              }
+            ]
+          },
+          "impedance": {
+            "impedance": {
+              "expression": "10000000",
+              "unit": "Pa*s/m"
+            }
+          },
+          "additionalDomainSource": {
+            "values": [
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              },
+              {
+                "expression": "0",
+                "unit": "Pa"
+              }
+            ]
+          }
+        }
+      },
+      "supportedBoundaryTypes": [
+        "dirichlet"
+      ],
+      "supportedFeatureTypes": [],
+      "conditionActions": [
+        {
+          "action": "add-domain-source",
+          "conditionType": "domainSource",
+          "itemName": "Domain Source",
+          "label": "Add Domain Source"
+        },
+        {
+          "action": "add-additional-domain-source",
+          "conditionType": "additionalDomainSource",
+          "itemName": "Additional Domain Source",
+          "label": "Add Additional Domain Source"
+        },
+        {
+          "action": "add-dirichlet-boundary",
+          "conditionType": "dirichlet",
+          "itemName": "Dirichlet condition",
+          "label": "Add Dirichlet condition"
+        },
+        {
+          "action": "add-neumann-boundary",
+          "conditionType": "neumann",
+          "itemName": "Neumann condition",
+          "label": "Add Neumann condition"
+        },
+        {
+          "action": "add-impedance-boundary",
+          "conditionType": "impedance",
+          "itemName": "impedance condition",
+          "label": "Add impedance condition"
+        }
+      ],
+      "boundaryFieldLayouts": {
+        "dirichlet": {
+          "role": "primary",
+          "shape": [
+            3
+          ],
+          "componentLabels": [
+            "ux",
+            "uy",
+            "uz"
+          ],
+          "zeroScalarOnly": true
+        },
+        "neumann": {
+          "role": "derived",
+          "shape": [
+            3
+          ],
+          "componentLabels": [
+            "tx",
+            "ty",
+            "tz"
+          ],
+          "zeroScalarOnly": true
+        }
+      },
+      "domainSourceLayoutsByType": {
+        "additionalDomainSource": {
+          "title": "Constitutive eigenstress",
+          "componentLabels": [
+            "s_xx",
+            "s_xy",
+            "s_xz",
+            "s_yx",
+            "s_yy",
+            "s_yz",
+            "s_zx",
+            "s_zy",
+            "s_zz"
+          ],
+          "interpretation": "Prescribed eigenstress S (Pa) is subtracted from constitutive stress; its symmetric part creates the symmetric-gradient weak load."
+        }
+      }
+    },
+    "x-fem-scenario": {
+      "editorOptions": {
+        "globalVariables": false,
+        "integrationOperators": false,
+        "parameterSweep": false,
+        "periodicPairs": false,
+        "pointwiseVariables": false
+      },
+      "fields": {
+        "formulations": {
+          "displacement": {
+            "formulation": "displacement",
+            "fieldVariables": [
+              {
+                "symbol": "ux",
+                "unit": "m",
+                "solverComponent": {
+                  "family": "displacement",
+                  "axis": "x"
+                }
+              },
+              {
+                "symbol": "uy",
+                "unit": "m",
+                "solverComponent": {
+                  "family": "displacement",
+                  "axis": "y"
+                }
+              },
+              {
+                "symbol": "uz",
+                "unit": "m",
+                "solverComponent": {
+                  "family": "displacement",
+                  "axis": "z"
+                }
+              }
+            ],
+            "derivedFieldVariables": [],
+            "zeroFieldVariables": []
+          }
+        },
+        "plotSources": [
+          "primary",
+          "derived",
+          "material"
+        ]
+      },
+      "materials": {
+        "name": "Isotropic elastic material properties",
+        "properties": [
+          {
+            "default": {
+              "expression": "70000000000",
+              "unit": "Pa"
+            },
+            "key": "youngModulus",
+            "label": "Young's modulus",
+            "plottable": true,
+            "representation": "quantity",
+            "symbol": "young",
+            "unit": "Pa",
+            "required": true,
+            "schema": {
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "maxLength": 512,
+                  "minLength": 1,
+                  "type": "string",
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "const": "Pa",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "title": "Young's modulus",
+              "type": "object",
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "hidden": true
+                },
+                "widget": {
+                  "type": "quantity"
+                }
+              }
+            }
+          },
+          {
+            "default": "0.33",
+            "key": "poissonRatio",
+            "label": "Poisson ratio",
+            "optional": false,
+            "plottable": true,
+            "representation": "expression",
+            "symbol": "nu",
+            "unit": "1",
+            "required": true,
+            "schema": {
+              "maxLength": 512,
+              "minLength": 1,
+              "title": "Poisson ratio",
+              "type": "string",
+              "x-fullmeta-edit": {
+                "expression": {
+                  "namespaces": [
+                    "parameters"
+                  ]
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "presentation": {
+                  "hidden": true
+                }
+              }
+            }
+          }
+        ]
+      },
+      "profile": {
+        "dimension": 3,
+        "formulations": [
+          "displacement"
+        ],
+        "id": "finite-strain-3d",
+        "modelPhysicsType": "elasticity",
+        "name": "Finite strain test",
+        "physics": "elasticity"
+      },
+      "sweepResultQuantities": [
+        "max_uz_magnitude_m"
+      ],
+      "starterDefaults": {
+        "physics": {
+          "frequency": {
+            "expression": "1",
+            "unit": "Hz"
+          }
+        }
+      },
+      "studyType": "stationary",
+      "supportsStationary": true,
+      "execution": {
+        "kind": "nonlinearSolidTetra"
+      },
+      "resultDefaults": {
+        "stationaryFieldFilename": "displacement.json",
+        "stationaryFieldSchema": "fullmeta-stationary-displacement-field/1"
+      },
+      "supportedStudyTypes": [
+        "stationary"
+      ],
+      "transientInitialFieldsByFormulation": {
+        "displacement": [
+          {
+            "id": "displacement",
+            "components": 3,
+            "unit": "m"
+          },
+          {
+            "id": "velocity",
+            "components": 3,
+            "unit": "m/s"
+          }
+        ]
+      },
+      "editorOptionsByStudyType": {
+        "transient": {
+          "globalVariables": true,
+          "pointwiseVariables": true,
+          "integrationOperators": true,
+          "parameterSweep": true
+        }
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://fullmeta.local/applications/fem/scenarios/finite-strain-3d.schema.json"
+  },
+  "capabilities": {
+    "mesh": {
+      "elementOrdersByProfile": {
+        "finite-strain-3d": [
+          1
+        ]
+      },
+      "fieldFormulations": {
+        "displacement": {
+          "elementOrders": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    "physics": {
+      "featureTypesByProfile": {
+        "finite-strain-3d": [
+          "domainSource",
+          "additionalDomainSource"
+        ]
+      },
+      "solverBoundaryTypesByProfile": {
+        "finite-strain-3d": [
+          "dirichlet",
+          "neumann",
+          "impedance"
+        ]
+      }
+    },
+    "study": {
+      "discretizationChoicesByProfile": {
+        "finite-strain-3d": [
+          {
+            "label": "Displacement",
+            "value": "displacement"
+          }
+        ]
+      },
+      "preparationByProfile": {
+        "finite-strain-3d": {
+          "kind": "stationaryPlan"
+        }
+      },
+      "solverRuntimesByProfile": {
+        "finite-strain-3d": {
+          "faer": {
+            "backend": "faer",
+            "kind": "executable",
+            "programId": "solverElastic3d",
+            "sequenceArgument": "--sequence",
+            "solveArgument": "--solve"
+          },
+          "rivrs": {
+            "backend": "rivrs",
+            "kind": "executable",
+            "programId": "solverElastic3d",
+            "sequenceArgument": "--sequence",
+            "solveArgument": "--solve"
+          }
+        }
+      },
+      "solverSettingsByProfile": {
+        "finite-strain-3d": {
+          "defaults": {
+            "elementOrder": 1,
+            "fieldFormulation": "displacement"
+          }
+        }
+      },
+      "rigidSphereContactByProfile": {
+        "finite-strain-3d": true
+      }
+    }
+  },
+  "schemaContributions": {
+    "x-fullmeta-runtime": {
+      "externalPrograms": {
+        "solverElastic3d": {
+          "allowedEntries": [
+            "--validate",
+            "--server",
+            "--prepare-study",
+            "--solve",
+            "--sequence"
+          ],
+          "executable": ".runtime/x86_64-pc-windows-gnu/release/fullmeta-fem.exe",
+          "pathType": "relative"
+        }
+      }
+    }
+  },
+  "validationGeneration": {
+    "boundaryVectorCounts": true,
+    "formulationOrders": true
+  },
+  "preparedNonlinearSolid": {
+    "displacement": {
+      "straightSidedQuadraticTetrahedra": true,
+      "continuationFactors": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0
+      ],
+      "maxIterations": 40,
+      "forceScaleN": 1.0,
+      "displacementScaleM": 1.0,
+      "absoluteTolerance": 1e-10,
+      "relativeTolerance": 1e-09,
+      "armijo": 0.0001,
+      "minimumStep": 1e-08,
+      "linearTolerance": 1e-12,
+      "rigidSphereContact": true
+    }
+  },
+  "description": "Development test fixture only. Derived from the 3D displacement declarations for unit-scale tetrahedron tests. Not a registered solver profile."
+}

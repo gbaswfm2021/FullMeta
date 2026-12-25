@@ -1,0 +1,2448 @@
+{
+  "format": "fullmeta-nonlinear-volume/1",
+  "dimension": 2,
+  "element": {
+    "cell": "triangle",
+    "family": "lagrange",
+    "orders": [
+      1
+    ]
+  },
+  "fields": [
+    {
+      "id": "velocity",
+      "components": 2
+    },
+    {
+      "id": "pressure",
+      "components": 1
+    },
+    {
+      "id": "temperature",
+      "components": 1
+    },
+    {
+      "id": "turbulentK",
+      "components": 1
+    },
+    {
+      "id": "dissipation",
+      "components": 1
+    }
+  ],
+  "bindings": [
+    {
+      "symbol": "u",
+      "field": "velocity",
+      "component": 0,
+      "operator": "value"
+    },
+    {
+      "symbol": "ux",
+      "field": "velocity",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 0
+    },
+    {
+      "symbol": "ur",
+      "field": "velocity",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 1
+    },
+    {
+      "symbol": "v",
+      "field": "velocity",
+      "component": 1,
+      "operator": "value"
+    },
+    {
+      "symbol": "vx",
+      "field": "velocity",
+      "component": 1,
+      "operator": "gradient",
+      "axis": 0
+    },
+    {
+      "symbol": "vr",
+      "field": "velocity",
+      "component": 1,
+      "operator": "gradient",
+      "axis": 1
+    },
+    {
+      "symbol": "p",
+      "field": "pressure",
+      "component": 0,
+      "operator": "value"
+    },
+    {
+      "symbol": "px",
+      "field": "pressure",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 0
+    },
+    {
+      "symbol": "pr",
+      "field": "pressure",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 1
+    },
+    {
+      "symbol": "T",
+      "field": "temperature",
+      "component": 0,
+      "operator": "value"
+    },
+    {
+      "symbol": "Tx",
+      "field": "temperature",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 0
+    },
+    {
+      "symbol": "Tr",
+      "field": "temperature",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 1
+    },
+    {
+      "symbol": "logK",
+      "field": "turbulentK",
+      "component": 0,
+      "operator": "value"
+    },
+    {
+      "symbol": "logKx",
+      "field": "turbulentK",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 0
+    },
+    {
+      "symbol": "logKr",
+      "field": "turbulentK",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 1
+    },
+    {
+      "symbol": "logEps",
+      "field": "dissipation",
+      "component": 0,
+      "operator": "value"
+    },
+    {
+      "symbol": "logEpsx",
+      "field": "dissipation",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 0
+    },
+    {
+      "symbol": "logEpsr",
+      "field": "dissipation",
+      "component": 0,
+      "operator": "gradient",
+      "axis": 1
+    }
+  ],
+  "coefficients": {
+    "rho": {
+      "divide": [
+        {
+          "symbol": "p"
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "Rgas"
+            },
+            {
+              "symbol": "T"
+            }
+          ]
+        }
+      ]
+    },
+    "rho_x": {
+      "multiply": [
+        {
+          "symbol": "rho"
+        },
+        {
+          "add": [
+            {
+              "divide": [
+                {
+                  "symbol": "px"
+                },
+                {
+                  "symbol": "p"
+                }
+              ]
+            },
+            {
+              "multiply": [
+                -1,
+                {
+                  "divide": [
+                    {
+                      "symbol": "Tx"
+                    },
+                    {
+                      "symbol": "T"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "rho_r": {
+      "multiply": [
+        {
+          "symbol": "rho"
+        },
+        {
+          "add": [
+            {
+              "divide": [
+                {
+                  "symbol": "pr"
+                },
+                {
+                  "symbol": "p"
+                }
+              ]
+            },
+            {
+              "multiply": [
+                -1,
+                {
+                  "divide": [
+                    {
+                      "symbol": "Tr"
+                    },
+                    {
+                      "symbol": "T"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hoop_rate": {
+      "divide": [
+        {
+          "symbol": "v"
+        },
+        {
+          "symbol": "radius"
+        }
+      ]
+    },
+    "dilatation": {
+      "add": [
+        {
+          "symbol": "ux"
+        },
+        {
+          "symbol": "vr"
+        },
+        {
+          "symbol": "hoop_rate"
+        }
+      ]
+    },
+    "mu_t": {
+      "divide": [
+        {
+          "multiply": [
+            {
+              "symbol": "Cmu"
+            },
+            {
+              "symbol": "rho"
+            },
+            {
+              "symbol": "k"
+            },
+            {
+              "symbol": "k"
+            }
+          ]
+        },
+        {
+          "symbol": "eps"
+        }
+      ]
+    },
+    "mu_eff": {
+      "add": [
+        {
+          "symbol": "mu"
+        },
+        {
+          "symbol": "mu_t"
+        }
+      ]
+    },
+    "isotropic_turbulent_stress": {
+      "multiply": [
+        -0.6666666666666666,
+        {
+          "symbol": "rho"
+        },
+        {
+          "symbol": "k"
+        }
+      ]
+    },
+    "stress_xx": {
+      "add": [
+        {
+          "multiply": [
+            2,
+            {
+              "symbol": "mu_eff"
+            },
+            {
+              "add": [
+                {
+                  "symbol": "ux"
+                },
+                {
+                  "multiply": [
+                    -0.3333333333333333,
+                    {
+                      "symbol": "dilatation"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "isotropic_turbulent_stress"
+        }
+      ]
+    },
+    "stress_rr": {
+      "add": [
+        {
+          "multiply": [
+            2,
+            {
+              "symbol": "mu_eff"
+            },
+            {
+              "add": [
+                {
+                  "symbol": "vr"
+                },
+                {
+                  "multiply": [
+                    -0.3333333333333333,
+                    {
+                      "symbol": "dilatation"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "isotropic_turbulent_stress"
+        }
+      ]
+    },
+    "stress_tt": {
+      "add": [
+        {
+          "multiply": [
+            2,
+            {
+              "symbol": "mu_eff"
+            },
+            {
+              "add": [
+                {
+                  "symbol": "hoop_rate"
+                },
+                {
+                  "multiply": [
+                    -0.3333333333333333,
+                    {
+                      "symbol": "dilatation"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "symbol": "isotropic_turbulent_stress"
+        }
+      ]
+    },
+    "stress_xr": {
+      "multiply": [
+        {
+          "symbol": "mu_eff"
+        },
+        {
+          "add": [
+            {
+              "symbol": "ur"
+            },
+            {
+              "symbol": "vx"
+            }
+          ]
+        }
+      ]
+    },
+    "shear_sum": {
+      "add": [
+        {
+          "symbol": "ur"
+        },
+        {
+          "symbol": "vx"
+        }
+      ]
+    },
+    "strain_double": {
+      "add": [
+        {
+          "multiply": [
+            2,
+            {
+              "symbol": "ux"
+            },
+            {
+              "symbol": "ux"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            2,
+            {
+              "symbol": "vr"
+            },
+            {
+              "symbol": "vr"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            2,
+            {
+              "symbol": "hoop_rate"
+            },
+            {
+              "symbol": "hoop_rate"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "shear_sum"
+            },
+            {
+              "symbol": "shear_sum"
+            }
+          ]
+        }
+      ]
+    },
+    "production": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "mu_t"
+            },
+            {
+              "add": [
+                {
+                  "symbol": "strain_double"
+                },
+                {
+                  "multiply": [
+                    -0.6666666666666666,
+                    {
+                      "symbol": "dilatation"
+                    },
+                    {
+                      "symbol": "dilatation"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -0.6666666666666666,
+            {
+              "symbol": "rho"
+            },
+            {
+              "symbol": "k"
+            },
+            {
+              "symbol": "dilatation"
+            }
+          ]
+        }
+      ]
+    },
+    "diffusion_k": {
+      "add": [
+        {
+          "symbol": "mu"
+        },
+        {
+          "divide": [
+            {
+              "symbol": "mu_t"
+            },
+            {
+              "symbol": "sigmaK"
+            }
+          ]
+        }
+      ]
+    },
+    "diffusion_eps": {
+      "add": [
+        {
+          "symbol": "mu"
+        },
+        {
+          "divide": [
+            {
+              "symbol": "mu_t"
+            },
+            {
+              "symbol": "sigmaE"
+            }
+          ]
+        }
+      ]
+    },
+    "conductivity_eff": {
+      "multiply": [
+        {
+          "symbol": "Cp"
+        },
+        {
+          "add": [
+            {
+              "divide": [
+                {
+                  "symbol": "mu"
+                },
+                {
+                  "symbol": "Pr"
+                }
+              ]
+            },
+            {
+              "divide": [
+                {
+                  "symbol": "mu_t"
+                },
+                {
+                  "symbol": "Prt"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mass_residual": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "rho"
+            },
+            {
+              "symbol": "dilatation"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "u"
+            },
+            {
+              "symbol": "rho_x"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "v"
+            },
+            {
+              "symbol": "rho_r"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "sourceMass"
+            }
+          ]
+        }
+      ]
+    },
+    "momentum_x": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "rho"
+            },
+            {
+              "add": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "u"
+                    },
+                    {
+                      "symbol": "ux"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    {
+                      "symbol": "v"
+                    },
+                    {
+                      "symbol": "ur"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "sourceMomentumX"
+            }
+          ]
+        }
+      ]
+    },
+    "momentum_r_conv": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "rho"
+            },
+            {
+              "add": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "u"
+                    },
+                    {
+                      "symbol": "vx"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    {
+                      "symbol": "v"
+                    },
+                    {
+                      "symbol": "vr"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "sourceMomentumR"
+            }
+          ]
+        }
+      ]
+    },
+    "momentum_r": {
+      "add": [
+        {
+          "symbol": "momentum_r_conv"
+        },
+        {
+          "divide": [
+            {
+              "add": [
+                {
+                  "symbol": "stress_tt"
+                },
+                {
+                  "multiply": [
+                    -1,
+                    {
+                      "symbol": "p"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "symbol": "radius"
+            }
+          ]
+        }
+      ]
+    },
+    "momentum_xx_flux": {
+      "add": [
+        {
+          "symbol": "stress_xx"
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "p"
+            }
+          ]
+        }
+      ]
+    },
+    "momentum_rr_flux": {
+      "add": [
+        {
+          "symbol": "stress_rr"
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "p"
+            }
+          ]
+        }
+      ]
+    },
+    "enthalpy_x": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "Cp"
+            },
+            {
+              "symbol": "Tx"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "u"
+            },
+            {
+              "symbol": "ux"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "v"
+            },
+            {
+              "symbol": "vx"
+            }
+          ]
+        },
+        {
+          "symbol": "kx"
+        }
+      ]
+    },
+    "enthalpy_r": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "Cp"
+            },
+            {
+              "symbol": "Tr"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "u"
+            },
+            {
+              "symbol": "ur"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "v"
+            },
+            {
+              "symbol": "vr"
+            }
+          ]
+        },
+        {
+          "symbol": "kr"
+        }
+      ]
+    },
+    "energy_residual": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "rho"
+            },
+            {
+              "add": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "u"
+                    },
+                    {
+                      "symbol": "enthalpy_x"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    {
+                      "symbol": "v"
+                    },
+                    {
+                      "symbol": "enthalpy_r"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "sourceEnergy"
+            }
+          ]
+        }
+      ]
+    },
+    "energy_x_flux": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "conductivity_eff"
+            },
+            {
+              "symbol": "Tx"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "u"
+            },
+            {
+              "symbol": "stress_xx"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "v"
+            },
+            {
+              "symbol": "stress_xr"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "diffusion_k"
+            },
+            {
+              "symbol": "kx"
+            }
+          ]
+        }
+      ]
+    },
+    "energy_r_flux": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "conductivity_eff"
+            },
+            {
+              "symbol": "Tr"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "u"
+            },
+            {
+              "symbol": "stress_xr"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "v"
+            },
+            {
+              "symbol": "stress_rr"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "diffusion_k"
+            },
+            {
+              "symbol": "kr"
+            }
+          ]
+        }
+      ]
+    },
+    "k_residual": {
+      "add": [
+        {
+          "divide": [
+            {
+              "add": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "rho"
+                    },
+                    {
+                      "add": [
+                        {
+                          "multiply": [
+                            {
+                              "symbol": "u"
+                            },
+                            {
+                              "symbol": "kx"
+                            }
+                          ]
+                        },
+                        {
+                          "multiply": [
+                            {
+                              "symbol": "v"
+                            },
+                            {
+                              "symbol": "kr"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    {
+                      "symbol": "rho"
+                    },
+                    {
+                      "symbol": "eps"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    -1,
+                    {
+                      "symbol": "production"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    -1,
+                    {
+                      "symbol": "sourceK"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "symbol": "k"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "diffusion_k"
+            },
+            {
+              "add": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "logKx"
+                    },
+                    {
+                      "symbol": "logKx"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    {
+                      "symbol": "logKr"
+                    },
+                    {
+                      "symbol": "logKr"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "k_x_flux": {
+      "multiply": [
+        {
+          "symbol": "diffusion_k"
+        },
+        {
+          "symbol": "logKx"
+        }
+      ]
+    },
+    "k_r_flux": {
+      "multiply": [
+        {
+          "symbol": "diffusion_k"
+        },
+        {
+          "symbol": "logKr"
+        }
+      ]
+    },
+    "eps_residual": {
+      "add": [
+        {
+          "divide": [
+            {
+              "add": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "rho"
+                    },
+                    {
+                      "add": [
+                        {
+                          "multiply": [
+                            {
+                              "symbol": "u"
+                            },
+                            {
+                              "symbol": "epsx"
+                            }
+                          ]
+                        },
+                        {
+                          "multiply": [
+                            {
+                              "symbol": "v"
+                            },
+                            {
+                              "symbol": "epsr"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "divide": [
+                    {
+                      "multiply": [
+                        {
+                          "symbol": "Ce2"
+                        },
+                        {
+                          "symbol": "rho"
+                        },
+                        {
+                          "symbol": "eps"
+                        },
+                        {
+                          "symbol": "eps"
+                        }
+                      ]
+                    },
+                    {
+                      "symbol": "k"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    -1,
+                    {
+                      "divide": [
+                        {
+                          "multiply": [
+                            {
+                              "symbol": "Ce1"
+                            },
+                            {
+                              "symbol": "eps"
+                            },
+                            {
+                              "symbol": "production"
+                            }
+                          ]
+                        },
+                        {
+                          "symbol": "k"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    -1,
+                    {
+                      "symbol": "sourceEps"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "symbol": "eps"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "diffusion_eps"
+            },
+            {
+              "add": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "logEpsx"
+                    },
+                    {
+                      "symbol": "logEpsx"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    {
+                      "symbol": "logEpsr"
+                    },
+                    {
+                      "symbol": "logEpsr"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "eps_x_flux": {
+      "multiply": [
+        {
+          "symbol": "diffusion_eps"
+        },
+        {
+          "symbol": "logEpsx"
+        }
+      ]
+    },
+    "eps_r_flux": {
+      "multiply": [
+        {
+          "symbol": "diffusion_eps"
+        },
+        {
+          "symbol": "logEpsr"
+        }
+      ]
+    },
+    "mu_t_x": {
+      "multiply": [
+        {
+          "symbol": "mu_t"
+        },
+        {
+          "add": [
+            {
+              "divide": [
+                {
+                  "symbol": "rho_x"
+                },
+                {
+                  "symbol": "rho"
+                }
+              ]
+            },
+            {
+              "multiply": [
+                2,
+                {
+                  "divide": [
+                    {
+                      "symbol": "kx"
+                    },
+                    {
+                      "symbol": "k"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "multiply": [
+                -1,
+                {
+                  "divide": [
+                    {
+                      "symbol": "epsx"
+                    },
+                    {
+                      "symbol": "eps"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "mu_t_r": {
+      "multiply": [
+        {
+          "symbol": "mu_t"
+        },
+        {
+          "add": [
+            {
+              "divide": [
+                {
+                  "symbol": "rho_r"
+                },
+                {
+                  "symbol": "rho"
+                }
+              ]
+            },
+            {
+              "multiply": [
+                2,
+                {
+                  "divide": [
+                    {
+                      "symbol": "kr"
+                    },
+                    {
+                      "symbol": "k"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "multiply": [
+                -1,
+                {
+                  "divide": [
+                    {
+                      "symbol": "epsr"
+                    },
+                    {
+                      "symbol": "eps"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "dilatation_x": {
+      "divide": [
+        {
+          "symbol": "vx"
+        },
+        {
+          "symbol": "radius"
+        }
+      ]
+    },
+    "dilatation_r": {
+      "add": [
+        {
+          "divide": [
+            {
+              "symbol": "vr"
+            },
+            {
+              "symbol": "radius"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "divide": [
+                {
+                  "symbol": "v"
+                },
+                {
+                  "multiply": [
+                    {
+                      "symbol": "radius"
+                    },
+                    {
+                      "symbol": "radius"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "isotropic_x": {
+      "multiply": [
+        -0.6666666666666666,
+        {
+          "add": [
+            {
+              "multiply": [
+                {
+                  "symbol": "rho_x"
+                },
+                {
+                  "symbol": "k"
+                }
+              ]
+            },
+            {
+              "multiply": [
+                {
+                  "symbol": "rho"
+                },
+                {
+                  "symbol": "kx"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "isotropic_r": {
+      "multiply": [
+        -0.6666666666666666,
+        {
+          "add": [
+            {
+              "multiply": [
+                {
+                  "symbol": "rho_r"
+                },
+                {
+                  "symbol": "k"
+                }
+              ]
+            },
+            {
+              "multiply": [
+                {
+                  "symbol": "rho"
+                },
+                {
+                  "symbol": "kr"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stress_xx_x": {
+      "add": [
+        {
+          "multiply": [
+            2,
+            {
+              "symbol": "mu_t_x"
+            },
+            {
+              "add": [
+                {
+                  "symbol": "ux"
+                },
+                {
+                  "multiply": [
+                    -0.3333333333333333,
+                    {
+                      "symbol": "dilatation"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -0.6666666666666666,
+            {
+              "symbol": "mu_eff"
+            },
+            {
+              "symbol": "dilatation_x"
+            }
+          ]
+        },
+        {
+          "symbol": "isotropic_x"
+        }
+      ]
+    },
+    "stress_rr_r": {
+      "add": [
+        {
+          "multiply": [
+            2,
+            {
+              "symbol": "mu_t_r"
+            },
+            {
+              "add": [
+                {
+                  "symbol": "vr"
+                },
+                {
+                  "multiply": [
+                    -0.3333333333333333,
+                    {
+                      "symbol": "dilatation"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "multiply": [
+            -0.6666666666666666,
+            {
+              "symbol": "mu_eff"
+            },
+            {
+              "symbol": "dilatation_r"
+            }
+          ]
+        },
+        {
+          "symbol": "isotropic_r"
+        }
+      ]
+    },
+    "stress_xr_x": {
+      "multiply": [
+        {
+          "symbol": "mu_t_x"
+        },
+        {
+          "symbol": "shear_sum"
+        }
+      ]
+    },
+    "stress_xr_r": {
+      "multiply": [
+        {
+          "symbol": "mu_t_r"
+        },
+        {
+          "symbol": "shear_sum"
+        }
+      ]
+    },
+    "stress_div_x": {
+      "add": [
+        {
+          "symbol": "stress_xx_x"
+        },
+        {
+          "symbol": "stress_xr_r"
+        },
+        {
+          "divide": [
+            {
+              "symbol": "stress_xr"
+            },
+            {
+              "symbol": "radius"
+            }
+          ]
+        }
+      ]
+    },
+    "stress_div_r": {
+      "add": [
+        {
+          "symbol": "stress_xr_x"
+        },
+        {
+          "symbol": "stress_rr_r"
+        },
+        {
+          "divide": [
+            {
+              "add": [
+                {
+                  "symbol": "stress_rr"
+                },
+                {
+                  "multiply": [
+                    -1,
+                    {
+                      "symbol": "stress_tt"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "symbol": "radius"
+            }
+          ]
+        }
+      ]
+    },
+    "momentum_strong_x": {
+      "add": [
+        {
+          "symbol": "momentum_x"
+        },
+        {
+          "symbol": "px"
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "stress_div_x"
+            }
+          ]
+        }
+      ]
+    },
+    "momentum_strong_r": {
+      "add": [
+        {
+          "symbol": "momentum_r_conv"
+        },
+        {
+          "symbol": "pr"
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "stress_div_r"
+            }
+          ]
+        }
+      ]
+    },
+    "k_diffusion_div": {
+      "add": [
+        {
+          "add": [
+            {
+              "divide": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "mu_t_x"
+                    },
+                    {
+                      "symbol": "kx"
+                    }
+                  ]
+                },
+                {
+                  "symbol": "sigmaK"
+                }
+              ]
+            },
+            {
+              "divide": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "mu_t_r"
+                    },
+                    {
+                      "symbol": "kr"
+                    }
+                  ]
+                },
+                {
+                  "symbol": "sigmaK"
+                }
+              ]
+            },
+            {
+              "divide": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "diffusion_k"
+                    },
+                    {
+                      "symbol": "kr"
+                    }
+                  ]
+                },
+                {
+                  "symbol": "radius"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "diffusion_k"
+            },
+            {
+              "symbol": "k"
+            },
+            {
+              "add": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "logKx"
+                    },
+                    {
+                      "symbol": "logKx"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    {
+                      "symbol": "logKr"
+                    },
+                    {
+                      "symbol": "logKr"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "eps_diffusion_div": {
+      "add": [
+        {
+          "add": [
+            {
+              "divide": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "mu_t_x"
+                    },
+                    {
+                      "symbol": "epsx"
+                    }
+                  ]
+                },
+                {
+                  "symbol": "sigmaE"
+                }
+              ]
+            },
+            {
+              "divide": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "mu_t_r"
+                    },
+                    {
+                      "symbol": "epsr"
+                    }
+                  ]
+                },
+                {
+                  "symbol": "sigmaE"
+                }
+              ]
+            },
+            {
+              "divide": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "diffusion_eps"
+                    },
+                    {
+                      "symbol": "epsr"
+                    }
+                  ]
+                },
+                {
+                  "symbol": "radius"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "diffusion_eps"
+            },
+            {
+              "symbol": "eps"
+            },
+            {
+              "add": [
+                {
+                  "multiply": [
+                    {
+                      "symbol": "logEpsx"
+                    },
+                    {
+                      "symbol": "logEpsx"
+                    }
+                  ]
+                },
+                {
+                  "multiply": [
+                    {
+                      "symbol": "logEpsr"
+                    },
+                    {
+                      "symbol": "logEpsr"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "k_strong": {
+      "add": [
+        {
+          "symbol": "k_residual"
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "k_log_diffusion_div"
+            }
+          ]
+        }
+      ]
+    },
+    "eps_strong": {
+      "add": [
+        {
+          "symbol": "eps_residual"
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "eps_log_diffusion_div"
+            }
+          ]
+        }
+      ]
+    },
+    "heat_diffusion_div": {
+      "add": [
+        {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "Cp"
+                },
+                {
+                  "symbol": "mu_t_x"
+                },
+                {
+                  "symbol": "Tx"
+                }
+              ]
+            },
+            {
+              "symbol": "Prt"
+            }
+          ]
+        },
+        {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "Cp"
+                },
+                {
+                  "symbol": "mu_t_r"
+                },
+                {
+                  "symbol": "Tr"
+                }
+              ]
+            },
+            {
+              "symbol": "Prt"
+            }
+          ]
+        },
+        {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "conductivity_eff"
+                },
+                {
+                  "symbol": "Tr"
+                }
+              ]
+            },
+            {
+              "symbol": "radius"
+            }
+          ]
+        }
+      ]
+    },
+    "stress_work_contraction": {
+      "add": [
+        {
+          "multiply": [
+            {
+              "symbol": "stress_xx"
+            },
+            {
+              "symbol": "ux"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "stress_rr"
+            },
+            {
+              "symbol": "vr"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "stress_tt"
+            },
+            {
+              "symbol": "hoop_rate"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "stress_xr"
+            },
+            {
+              "symbol": "shear_sum"
+            }
+          ]
+        }
+      ]
+    },
+    "energy_diffusion_div": {
+      "add": [
+        {
+          "symbol": "heat_diffusion_div"
+        },
+        {
+          "symbol": "k_diffusion_div"
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "u"
+            },
+            {
+              "symbol": "stress_div_x"
+            }
+          ]
+        },
+        {
+          "multiply": [
+            {
+              "symbol": "v"
+            },
+            {
+              "symbol": "stress_div_r"
+            }
+          ]
+        },
+        {
+          "symbol": "stress_work_contraction"
+        }
+      ]
+    },
+    "energy_strong": {
+      "add": [
+        {
+          "symbol": "energy_residual"
+        },
+        {
+          "multiply": [
+            -1,
+            {
+              "symbol": "energy_diffusion_div"
+            }
+          ]
+        }
+      ]
+    },
+    "supg_momentum_x_x": {
+      "multiply": [
+        {
+          "symbol": "tauMomentum"
+        },
+        {
+          "symbol": "u"
+        },
+        {
+          "symbol": "momentum_strong_x"
+        }
+      ]
+    },
+    "supg_momentum_r_x": {
+      "multiply": [
+        {
+          "symbol": "tauMomentum"
+        },
+        {
+          "symbol": "u"
+        },
+        {
+          "symbol": "momentum_strong_r"
+        }
+      ]
+    },
+    "supg_energy_x": {
+      "multiply": [
+        {
+          "symbol": "tauEnergy"
+        },
+        {
+          "symbol": "u"
+        },
+        {
+          "symbol": "energy_strong"
+        }
+      ]
+    },
+    "supg_k_x": {
+      "multiply": [
+        {
+          "symbol": "tauK"
+        },
+        {
+          "symbol": "u"
+        },
+        {
+          "symbol": "k_strong"
+        }
+      ]
+    },
+    "supg_eps_x": {
+      "multiply": [
+        {
+          "symbol": "tauEps"
+        },
+        {
+          "symbol": "u"
+        },
+        {
+          "symbol": "eps_strong"
+        }
+      ]
+    },
+    "pspg_x": {
+      "multiply": [
+        {
+          "symbol": "tauPressure"
+        },
+        {
+          "symbol": "momentum_strong_x"
+        }
+      ]
+    },
+    "supg_momentum_x_r": {
+      "multiply": [
+        {
+          "symbol": "tauMomentum"
+        },
+        {
+          "symbol": "v"
+        },
+        {
+          "symbol": "momentum_strong_x"
+        }
+      ]
+    },
+    "supg_momentum_r_r": {
+      "multiply": [
+        {
+          "symbol": "tauMomentum"
+        },
+        {
+          "symbol": "v"
+        },
+        {
+          "symbol": "momentum_strong_r"
+        }
+      ]
+    },
+    "supg_energy_r": {
+      "multiply": [
+        {
+          "symbol": "tauEnergy"
+        },
+        {
+          "symbol": "v"
+        },
+        {
+          "symbol": "energy_strong"
+        }
+      ]
+    },
+    "supg_k_r": {
+      "multiply": [
+        {
+          "symbol": "tauK"
+        },
+        {
+          "symbol": "v"
+        },
+        {
+          "symbol": "k_strong"
+        }
+      ]
+    },
+    "supg_eps_r": {
+      "multiply": [
+        {
+          "symbol": "tauEps"
+        },
+        {
+          "symbol": "v"
+        },
+        {
+          "symbol": "eps_strong"
+        }
+      ]
+    },
+    "pspg_r": {
+      "multiply": [
+        {
+          "symbol": "tauPressure"
+        },
+        {
+          "symbol": "momentum_strong_r"
+        }
+      ]
+    },
+    "k": {
+      "exp": [
+        {
+          "symbol": "logK"
+        }
+      ]
+    },
+    "eps": {
+      "exp": [
+        {
+          "symbol": "logEps"
+        }
+      ]
+    },
+    "kx": {
+      "multiply": [
+        {
+          "symbol": "k"
+        },
+        {
+          "symbol": "logKx"
+        }
+      ]
+    },
+    "kr": {
+      "multiply": [
+        {
+          "symbol": "k"
+        },
+        {
+          "symbol": "logKr"
+        }
+      ]
+    },
+    "epsx": {
+      "multiply": [
+        {
+          "symbol": "eps"
+        },
+        {
+          "symbol": "logEpsx"
+        }
+      ]
+    },
+    "epsr": {
+      "multiply": [
+        {
+          "symbol": "eps"
+        },
+        {
+          "symbol": "logEpsr"
+        }
+      ]
+    },
+    "k_log_diffusion_div": {
+      "add": [
+        {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "mu_t_x"
+                },
+                {
+                  "symbol": "logKx"
+                }
+              ]
+            },
+            {
+              "symbol": "sigmaK"
+            }
+          ]
+        },
+        {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "mu_t_r"
+                },
+                {
+                  "symbol": "logKr"
+                }
+              ]
+            },
+            {
+              "symbol": "sigmaK"
+            }
+          ]
+        },
+        {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "diffusion_k"
+                },
+                {
+                  "symbol": "logKr"
+                }
+              ]
+            },
+            {
+              "symbol": "radius"
+            }
+          ]
+        }
+      ]
+    },
+    "eps_log_diffusion_div": {
+      "add": [
+        {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "mu_t_x"
+                },
+                {
+                  "symbol": "logEpsx"
+                }
+              ]
+            },
+            {
+              "symbol": "sigmaE"
+            }
+          ]
+        },
+        {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "mu_t_r"
+                },
+                {
+                  "symbol": "logEpsr"
+                }
+              ]
+            },
+            {
+              "symbol": "sigmaE"
+            }
+          ]
+        },
+        {
+          "divide": [
+            {
+              "multiply": [
+                {
+                  "symbol": "diffusion_eps"
+                },
+                {
+                  "symbol": "logEpsr"
+                }
+              ]
+            },
+            {
+              "symbol": "radius"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "terms": [
+    {
+      "field": "velocity",
+      "test": "value",
+      "sources": [
+        "momentum_x",
+        "momentum_r"
+      ]
+    },
+    {
+      "field": "velocity",
+      "test": "gradient",
+      "sources": [
+        "momentum_xx_flux",
+        "stress_xr",
+        "stress_xr",
+        "momentum_rr_flux"
+      ]
+    },
+    {
+      "field": "pressure",
+      "test": "value",
+      "sources": [
+        "mass_residual"
+      ]
+    },
+    {
+      "field": "temperature",
+      "test": "value",
+      "sources": [
+        "energy_residual"
+      ]
+    },
+    {
+      "field": "temperature",
+      "test": "gradient",
+      "sources": [
+        "energy_x_flux",
+        "energy_r_flux"
+      ]
+    },
+    {
+      "field": "turbulentK",
+      "test": "value",
+      "sources": [
+        "k_residual"
+      ]
+    },
+    {
+      "field": "turbulentK",
+      "test": "gradient",
+      "sources": [
+        "k_x_flux",
+        "k_r_flux"
+      ]
+    },
+    {
+      "field": "dissipation",
+      "test": "value",
+      "sources": [
+        "eps_residual"
+      ]
+    },
+    {
+      "field": "dissipation",
+      "test": "gradient",
+      "sources": [
+        "eps_x_flux",
+        "eps_r_flux"
+      ]
+    },
+    {
+      "field": "velocity",
+      "test": "gradient",
+      "sources": [
+        "supg_momentum_x_x",
+        "supg_momentum_x_r",
+        "supg_momentum_r_x",
+        "supg_momentum_r_r"
+      ]
+    },
+    {
+      "field": "pressure",
+      "test": "gradient",
+      "sources": [
+        "pspg_x",
+        "pspg_r"
+      ]
+    },
+    {
+      "field": "temperature",
+      "test": "gradient",
+      "sources": [
+        "supg_energy_x",
+        "supg_energy_r"
+      ]
+    },
+    {
+      "field": "turbulentK",
+      "test": "gradient",
+      "sources": [
+        "supg_k_x",
+        "supg_k_r"
+      ]
+    },
+    {
+      "field": "dissipation",
+      "test": "gradient",
+      "sources": [
+        "supg_eps_x",
+        "supg_eps_r"
+      ]
+    }
+  ]
+}

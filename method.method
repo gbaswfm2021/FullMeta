@@ -1,0 +1,908 @@
+{
+  "$defs": {
+    "declarationOverview": {
+      "description": "How immediate properties, array items, and clear alternatives are summarized while editing a schema.",
+      "properties": {
+        "arrayHeading": {
+          "title": "Array item heading"
+        },
+        "arrayItemFields": {
+          "title": "Show array item fields"
+        },
+        "maxPreviewFields": {
+          "title": "Preview field limit"
+        },
+        "nestedHeading": {
+          "title": "Object field heading"
+        },
+        "nestedObjectFields": {
+          "title": "Show object fields"
+        },
+        "propertyDescriptions": {
+          "title": "Show property descriptions"
+        },
+        "propertyLabels": {
+          "title": "Show property labels"
+        },
+        "variantHeading": {
+          "title": "Alternative heading"
+        },
+        "variantOptions": {
+          "title": "Show clear alternatives"
+        }
+      },
+      "title": "Declaration overview"
+    },
+    "documentWidget": {
+      "properties": {
+        "context": {
+          "title": "Editing context"
+        },
+        "id": {
+          "title": "Widget ID"
+        },
+        "label": {
+          "title": "Display label"
+        },
+        "path": {
+          "items": {
+            "title": "Path segment"
+          },
+          "title": "Document data path"
+        },
+        "placement": {
+          "title": "Widget placement"
+        },
+        "related": {
+          "items": {
+            "$ref": "#/$defs/documentWidgetResource"
+          },
+          "title": "Related resources"
+        },
+        "widget": {
+          "title": "Widget type"
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Authoring group"
+        },
+        "existingOnly": {
+          "type": "boolean",
+          "title": "Only show existing declarations"
+        }
+      },
+      "title": "Document widget"
+    },
+    "documentWidgetResource": {
+      "properties": {
+        "label": {
+          "title": "Display label"
+        },
+        "path": {
+          "items": {
+            "title": "Path segment"
+          },
+          "title": "Document data path"
+        }
+      },
+      "title": "Related resource"
+    },
+    "schemaAuthoring": {
+      "description": "Shared presentation and widget authoring profiles used when editing a JSON Schema document.",
+      "properties": {
+        "context": {
+          "title": "Authoring context"
+        },
+        "format": {
+          "title": "Annotation language format"
+        },
+        "presentation": {
+          "$ref": "#/$defs/schemaAuthoringPresentation"
+        },
+        "profiles": {
+          "$ref": "#/$defs/schemaAuthoringProfiles"
+        },
+        "schema": {
+          "title": "Authoring declaration version"
+        },
+        "profileDefaults": {
+          "$ref": "#/$defs/schemaAuthoringProfilePayload",
+          "title": "Default widget authoring settings"
+        }
+      },
+      "title": "Schema authoring UI"
+    },
+    "schemaAuthoringPresentation": {
+      "properties": {
+        "declarationOverview": {
+          "$ref": "#/$defs/declarationOverview"
+        },
+        "documentWidgets": {
+          "items": {
+            "$ref": "#/$defs/documentWidget"
+          },
+          "title": "Document widgets"
+        },
+        "effectiveProperties": {
+          "title": "Show effective properties"
+        },
+        "propertiesFirst": {
+          "title": "Show properties first"
+        },
+        "schemaPropertyTable": {
+          "title": "Batch schema property table"
+        },
+        "tools": {
+          "description": "The host command ID selects the document operation. Optional widget and entry fields bind the tool to a public widget catalog interface.",
+          "items": {
+            "$ref": "#/$defs/schemaAuthoringTool"
+          },
+          "title": "Accelerated authoring tools",
+          "type": "array"
+        },
+        "widgetSpecializations": {
+          "title": "Show specialized widget editors"
+        }
+      },
+      "title": "Schema authoring presentation"
+    },
+    "schemaAuthoringProfileEditor": {
+      "properties": {
+        "annotationLabel": {
+          "title": "Annotation label"
+        },
+        "arrayTable": {
+          "title": "Array table options"
+        },
+        "choices": {
+          "title": "Choice options"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/schemaAuthoringProfileField"
+          },
+          "title": "Authoring fields"
+        },
+        "groups": {
+          "title": "Authoring groups"
+        },
+        "heading": {
+          "title": "Editor heading"
+        },
+        "itemFields": {
+          "items": {
+            "$ref": "#/$defs/schemaAuthoringProfileField"
+          },
+          "title": "Item fields"
+        },
+        "labels": {
+          "title": "Editor labels"
+        },
+        "mode": {
+          "title": "Authoring mode"
+        },
+        "ownedUiAnnotations": {
+          "title": "Owned UI annotations"
+        },
+        "roles": {
+          "title": "Tree roles"
+        },
+        "scopes": {
+          "title": "Source scopes"
+        },
+        "textFields": {
+          "items": {
+            "$ref": "#/$defs/schemaAuthoringProfileField"
+          },
+          "title": "Text fields"
+        },
+        "validationContract": {
+          "title": "Validation contract"
+        },
+        "variantEditor": {
+          "title": "Alternative editor"
+        }
+      },
+      "title": "Widget annotation editor"
+    },
+    "schemaAuthoringProfileField": {
+      "properties": {
+        "key": {
+          "title": "Field key"
+        },
+        "label": {
+          "title": "Field label"
+        },
+        "properties": {
+          "title": "Nested fields"
+        },
+        "required": {
+          "title": "Required field"
+        },
+        "type": {
+          "title": "Field control type"
+        }
+      },
+      "title": "Widget authoring field"
+    },
+    "schemaAuthoringProfilePayload": {
+      "properties": {
+        "advancedFields": {
+          "title": "Advanced field display"
+        },
+        "advancedFieldsNote": {
+          "title": "Advanced field note"
+        },
+        "annotationKey": {
+          "title": "Annotation key"
+        },
+        "authoring": {
+          "$ref": "#/$defs/schemaAuthoringProfileEditor"
+        },
+        "context": {
+          "title": "Payload context"
+        },
+        "declarationOverview": {
+          "$ref": "#/$defs/declarationOverview"
+        },
+        "editor": {
+          "title": "Editor kind"
+        },
+        "placement": {
+          "title": "Editor placement"
+        },
+        "rawAnnotation": {
+          "title": "Raw annotation display"
+        },
+        "rawAnnotationPlacement": {
+          "title": "Raw annotation placement"
+        },
+        "requiresAny": {
+          "title": "Required annotation alternatives"
+        },
+        "requiresEmptyUiGroup": {
+          "title": "Requires an empty UI group"
+        },
+        "schemaLayout": {
+          "title": "Schema layout"
+        },
+        "showHeading": {
+          "title": "Show editor heading"
+        }
+      },
+      "title": "Widget authoring behavior"
+    },
+    "schemaAuthoringProfiles": {
+      "additionalProperties": {
+        "$ref": "#/$defs/schemaAuthoringProfilePayload"
+      },
+      "description": "Each widget inherits the shared profile defaults. The property name identifies the widget.",
+      "title": "Widget authoring profiles"
+    },
+    "schemaAuthoringTool": {
+      "dependentRequired": {
+        "entry": [
+          "widget"
+        ],
+        "widget": [
+          "entry"
+        ]
+      },
+      "properties": {
+        "entry": {
+          "title": "Public authoring export",
+          "type": "string"
+        },
+        "group": {
+          "minLength": 1,
+          "title": "Tool group",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "title": "Host command ID",
+          "type": "string"
+        },
+        "label": {
+          "minLength": 1,
+          "title": "Display label",
+          "type": "string"
+        },
+        "widget": {
+          "title": "Catalog widget ID",
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "title": "Host command ID",
+                "type": "string"
+              },
+              "label": {
+                "minLength": 1,
+                "title": "Display label",
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "title": "Related operations"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "group"
+      ],
+      "title": "Authoring tool",
+      "type": "object"
+    }
+  },
+  "$id": "https://fullmeta.local/components/method",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "author": "Jensen Li",
+  "description": "Method-neutral interpretation of an editable FullMeta JSON Schema document.",
+  "patternProperties": {
+    "^x-fullmeta-.+Validation$": {
+      "$ref": "components/core/validation/validation-program.schema.json"
+    }
+  },
+  "properties": {
+    "$id": {
+      "title": "Schema identifier",
+      "type": "string"
+    },
+    "$schema": {
+      "title": "JSON Schema dialect",
+      "type": "string"
+    },
+    "application": {
+      "title": "Method",
+      "type": "string"
+    },
+    "author": {
+      "title": "Author",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "x-fullmeta-rules": {
+      "$ref": "components/core/validation/validation-program.schema.json",
+      "title": "Validation program"
+    },
+    "x-fullmeta-schema": {
+      "title": "FullMeta interpreting schema",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "id": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      ]
+    },
+    "x-fullmeta-ui": {
+      "description": "Controls used while editing this schema document.",
+      "properties": {
+        "document": {
+          "type": "object",
+          "title": "Document controls",
+          "properties": {
+            "detailedStatus": {
+              "type": "boolean"
+            },
+            "parentNavigation": {
+              "type": "boolean"
+            },
+            "projectionTree": {
+              "type": "boolean"
+            },
+            "createDerived": {
+              "type": "boolean"
+            },
+            "newTab": {
+              "type": "boolean"
+            },
+            "allowNew": {
+              "type": "boolean"
+            },
+            "subtitle": {
+              "type": "string"
+            },
+            "newTitle": {
+              "type": "string"
+            },
+            "idLabel": {
+              "type": "string"
+            },
+            "initialFile": {
+              "type": "string"
+            },
+            "confirmLabel": {
+              "type": "string"
+            },
+            "noun": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "declarationAuthoring": {
+          "title": "Declaration authoring"
+        },
+        "onlyDeclaredProperties": {
+          "title": "Show only declared properties"
+        },
+        "structuralEditing": {
+          "title": "Structural editing"
+        }
+      },
+      "title": "Method editor controls"
+    },
+    "x-fullmeta-ui-annotationCatalog": {
+      "description": "Workspace path to the field annotation catalog.",
+      "title": "UI annotation catalog"
+    },
+    "x-fullmeta-ui-editor": {
+      "additionalProperties": false,
+      "description": "Select and configure this schema’s document editor with the Editor widget authoring table.",
+      "properties": {
+        "options": {
+          "title": "Editor options",
+          "type": "object"
+        },
+        "widget": {
+          "minLength": 1,
+          "title": "Catalog editor widget",
+          "type": "string"
+        }
+      },
+      "readOnly": true,
+      "required": [
+        "widget"
+      ],
+      "title": "Editor widget",
+      "type": "object"
+    },
+    "x-fullmeta-ui-generated": {
+      "description": "Generated schema paths and the designer inputs that own them. Change these through guided schema authoring.",
+      "readOnly": true,
+      "title": "Generated schema ownership",
+      "type": "object"
+    },
+    "x-fullmeta-ui-schemaAuthoring": {
+      "$ref": "#/$defs/schemaAuthoring"
+    }
+  },
+  "required": [
+    "$schema",
+    "$id"
+  ],
+  "title": "Method",
+  "type": "object",
+  "x-fullmeta-ui": {
+    "declarationAuthoring": true,
+    "document": {
+      "detailedStatus": true,
+      "parentNavigation": true,
+      "projectionTree": true,
+      "createDerived": true,
+      "newTitle": "New schema",
+      "idLabel": "Method ID",
+      "initialFile": "untitled.schema.json",
+      "confirmLabel": "Create schema",
+      "noun": "schema"
+    },
+    "onlyDeclaredProperties": true,
+    "structuralEditing": true
+  },
+  "x-fullmeta-ui-annotationCatalog": "components/module/annotations/annotation-catalog.json",
+  "x-fullmeta-ui-behavior": {
+    "presentation": {
+      "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1.5 4a1.5 1.5 0 0 1 1.5-1.5h3l1.5 2H13A1.5 1.5 0 0 1 14.5 6v6A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12z\"/><path d=\"M1.8 6h12.4\"/></svg>"
+    }
+  },
+  "x-fullmeta-ui-editor": {
+    "widget": "modelEditor"
+  },
+  "x-fullmeta-ui-graphicsConsole": {
+    "defaultScene": "document",
+    "presentation": {
+      "axes": [
+        [
+          "x",
+          [
+            1,
+            0,
+            0
+          ],
+          "#e26976"
+        ],
+        [
+          "y",
+          [
+            0,
+            1,
+            0
+          ],
+          "#55cbb7"
+        ]
+      ],
+      "widgets": {
+        "graphicsConsoleOverview": {
+          "label": "Graphics console overview",
+          "showSceneControls": false
+        }
+      }
+    },
+    "scenes": {
+      "document": {
+        "inputs": [
+          {
+            "id": "graphicsConsole",
+            "source": {
+              "path": "x-fullmeta-ui-graphicsConsole",
+              "scope": "model"
+            }
+          }
+        ],
+        "kind": "layered",
+        "layers": [
+          {
+            "id": "graphicsConsole",
+            "input": "graphicsConsole",
+            "label": "Declared scenes and bindings",
+            "widget": "graphicsConsoleOverview"
+          }
+        ],
+        "surface": {
+          "widget": "graphicsConsoleOverview"
+        }
+      }
+    },
+    "schema": "fullmeta-graphics-console/1"
+  },
+  "x-fullmeta-ui-graphicsInterfaces": {
+    "catalogs": [
+      "components/module/generated/widgets.json"
+    ],
+    "schema": "fullmeta-graphics-interfaces/1",
+    "widgets": {
+      "graphicsConsoleOverview": {
+        "id": "graphicsConsoleOverview",
+        "kind": "diagram",
+        "label": "Graphics console overview"
+      }
+    }
+  },
+  "x-fullmeta-ui-modelEditor": {
+    "brandSubtitle": "Method workspace",
+    "controlCopy": {
+      "validateHelp": "Validate this JSON Schema document"
+    },
+    "emptyState": {
+      "canvasLabel": "Schema document graphics",
+      "resolvedValues": "Select Validate to check this schema document."
+    },
+    "newModel": {
+      "description": "Create an empty FullMeta schema in an existing workspace folder. Add its declarations in the editor.",
+      "endpoint": "/api/program/document/create"
+    },
+    "panels": [],
+    "projectRootFolder": ".",
+    "roles": {},
+    "schema": "fullmeta-model-editor-ui/1"
+  },
+  "x-fullmeta-ui-schemaAuthoring": {
+    "context": "schemaAuthoring",
+    "format": "fullmeta-ui-behavior/1",
+    "presentation": {
+      "documentWidgets": [
+        {
+          "context": "schemaAuthoring",
+          "id": "graphicsConsole",
+          "label": "Graphics console",
+          "path": [
+            "x-fullmeta-ui-graphicsConsole"
+          ],
+          "placement": "rootSettings",
+          "related": [
+            {
+              "label": "Graphics interfaces",
+              "path": [
+                "x-fullmeta-ui-graphicsInterfaces"
+              ]
+            }
+          ],
+          "widget": "graphicsConsole",
+          "group": "Graphics"
+        },
+        {
+          "context": "schemaAuthoring",
+          "id": "graphicsInterfaces",
+          "label": "Graphics interfaces",
+          "path": [
+            "x-fullmeta-ui-graphicsInterfaces"
+          ],
+          "placement": "rootSettings",
+          "widget": "graphicsInterfaces",
+          "group": "Graphics"
+        },
+        {
+          "context": "schemaAuthoring",
+          "id": "modelEditorUi",
+          "label": "Model Editor UI",
+          "path": [
+            "x-fullmeta-ui-modelEditor"
+          ],
+          "placement": "rootSettings",
+          "widget": "structured"
+        },
+        {
+          "context": "schemaAuthoring",
+          "id": "programUi",
+          "label": "Program UI",
+          "path": [
+            "x-fullmeta-ui-program"
+          ],
+          "placement": "rootSettings",
+          "widget": "structured",
+          "existingOnly": true
+        },
+        {
+          "context": "schemaAuthoring",
+          "id": "treeUi",
+          "label": "Tree UI",
+          "path": [
+            "x-fullmeta-ui-tree"
+          ],
+          "placement": "rootSettings",
+          "widget": "structured",
+          "existingOnly": true
+        },
+        {
+          "context": "schemaAuthoring",
+          "id": "uiBehavior",
+          "label": "UI behavior",
+          "path": [
+            "x-fullmeta-ui-behavior"
+          ],
+          "placement": "rootSettings",
+          "widget": "structured",
+          "existingOnly": true
+        },
+        {
+          "context": "schemaAuthoring",
+          "id": "schemaAuthoringUi",
+          "label": "Schema authoring UI",
+          "path": [
+            "x-fullmeta-ui-schemaAuthoring"
+          ],
+          "placement": "rootSettings",
+          "widget": "structured",
+          "existingOnly": true
+        },
+        {
+          "context": "schemaAuthoring",
+          "id": "annotationCatalog",
+          "label": "UI annotation catalog",
+          "path": [
+            "x-fullmeta-ui-annotationCatalog"
+          ],
+          "placement": "rootSettings",
+          "widget": "structured",
+          "existingOnly": true
+        },
+        {
+          "context": "schemaAuthoring",
+          "id": "schemaSource",
+          "label": "Schema source",
+          "path": [],
+          "placement": "rootSettings",
+          "widget": "source"
+        }
+      ],
+      "tools": [
+        {
+          "entry": "createBulkSchemaAuthoringDialog",
+          "group": "Data structure",
+          "id": "bulk-schema-authoring",
+          "label": "Fields and constraints",
+          "widget": "modelEditor"
+        },
+        {
+          "group": "Data structure",
+          "id": "local-definitions",
+          "label": "Reusable definitions",
+          "sections": [
+            {
+              "id": "definition-patches",
+              "label": "Patch fields"
+            },
+            {
+              "id": "definition-refactor",
+              "label": "Extract a definition"
+            },
+            {
+              "id": "copy-definitions",
+              "label": "Copy definitions"
+            }
+          ]
+        },
+        {
+          "group": "Field settings",
+          "id": "bulk-annotations",
+          "label": "Presentation"
+        },
+        {
+          "group": "Field settings",
+          "id": "bulk-widgets",
+          "label": "Widgets"
+        },
+        {
+          "group": "Field settings",
+          "id": "bulk-references",
+          "label": "References"
+        },
+        {
+          "entry": "createValidationProgramTableDialog",
+          "group": "Validation",
+          "id": "bulk-validation",
+          "label": "Validation requirements",
+          "widget": "validationProgram"
+        },
+        {
+          "group": "Runtime",
+          "id": "runtime-storage",
+          "label": "Storage"
+        },
+        {
+          "group": "Runtime",
+          "id": "runtime-programs",
+          "label": "External programs"
+        },
+        {
+          "group": "Runtime",
+          "id": "runtime-routes",
+          "label": "API routes"
+        },
+        {
+          "group": "Runtime",
+          "id": "runtime-capabilities",
+          "label": "Capabilities"
+        },
+        {
+          "group": "Advanced",
+          "id": "root-constraints",
+          "label": "Conditions and object rules",
+          "sections": [
+            {
+              "id": "object-rules",
+              "label": "Object rules"
+            },
+            {
+              "id": "conditional-definitions",
+              "label": "Conditional definitions"
+            }
+          ]
+        },
+        {
+          "group": "Advanced",
+          "id": "advanced-structure",
+          "label": "Structure transformations"
+        },
+        {
+          "group": "Advanced",
+          "id": "bulk-edit-actions",
+          "label": "Collection actions"
+        },
+        {
+          "group": "Advanced",
+          "id": "tree-annotations",
+          "label": "Tree annotations"
+        },
+        {
+          "group": "Advanced",
+          "id": "generated-overlays",
+          "label": "Generated field overlays"
+        },
+        {
+          "group": "Advanced",
+          "id": "bulk-contracts",
+          "label": "Root contracts"
+        },
+        {
+          "entry": "createEditorWidgetDialog",
+          "group": "Advanced",
+          "id": "editor-widget",
+          "label": "Editor widget",
+          "widget": "modelEditor"
+        },
+        {
+          "group": "Advanced",
+          "id": "branch-audit",
+          "label": "Schema branch audit"
+        }
+      ]
+    },
+    "profiles": {},
+    "schema": "fullmeta-ui-schema-authoring/1"
+  },
+  "x-fullmeta-version": 1,
+  "x-fullmeta-uses": [
+    "module",
+    "graphics",
+    "core"
+  ],
+  "x-fullmeta-tools": [
+    {
+      "widget": "modelEditor",
+      "module": "editor-tools.js"
+    }
+  ]
+}
