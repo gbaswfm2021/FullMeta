@@ -1,0 +1,51 @@
+name: Build and test FullMeta 3.0.0 downloads
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: release
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/checkout@v6
+        with:
+          ref: 8ec278b59bfc33a79cb21bfdd50f411993f66263
+          path: release
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Prepare the tagged source
+        working-directory: .
+        shell: bash
+        run: |
+          test "$(git -C release rev-parse 'v3.0.0^{commit}')" = 8ec278b59bfc33a79cb21bfdd50f411993f66263
+          mkdir -p release/.github
+          cp .github/*.py .github/launcher.rs .github/RayJson.cs release/.github/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: rustup target add wasm32-unknown-unknown
+      - run: python .github/build.py
+      - run: python .github/package.py
+      - run: python -m pip install playwright
+      - run: python -m playwright install chromium
+      - run: python .github/smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-${{ runner.os }}
+          path: release/FullMeta-v3.0.0-*
+          if-no-files-found: error
