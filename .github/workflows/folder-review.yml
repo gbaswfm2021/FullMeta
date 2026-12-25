@@ -1,0 +1,33 @@
+name: Contributor folder report
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  pull-requests: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      # Only read API metadata. Never check out or execute contributor code.
+      - name: Compare changed paths with contributor assignments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          pr=json.load(open(os.environ["GITHUB_EVENT_PATH"]))["pull_request"]
+          owner=pr["user"]["login"].lower()
+          roles={"yuee2026-beep":["fem","optimizer"],"arminhgh":["raytracing","raytracing3d","rcwa"]}
+          methods=roles.get(owner,[])
+          paths=json.loads(subprocess.check_output(["gh","api","--paginate","--slurp",f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{pr['number']}/files?per_page=100"]))
+          files=[f for group in paths for f in group]
+          def assigned(path):
+              return any(path==f"collections/research/{m}.method" or path.startswith(f"collections/research/.{m}/") for m in methods)
+          outside=sum(any(not assigned(f[k]) for k in ("filename","previous_filename") if k in f) for f in files)
+          message=f"{outside} of {len(files)} files need review outside the assigned folders."
+          if len(files)!=pr["changed_files"]: message+=" Incomplete list. Review the full diff."
+          if outside or len(files)!=pr["changed_files"]: print("::warning::"+message)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
+              print(message,"Jensen reviews and merges manually.",file=summary)
+          PY
