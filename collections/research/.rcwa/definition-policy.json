@@ -1,0 +1,5 @@
+{
+  "reservedSymbols": ["pi", "e"],
+  "allowedFunctions": ["abs", "acos", "asin", "atan", "ceil", "cos", "exp", "floor", "ln", "log", "log10", "max", "min", "pow", "sin", "sqrt", "tan"],
+  "integerFields": ["fourierOrder", "fourierOrderY", "transmittedOrder", "transmittedOrderY", "bottomSliceCount", "middleSliceCount", "topSliceCount", "slices"]
+}

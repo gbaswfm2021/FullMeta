@@ -1,0 +1,5587 @@
+{
+  "$id": "https://fullmeta.local/applications/rcwa/rcwa.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Calculate diffraction for 1D gratings and 2D-periodic rectangular or circular patterns.",
+  "properties": {
+    "application": {
+      "const": "rcwa",
+      "title": "Method",
+      "type": "string"
+    },
+    "format": {
+      "const": "fullmeta-rcwa/1",
+      "title": "Document format",
+      "type": "string"
+    },
+    "metadata": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "minLength": 1,
+          "readOnly": true,
+          "title": "Task ID",
+          "type": "string"
+        },
+        "name": {
+          "default": "RCWA Project",
+          "minLength": 1,
+          "title": "Task name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "Task metadata",
+      "type": "object"
+    },
+    "model": {
+      "additionalProperties": false,
+      "properties": {
+        "layers": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "minLength": 1,
+                "readOnly": true,
+                "title": "Layer ID",
+                "type": "string"
+              },
+              "name": {
+                "default": "Layer",
+                "minLength": 1,
+                "title": "Name",
+                "type": "string"
+              },
+              "refractiveIndexImag": {
+                "minimum": 0,
+                "title": "Refractive index, imaginary part",
+                "type": [
+                  "number",
+                  "object"
+                ],
+                "required": [
+                  "expression",
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "x-fullmeta-edit": {
+                      "expression": {
+                        "namespaces": [
+                          "parameters",
+                          "variables"
+                        ]
+                      }
+                    }
+                  },
+                  "unit": {
+                    "type": "string",
+                    "const": "1"
+                  }
+                },
+                "x-fullmeta-ui-behavior": {
+                  "context": "projectEditing",
+                  "format": "fullmeta-ui-behavior/1",
+                  "payload": {
+                    "widget": {
+                      "type": "quantity",
+                      "settings": {
+                        "unitReadOnly": true,
+                        "defaultUnit": "1"
+                      }
+                    },
+                    "presentation": {
+                      "hidden": true
+                    }
+                  },
+                  "target": {
+                    "kind": "field"
+                  }
+                }
+              },
+              "refractiveIndexReal": {
+                "exclusiveMinimum": 0,
+                "title": "Refractive index, real part",
+                "type": [
+                  "number",
+                  "object"
+                ],
+                "required": [
+                  "expression",
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "x-fullmeta-edit": {
+                      "expression": {
+                        "namespaces": [
+                          "parameters",
+                          "variables"
+                        ]
+                      }
+                    }
+                  },
+                  "unit": {
+                    "type": "string",
+                    "const": "1"
+                  }
+                },
+                "x-fullmeta-ui-behavior": {
+                  "context": "projectEditing",
+                  "format": "fullmeta-ui-behavior/1",
+                  "payload": {
+                    "widget": {
+                      "type": "quantity",
+                      "settings": {
+                        "unitReadOnly": true,
+                        "defaultUnit": "1"
+                      }
+                    },
+                    "presentation": {
+                      "hidden": true
+                    }
+                  },
+                  "target": {
+                    "kind": "field"
+                  }
+                }
+              },
+              "thicknessNm": {
+                "default": 100,
+                "exclusiveMinimum": 0,
+                "title": "Thickness (nm)",
+                "type": [
+                  "number",
+                  "object"
+                ],
+                "required": [
+                  "expression",
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "x-fullmeta-edit": {
+                      "expression": {
+                        "namespaces": [
+                          "parameters",
+                          "variables"
+                        ]
+                      }
+                    }
+                  },
+                  "unit": {
+                    "type": "string",
+                    "const": "nm"
+                  }
+                },
+                "x-fullmeta-ui-behavior": {
+                  "context": "projectEditing",
+                  "format": "fullmeta-ui-behavior/1",
+                  "payload": {
+                    "widget": {
+                      "type": "quantity",
+                      "settings": {
+                        "unitReadOnly": true,
+                        "defaultUnit": "nm"
+                      }
+                    }
+                  },
+                  "target": {
+                    "kind": "field"
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "thicknessNm"
+            ],
+            "title": "Layer",
+            "type": "object"
+          },
+          "title": "Periodic layer stack",
+          "type": "array"
+        },
+        "setup": {
+          "additionalProperties": false,
+          "properties": {
+            "airIndex": {
+              "default": 1,
+              "exclusiveMinimum": 0,
+              "title": "Grating groove refractive index",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  },
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "bottomLengthUm": {
+              "default": 0.79,
+              "exclusiveMinimum": 0,
+              "title": "Grating width at bottom (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "bottomSliceCount": {
+              "default": 174,
+              "minimum": 1,
+              "title": "Bottom region slices",
+              "type": [
+                "integer",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "convolution": {
+              "default": "full",
+              "description": "Full uses coefficients through 2M. MATLAB legacy zeroes coefficients beyond M.",
+              "enum": [
+                "full",
+                "matlabLegacy"
+              ],
+              "title": "Permittivity convolution",
+              "type": "string"
+            },
+            "exitIndex": {
+              "default": 1,
+              "exclusiveMinimum": 0,
+              "title": "Exit medium refractive index",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  },
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "fourierOrder": {
+              "default": 21,
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Fourier truncation order",
+              "type": [
+                "integer",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "incidenceAngleDeg": {
+              "default": 54.3,
+              "exclusiveMaximum": 90,
+              "exclusiveMinimum": -90,
+              "title": "Signed incidence angle θ (°)",
+              "description": "Measured from the +z normal into the structure in the x–z plane. Positive θ tilts toward +x, the periodic direction. θ = 0° is normal incidence.",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "incidentIndex": {
+              "default": 1,
+              "exclusiveMinimum": 0,
+              "title": "Incident medium refractive index",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  },
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "middleSliceCount": {
+              "default": 1187,
+              "minimum": 1,
+              "title": "Middle region slices",
+              "type": [
+                "integer",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "periodUm": {
+              "default": 1.0638,
+              "exclusiveMinimum": 0,
+              "title": "Grating period (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "polarization": {
+              "default": "TE+TM",
+              "enum": [
+                "TE",
+                "TM",
+                "TE+TM"
+              ],
+              "title": "Incident plane wave polarization",
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "valueControl",
+                    "settings": {
+                      "choiceLabels": {
+                        "TE": "TE (s): E perpendicular to the incidence plane",
+                        "TM": "TM (p): H perpendicular to the incidence plane",
+                        "TE+TM": "TE and TM (two separate solves)"
+                      }
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              },
+              "type": "string"
+            },
+            "sidewallAngleDeg": {
+              "default": 82.7,
+              "exclusiveMinimum": 0,
+              "maximum": 90,
+              "title": "Sidewall angle (degrees)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "silicaIndex": {
+              "default": 1.4484,
+              "exclusiveMinimum": 0,
+              "title": "SiO2 refractive index",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  },
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "sliceThicknessUm": {
+              "default": 0.001,
+              "exclusiveMinimum": 0,
+              "title": "Grating slice thickness (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "spacerThicknessesUm": {
+              "default": [
+                0.723,
+                0.458,
+                0.646,
+                0.302,
+                0.301,
+                0.434,
+                0.29,
+                0.276,
+                0.191,
+                0.188,
+                0.139,
+                0.168,
+                0.191,
+                0.471
+              ],
+              "items": {
+                "exclusiveMinimum": 0,
+                "title": "Film thickness (µm)",
+                "type": [
+                  "number",
+                  "object"
+                ],
+                "required": [
+                  "expression",
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "x-fullmeta-edit": {
+                      "expression": {
+                        "namespaces": [
+                          "parameters",
+                          "variables"
+                        ]
+                      }
+                    }
+                  },
+                  "unit": {
+                    "type": "string",
+                    "const": "um"
+                  }
+                },
+                "x-fullmeta-ui-behavior": {
+                  "context": "projectEditing",
+                  "format": "fullmeta-ui-behavior/1",
+                  "payload": {
+                    "widget": {
+                      "type": "quantity",
+                      "settings": {
+                        "unitReadOnly": true,
+                        "defaultUnit": "um"
+                      }
+                    }
+                  },
+                  "target": {
+                    "kind": "field"
+                  }
+                }
+              },
+              "maxItems": 14,
+              "minItems": 14,
+              "title": "Fourteen spacer thicknesses f1–f14 (um)",
+              "type": "array"
+            },
+            "substrateThicknessUm": {
+              "default": 858,
+              "exclusiveMinimum": 0,
+              "title": "SiO2 substrate thickness (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "titaniaIndex": {
+              "default": 2.085,
+              "exclusiveMinimum": 0,
+              "title": "TiO2 refractive index",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  },
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "topSliceCount": {
+              "default": 231,
+              "minimum": 1,
+              "title": "Top region slices",
+              "type": [
+                "integer",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "transmittedOrder": {
+              "default": 1,
+              "maximum": 100,
+              "minimum": -100,
+              "title": "Transmitted diffraction order to report",
+              "type": [
+                "integer",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "wavelengthEndUm": {
+              "default": 1.567,
+              "exclusiveMinimum": 0,
+              "title": "Sweep end wavelength (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "wavelengthStartUm": {
+              "default": 1.529,
+              "exclusiveMinimum": 0,
+              "title": "Sweep start wavelength (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "wavelengthStepUm": {
+              "default": 0.0002,
+              "exclusiveMinimum": 0,
+              "title": "Wavelength step (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "topGratingHeightUm": {
+              "exclusiveMinimum": 0,
+              "title": "Top grating height (µm)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              },
+              "description": "Physical height of this grating region. Study slices divide this height."
+            },
+            "middleGratingHeightUm": {
+              "exclusiveMinimum": 0,
+              "title": "Middle grating height (µm)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              },
+              "description": "Physical height of this grating region. Study slices divide this height."
+            },
+            "bottomGratingHeightUm": {
+              "exclusiveMinimum": 0,
+              "title": "Bottom grating height (µm)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              },
+              "description": "Physical height of this grating region. Study slices divide this height."
+            }
+          },
+          "required": [
+            "wavelengthStartUm",
+            "wavelengthStepUm",
+            "wavelengthEndUm",
+            "periodUm",
+            "fourierOrder",
+            "incidenceAngleDeg",
+            "polarization",
+            "bottomLengthUm",
+            "sidewallAngleDeg",
+            "sliceThicknessUm",
+            "bottomSliceCount",
+            "middleSliceCount",
+            "topSliceCount",
+            "substrateThicknessUm",
+            "spacerThicknessesUm",
+            "transmittedOrder"
+          ],
+          "title": "Simulation setup",
+          "type": "object"
+        },
+        "geometry": {
+          "title": "Grating geometry",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "periodUm": {
+              "$ref": "#/properties/model/properties/setup/properties/periodUm"
+            },
+            "bottomLengthUm": {
+              "$ref": "#/properties/model/properties/setup/properties/bottomLengthUm"
+            },
+            "sidewallAngleDeg": {
+              "$ref": "#/properties/model/properties/setup/properties/sidewallAngleDeg"
+            },
+            "substrateThicknessUm": {
+              "$ref": "#/properties/model/properties/setup/properties/substrateThicknessUm"
+            },
+            "spacerThicknessesUm": {
+              "$ref": "#/properties/model/properties/setup/properties/spacerThicknessesUm"
+            },
+            "topGratingHeightUm": {
+              "$ref": "#/properties/model/properties/setup/properties/topGratingHeightUm"
+            },
+            "middleGratingHeightUm": {
+              "$ref": "#/properties/model/properties/setup/properties/middleGratingHeightUm"
+            },
+            "bottomGratingHeightUm": {
+              "$ref": "#/properties/model/properties/setup/properties/bottomGratingHeightUm"
+            }
+          },
+          "required": [
+            "periodUm",
+            "bottomLengthUm",
+            "sidewallAngleDeg",
+            "substrateThicknessUm",
+            "spacerThicknessesUm"
+          ]
+        },
+        "materials": {
+          "title": "Refractive indices",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "airIndex": {
+              "$ref": "#/properties/model/properties/setup/properties/airIndex",
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "silicaIndex": {
+              "$ref": "#/properties/model/properties/setup/properties/silicaIndex",
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "titaniaIndex": {
+              "$ref": "#/properties/model/properties/setup/properties/titaniaIndex",
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "incidentIndex": {
+              "$ref": "#/properties/model/properties/setup/properties/incidentIndex",
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "exitIndex": {
+              "$ref": "#/properties/model/properties/setup/properties/exitIndex",
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            }
+          },
+          "required": []
+        },
+        "excitation": {
+          "title": "Plane-wave illumination",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "incidenceAngleDeg": {
+              "$ref": "#/properties/model/properties/setup/properties/incidenceAngleDeg"
+            },
+            "polarization": {
+              "$ref": "#/properties/model/properties/setup/properties/polarization"
+            },
+            "azimuthAngleDeg": {
+              "title": "Azimuth from +x toward +y (deg)",
+              "description": "Azimuth of the plane of incidence. It defines the TE/TM axes at normal incidence.",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            }
+          },
+          "required": [
+            "incidenceAngleDeg",
+            "polarization"
+          ]
+        },
+        "study": {
+          "title": "Wavelength sweep",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "wavelengthStartUm": {
+              "$ref": "#/properties/model/properties/setup/properties/wavelengthStartUm"
+            },
+            "wavelengthStepUm": {
+              "$ref": "#/properties/model/properties/setup/properties/wavelengthStepUm"
+            },
+            "wavelengthEndUm": {
+              "$ref": "#/properties/model/properties/setup/properties/wavelengthEndUm"
+            },
+            "transmittedOrder": {
+              "$ref": "#/properties/model/properties/setup/properties/transmittedOrder"
+            },
+            "fourierOrder": {
+              "$ref": "#/properties/model/properties/setup/properties/fourierOrder"
+            },
+            "convolution": {
+              "$ref": "#/properties/model/properties/setup/properties/convolution"
+            },
+            "sliceThicknessUm": {
+              "$ref": "#/properties/model/properties/setup/properties/sliceThicknessUm"
+            },
+            "bottomSliceCount": {
+              "$ref": "#/properties/model/properties/setup/properties/bottomSliceCount"
+            },
+            "middleSliceCount": {
+              "$ref": "#/properties/model/properties/setup/properties/middleSliceCount"
+            },
+            "topSliceCount": {
+              "$ref": "#/properties/model/properties/setup/properties/topSliceCount"
+            }
+          },
+          "required": [
+            "wavelengthStartUm",
+            "wavelengthStepUm",
+            "wavelengthEndUm",
+            "transmittedOrder",
+            "fourierOrder",
+            "sliceThicknessUm",
+            "bottomSliceCount",
+            "middleSliceCount",
+            "topSliceCount"
+          ]
+        },
+        "customGeometry": {
+          "title": "Layer stack",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "periodUm": {
+              "title": "X period (µm)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "exclusiveMinimum": 0,
+              "default": 0.8,
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "layers": {
+              "title": "Layers",
+              "type": "array",
+              "maxItems": 4096,
+              "default": [],
+              "items": {
+                "oneOf": [
+                  {
+                    "title": "Uniform film",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "title": "Layer ID",
+                        "type": "string",
+                        "minLength": 1,
+                        "readOnly": true
+                      },
+                      "name": {
+                        "title": "Name",
+                        "type": "string",
+                        "minLength": 1,
+                        "default": "Uniform film"
+                      },
+                      "type": {
+                        "title": "Layer type",
+                        "type": "string",
+                        "const": "uniform",
+                        "readOnly": true
+                      },
+                      "thicknessUm": {
+                        "title": "Thickness (µm)",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "default": 0.2,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "um"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "um"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "refractiveIndexReal": {
+                        "title": "Refractive index",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "refractiveIndexImag": {
+                        "title": "Extinction coefficient",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "type",
+                      "thicknessUm"
+                    ]
+                  },
+                  {
+                    "title": "Rectangular grating",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "title": "Layer ID",
+                        "type": "string",
+                        "minLength": 1,
+                        "readOnly": true
+                      },
+                      "name": {
+                        "title": "Name",
+                        "type": "string",
+                        "minLength": 1,
+                        "default": "Rectangular grating"
+                      },
+                      "type": {
+                        "title": "Layer type",
+                        "type": "string",
+                        "const": "rectangular",
+                        "readOnly": true
+                      },
+                      "thicknessUm": {
+                        "title": "Thickness (µm)",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "default": 0.2,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "um"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "um"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "ridgeIndex": {
+                        "title": "Ridge index",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "grooveIndex": {
+                        "title": "Groove index",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "fill": {
+                        "title": "Ridge fill fraction",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1,
+                        "default": 0.5,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "type",
+                      "thicknessUm",
+                      "fill"
+                    ]
+                  },
+                  {
+                    "title": "Tapered grating",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "title": "Layer ID",
+                        "type": "string",
+                        "minLength": 1,
+                        "readOnly": true
+                      },
+                      "name": {
+                        "title": "Name",
+                        "type": "string",
+                        "minLength": 1,
+                        "default": "Tapered grating"
+                      },
+                      "type": {
+                        "title": "Layer type",
+                        "type": "string",
+                        "const": "tapered",
+                        "readOnly": true
+                      },
+                      "thicknessUm": {
+                        "title": "Thickness (µm)",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "default": 0.2,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "um"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "um"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "ridgeIndex": {
+                        "title": "Ridge index",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "grooveIndex": {
+                        "title": "Groove index",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "entranceFill": {
+                        "title": "Entrance ridge fill fraction",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1,
+                        "default": 0.7,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "exitFill": {
+                        "title": "Exit ridge fill fraction",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1,
+                        "default": 0.3,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "slices": {
+                        "title": "Axial slices",
+                        "type": [
+                          "integer",
+                          "object"
+                        ],
+                        "minimum": 1,
+                        "maximum": 4096,
+                        "default": 40,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "type",
+                      "thicknessUm",
+                      "entranceFill",
+                      "exitFill",
+                      "slices"
+                    ]
+                  },
+                  {
+                    "title": "Rectangular pillar array",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "title": "Layer ID",
+                        "type": "string",
+                        "minLength": 1,
+                        "readOnly": true
+                      },
+                      "name": {
+                        "title": "Name",
+                        "type": "string",
+                        "minLength": 1,
+                        "default": "Rectangular pillar array"
+                      },
+                      "type": {
+                        "title": "Layer type",
+                        "type": "string",
+                        "const": "rectangular2d",
+                        "readOnly": true
+                      },
+                      "thicknessUm": {
+                        "title": "Thickness (µm)",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "default": 0.2,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "um"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "um"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "ridgeIndex": {
+                        "title": "Ridge index",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "grooveIndex": {
+                        "title": "Groove index",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "fillX": {
+                        "title": "X width / X period",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        },
+                        "default": 0.5
+                      },
+                      "fillY": {
+                        "title": "Y width / Y period",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        },
+                        "default": 0.5
+                      },
+                      "ridgeExtinction": {
+                        "title": "Inclusion extinction coefficient",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "grooveExtinction": {
+                        "title": "Background extinction coefficient",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "type",
+                      "thicknessUm",
+                      "fillX",
+                      "fillY"
+                    ]
+                  },
+                  {
+                    "title": "Circular patterned layer",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "title": "Layer ID",
+                        "type": "string",
+                        "minLength": 1,
+                        "readOnly": true
+                      },
+                      "name": {
+                        "title": "Name",
+                        "type": "string",
+                        "minLength": 1,
+                        "default": "Circular patterned layer"
+                      },
+                      "type": {
+                        "title": "Layer type",
+                        "type": "string",
+                        "const": "circular2d",
+                        "readOnly": true
+                      },
+                      "thicknessUm": {
+                        "title": "Thickness (µm)",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "default": 0.2,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "um"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "um"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "ridgeIndex": {
+                        "title": "Ridge index",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "grooveIndex": {
+                        "title": "Groove index",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "exclusiveMinimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "radiusUm": {
+                        "title": "Circle radius (µm)",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "default": 0.15,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "um"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "um"
+                              }
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        },
+                        "minimum": 0,
+                        "description": "Radius of the centered circular region. It can be filled with either a dielectric or air."
+                      },
+                      "ridgeExtinction": {
+                        "title": "Inclusion extinction coefficient",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      },
+                      "grooveExtinction": {
+                        "title": "Background extinction coefficient",
+                        "type": [
+                          "number",
+                          "object"
+                        ],
+                        "minimum": 0,
+                        "required": [
+                          "expression",
+                          "unit"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "expression": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 512,
+                            "x-fullmeta-edit": {
+                              "expression": {
+                                "namespaces": [
+                                  "parameters",
+                                  "variables"
+                                ]
+                              }
+                            }
+                          },
+                          "unit": {
+                            "type": "string",
+                            "const": "1"
+                          }
+                        },
+                        "x-fullmeta-ui-behavior": {
+                          "context": "projectEditing",
+                          "format": "fullmeta-ui-behavior/1",
+                          "payload": {
+                            "widget": {
+                              "type": "quantity",
+                              "settings": {
+                                "unitReadOnly": true,
+                                "defaultUnit": "1"
+                              }
+                            },
+                            "presentation": {
+                              "hidden": true
+                            }
+                          },
+                          "target": {
+                            "kind": "field"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "type",
+                      "thicknessUm",
+                      "radiusUm"
+                    ]
+                  }
+                ]
+              }
+            },
+            "periodYUm": {
+              "title": "Y period (µm)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "exclusiveMinimum": 0,
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              },
+              "description": "Lattice period along y for a 2D-periodic stack."
+            }
+          },
+          "required": [
+            "periodUm",
+            "layers"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "periodYUm"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "layers": {
+                    "maxItems": 32,
+                    "items": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "uniform",
+                            "rectangular2d",
+                            "circular2d"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "layers": {
+                    "items": {
+                      "properties": {
+                        "type": {
+                          "enum": [
+                            "uniform",
+                            "rectangular",
+                            "tapered"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "ports": {
+          "title": "Incident and exit media",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "incidentIndex": {
+              "default": 1,
+              "exclusiveMinimum": 0,
+              "title": "Incident medium refractive index",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  },
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "exitIndex": {
+              "default": 1,
+              "exclusiveMinimum": 0,
+              "title": "Exit medium refractive index",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  },
+                  "presentation": {
+                    "hidden": true
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            }
+          },
+          "required": []
+        },
+        "customStudy": {
+          "title": "Wavelength sweep",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "wavelengthStartUm": {
+              "default": 0.45,
+              "exclusiveMinimum": 0,
+              "title": "Sweep start wavelength (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "wavelengthStepUm": {
+              "default": 0.005,
+              "exclusiveMinimum": 0,
+              "title": "Wavelength step (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "wavelengthEndUm": {
+              "default": 0.75,
+              "exclusiveMinimum": 0,
+              "title": "Sweep end wavelength (um)",
+              "type": [
+                "number",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "um"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "um"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "transmittedOrder": {
+              "default": 0,
+              "maximum": 100,
+              "minimum": -100,
+              "title": "Transmitted diffraction order to report",
+              "type": [
+                "integer",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "fourierOrder": {
+              "default": 11,
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Fourier truncation order",
+              "type": [
+                "integer",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "convolution": {
+              "default": "full",
+              "description": "Full uses coefficients through 2M. MATLAB legacy zeroes coefficients beyond M.",
+              "enum": [
+                "full",
+                "matlabLegacy"
+              ],
+              "title": "Permittivity convolution",
+              "type": "string"
+            },
+            "fourierOrderY": {
+              "maximum": 100,
+              "minimum": 0,
+              "title": "Y Fourier truncation order",
+              "type": [
+                "integer",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            },
+            "transmittedOrderY": {
+              "maximum": 100,
+              "minimum": -100,
+              "title": "Transmitted y diffraction order to report",
+              "type": [
+                "integer",
+                "object"
+              ],
+              "required": [
+                "expression",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512,
+                  "x-fullmeta-edit": {
+                    "expression": {
+                      "namespaces": [
+                        "parameters",
+                        "variables"
+                      ]
+                    }
+                  }
+                },
+                "unit": {
+                  "type": "string",
+                  "const": "1"
+                }
+              },
+              "x-fullmeta-ui-behavior": {
+                "context": "projectEditing",
+                "format": "fullmeta-ui-behavior/1",
+                "payload": {
+                  "widget": {
+                    "type": "quantity",
+                    "settings": {
+                      "unitReadOnly": true,
+                      "defaultUnit": "1"
+                    }
+                  }
+                },
+                "target": {
+                  "kind": "field"
+                }
+              }
+            }
+          },
+          "required": [
+            "wavelengthStartUm",
+            "wavelengthStepUm",
+            "wavelengthEndUm",
+            "transmittedOrder",
+            "fourierOrder"
+          ]
+        },
+        "results": {
+          "title": "Results",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "transmissionSpectrum": {
+              "type": "object",
+              "additionalProperties": false,
+              "title": "Transmission spectrum",
+              "default": {}
+            },
+            "reflectionSpectrum": {
+              "type": "object",
+              "additionalProperties": false,
+              "title": "Reflection spectrum",
+              "default": {}
+            },
+            "diffractionAngles": {
+              "type": "object",
+              "additionalProperties": false,
+              "title": "Diffraction angles",
+              "default": {}
+            },
+            "transmissionPhase": {
+              "type": "object",
+              "additionalProperties": false,
+              "title": "Transmission phase",
+              "default": {}
+            },
+            "vectorPhase": {
+              "type": "object",
+              "additionalProperties": false,
+              "title": "s/p phase",
+              "default": {}
+            },
+            "powerBalance": {
+              "type": "object",
+              "additionalProperties": false,
+              "title": "Power balance",
+              "default": {}
+            },
+            "fourierConvergence": {
+              "type": "object",
+              "additionalProperties": false,
+              "title": "Fourier convergence",
+              "default": {}
+            },
+            "jonesMatrix": {
+              "type": "object",
+              "additionalProperties": false,
+              "title": "Jones matrix",
+              "default": {}
+            },
+            "highTransmissionCount": {
+              "type": "object",
+              "additionalProperties": false,
+              "title": "T ≥ 90% cell count",
+              "default": {}
+            }
+          },
+          "required": [
+            "transmissionSpectrum"
+          ],
+          "default": {
+            "transmissionSpectrum": {},
+            "reflectionSpectrum": {},
+            "diffractionAngles": {},
+            "transmissionPhase": {},
+            "vectorPhase": {},
+            "powerBalance": {},
+            "fourierConvergence": {},
+            "jonesMatrix": {},
+            "highTransmissionCount": {}
+          }
+        },
+        "parameters": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "expression": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string",
+                "x-fullmeta-edit": {
+                  "expression": {
+                    "namespaces": [
+                      "parameters"
+                    ]
+                  }
+                }
+              },
+              "id": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+                "readOnly": true,
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "symbol": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string",
+                "x-fullmeta-edit": {
+                  "symbol": {
+                    "kind": "value",
+                    "namespace": "parameters"
+                  }
+                },
+                "maxLength": 64
+              },
+              "unit": {
+                "enum": [
+                  "1",
+                  "m",
+                  "mm",
+                  "um",
+                  "nm",
+                  "rad/m"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "symbol",
+              "expression",
+              "unit"
+            ],
+            "type": "object"
+          },
+          "title": "Parameters",
+          "type": "array",
+          "x-fullmeta-ui-behavior": {
+            "context": "projectEditing",
+            "format": "fullmeta-ui-behavior/1",
+            "payload": {
+              "presentation": {
+                "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h12M2 8h8M2 13h6\"/><circle cx=\"12\" cy=\"11.5\" r=\"2\"/></svg>"
+              }
+            },
+            "target": {
+              "kind": "field"
+            }
+          },
+          "default": [],
+          "maxItems": 256
+        },
+        "variables": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "expression": {
+                "maxLength": 512,
+                "minLength": 1,
+                "type": "string",
+                "x-fullmeta-edit": {
+                  "expression": {
+                    "namespaces": [
+                      "parameters",
+                      "variables"
+                    ]
+                  }
+                }
+              },
+              "id": {
+                "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$",
+                "readOnly": true,
+                "type": "string"
+              },
+              "name": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "symbol": {
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "type": "string",
+                "x-fullmeta-edit": {
+                  "symbol": {
+                    "kind": "value",
+                    "namespace": "variables"
+                  }
+                },
+                "maxLength": 64
+              },
+              "unit": {
+                "enum": [
+                  "1",
+                  "m",
+                  "mm",
+                  "um",
+                  "nm",
+                  "rad/m"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "symbol",
+              "expression",
+              "unit"
+            ],
+            "type": "object"
+          },
+          "title": "Global variables",
+          "type": "array",
+          "x-fullmeta-ui-behavior": {
+            "context": "projectEditing",
+            "format": "fullmeta-ui-behavior/1",
+            "payload": {
+              "presentation": {
+                "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"M2.5 6h11M2.5 10h11M8 2c2.6 2.8 2.6 9.2 0 12M8 2c-2.6 2.8-2.6 9.2 0 12\"/></svg>"
+              }
+            },
+            "target": {
+              "kind": "field"
+            }
+          },
+          "default": [],
+          "maxItems": 256
+        },
+        "materialLibrary": {
+          "title": "Materials",
+          "type": "array",
+          "default": [],
+          "items": {
+            "title": "Material",
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "readOnly": true
+              },
+              "name": {
+                "title": "Name",
+                "type": "string",
+                "minLength": 1
+              },
+              "refractiveIndexReal": {
+                "default": 1.5,
+                "exclusiveMinimum": 0,
+                "title": "Refractive index n",
+                "type": [
+                  "number",
+                  "object"
+                ],
+                "required": [
+                  "expression",
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "x-fullmeta-edit": {
+                      "expression": {
+                        "namespaces": [
+                          "parameters",
+                          "variables"
+                        ]
+                      }
+                    }
+                  },
+                  "unit": {
+                    "type": "string",
+                    "const": "1"
+                  }
+                },
+                "x-fullmeta-ui-behavior": {
+                  "context": "projectEditing",
+                  "format": "fullmeta-ui-behavior/1",
+                  "payload": {
+                    "widget": {
+                      "type": "quantity",
+                      "settings": {
+                        "unitReadOnly": true,
+                        "defaultUnit": "1"
+                      }
+                    }
+                  },
+                  "target": {
+                    "kind": "field"
+                  }
+                }
+              },
+              "refractiveIndexImag": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Extinction coefficient k",
+                "type": [
+                  "number",
+                  "object"
+                ],
+                "required": [
+                  "expression",
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "x-fullmeta-edit": {
+                      "expression": {
+                        "namespaces": [
+                          "parameters",
+                          "variables"
+                        ]
+                      }
+                    }
+                  },
+                  "unit": {
+                    "type": "string",
+                    "const": "1"
+                  }
+                },
+                "x-fullmeta-ui-behavior": {
+                  "context": "projectEditing",
+                  "format": "fullmeta-ui-behavior/1",
+                  "payload": {
+                    "widget": {
+                      "type": "quantity",
+                      "settings": {
+                        "unitReadOnly": true,
+                        "defaultUnit": "1"
+                      }
+                    }
+                  },
+                  "target": {
+                    "kind": "field"
+                  }
+                },
+                "description": "The incident and exit half-spaces require k = 0. Loss in finite layers depends on the assigned region and RCWA dimensionality."
+              },
+              "regions": {
+                "title": "Regions",
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "x-fullmeta-ui-behavior": {
+                  "context": "projectEditing",
+                  "format": "fullmeta-ui-behavior/1",
+                  "payload": {
+                    "widget": {
+                      "type": "rcwaMaterialRegions",
+                      "settings": {}
+                    }
+                  },
+                  "target": {
+                    "kind": "field"
+                  }
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "refractiveIndexReal",
+              "refractiveIndexImag",
+              "regions"
+            ],
+            "x-fullmeta-ui-behavior": {
+              "context": "projectEditing",
+              "format": "fullmeta-ui-behavior/1",
+              "payload": {
+                "presentation": {
+                  "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.4\" stroke-linejoin=\"round\"><path d=\"m8 2 5.5 2.8L8 7.6 2.5 4.8z\"/><path d=\"m2.5 7.2 5.5 2.8 5.5-2.8M2.5 9.8l5.5 2.8 5.5-2.8\"/></svg>",
+                  "propertyOrder": [
+                    "name",
+                    "refractiveIndexReal",
+                    "refractiveIndexImag",
+                    "regions",
+                    "id"
+                  ]
+                }
+              },
+              "target": {
+                "kind": "field"
+              }
+            }
+          },
+          "x-fullmeta-ui-behavior": {
+            "context": "projectEditing",
+            "format": "fullmeta-ui-behavior/1",
+            "payload": {
+              "presentation": {
+                "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.4\" stroke-linejoin=\"round\"><path d=\"m8 2 5.5 2.8L8 7.6 2.5 4.8z\"/><path d=\"m2.5 7.2 5.5 2.8 5.5-2.8M2.5 9.8l5.5 2.8 5.5-2.8\"/></svg>"
+              }
+            },
+            "target": {
+              "kind": "field"
+            }
+          }
+        }
+      },
+      "required": [],
+      "title": "RCWA model",
+      "type": "object",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "setup": {
+              "type": "object"
+            },
+            "layers": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "setup",
+            "layers"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "geometry": {
+              "type": "object"
+            },
+            "materials": {
+              "type": "object"
+            },
+            "excitation": {
+              "type": "object"
+            },
+            "study": {
+              "type": "object"
+            },
+            "layers": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "geometry",
+            "materials",
+            "excitation",
+            "study",
+            "layers"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "customGeometry": {
+              "type": "object"
+            },
+            "ports": {
+              "type": "object"
+            },
+            "excitation": {
+              "type": "object"
+            },
+            "customStudy": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "customGeometry",
+            "ports",
+            "excitation",
+            "customStudy"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "customGeometry"
+            ],
+            "properties": {
+              "customGeometry": {
+                "required": [
+                  "periodYUm"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "customStudy": {
+                "required": [
+                  "fourierOrderY",
+                  "transmittedOrderY"
+                ],
+                "properties": {
+                  "convolution": {
+                    "const": "full"
+                  }
+                }
+              },
+              "excitation": {
+                "required": [
+                  "azimuthAngleDeg"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "x-fullmeta-requires": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ]
+    },
+    "x-fullmeta-schema": {
+      "title": "Interpreting schema",
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]+$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "id": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9_-]+$"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "name"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9_-]+$"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      ]
+    }
+  },
+  "required": [
+    "application",
+    "format",
+    "metadata",
+    "model",
+    "x-fullmeta-schema"
+  ],
+  "title": "RCWA",
+  "type": "object",
+  "x-fullmeta-runtime": {
+    "editorApi": {
+      "modelRuns": {
+        "handler": "kernel.workspace.model.runs",
+        "input": {
+          "contentType": "application/json",
+          "fields": []
+        },
+        "method": "GET",
+        "output": {
+          "contentType": "application/json",
+          "fields": []
+        },
+        "route": "/api/model/runs",
+        "sortBy": "/completedAt",
+        "sortDescending": true
+      },
+      "studyRun": {
+        "route": "/api/rcwa/study/run",
+        "completionValidation": {
+          "eventType": "complete",
+          "minimumBytes": 1,
+          "outputFilesPointer": "/outputFiles"
+        },
+        "externalProgram": {
+          "registryId": "rcwaEngine",
+          "requestEnvironment": [
+            {
+              "name": "FULLMETA_RUNS_DIRECTORY",
+              "source": "storage",
+              "storage": "runsDirectory",
+              "required": true
+            }
+          ]
+        },
+        "operationContract": {
+          "id": "rcwa.studyRun",
+          "version": 1
+        }
+      }
+    },
+    "externalPrograms": {
+      "rcwaEngine": {
+        "allowedEntries": [
+          "--run-project",
+          "--complete-run",
+          "--operation-study"
+        ],
+        "executable": "rcwa-rust/rcwa-engine.exe",
+        "pathType": "relative"
+      }
+    },
+    "schema": "fullmeta-model-runtime/1",
+    "storage": {
+      "modelFile": "rcwa.json",
+      "projectRootFolder": ".",
+      "resultsDirectory": "results",
+      "runsDirectory": "rcwa_runs"
+    },
+    "operationRegistry": "native-operations.json"
+  },
+  "x-fullmeta-ui-editor": {
+    "widget": "modelEditor"
+  },
+  "x-fullmeta-ui-modelEditor": {
+    "panels": [
+      {
+        "heading": "Incident wave definition",
+        "selector": "#rcwa-illumination-panel",
+        "when": {
+          "path": [
+            "model",
+            "excitation"
+          ]
+        }
+      },
+      {
+        "heading": "Film stack",
+        "selector": "#rcwa-film-panel",
+        "when": {
+          "path": [
+            "model",
+            "geometry"
+          ]
+        }
+      },
+      {
+        "heading": "Wavelength sweep",
+        "selector": "#rcwa-study-panel",
+        "when": {
+          "path": [
+            "model",
+            "study"
+          ]
+        }
+      },
+      {
+        "heading": "Wavelength sweep",
+        "selector": "#rcwa-setup-panel",
+        "when": {
+          "path": [
+            "model",
+            "setup"
+          ]
+        }
+      },
+      {
+        "heading": "Wavelength sweep",
+        "selector": "#rcwa-customStudy-panel",
+        "when": {
+          "path": [
+            "model",
+            "customStudy"
+          ]
+        }
+      },
+      {
+        "heading": "Results",
+        "selector": "#rcwa-results-panel",
+        "when": {
+          "path": [
+            "model",
+            "results"
+          ],
+          "prefix": true
+        }
+      },
+      {
+        "heading": "Geometry",
+        "selector": "#rcwa-custom-geometry-panel",
+        "when": {
+          "path": [
+            "model",
+            "customGeometry"
+          ]
+        }
+      }
+    ],
+    "roles": {
+      "parameter": [
+        "model",
+        "parameters"
+      ],
+      "globalVariable": [
+        "model",
+        "variables"
+      ]
+    },
+    "schema": "fullmeta-model-editor-ui/1",
+    "definitionCollections": {
+      "parameters": {
+        "addLabel": "parameter",
+        "emptyLabel": "parameters",
+        "invalidatePreview": true,
+        "reservedSymbols": "parameter",
+        "showResolvedValue": true,
+        "symbolRole": "parameter",
+        "tableLabel": "Global parameters"
+      },
+      "variables": {
+        "addLabel": "global variable",
+        "emptyLabel": "global variables",
+        "reservedSymbols": "expression",
+        "symbolRole": "globalVariable",
+        "tableLabel": "Global variables",
+        "showResolvedValue": true
+      }
+    }
+  },
+  "x-fullmeta-ui-tree": {
+    "actionMenus": [
+      {
+        "entries": [
+          {
+            "action": "add-layer",
+            "label": "Add layer"
+          }
+        ],
+        "when": {
+          "path": [
+            "model",
+            "layers"
+          ],
+          "scope": "collection"
+        }
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "customGeometry",
+            "layers"
+          ],
+          "scope": "collection"
+        },
+        "entries": [
+          {
+            "action": "rcwa-add-uniform",
+            "label": "Add uniform film"
+          },
+          {
+            "action": "rcwa-add-rectangular",
+            "label": "Add rectangular grating",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customGeometry",
+                "periodYUm"
+              ],
+              "exists": false
+            }
+          },
+          {
+            "action": "rcwa-add-tapered",
+            "label": "Add tapered grating",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customGeometry",
+                "periodYUm"
+              ],
+              "exists": false
+            }
+          },
+          {
+            "action": "rcwa-add-pillar",
+            "label": "Add rectangular pillar array",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customGeometry",
+                "periodYUm"
+              ],
+              "exists": true
+            }
+          },
+          {
+            "action": "rcwa-add-circle",
+            "label": "Add circular patterned layer",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customGeometry",
+                "periodYUm"
+              ],
+              "exists": true
+            }
+          }
+        ]
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "customGeometry",
+            "layers",
+            "*"
+          ],
+          "scope": "item"
+        },
+        "entries": [
+          {
+            "action": "delete",
+            "label": "Delete layer"
+          }
+        ]
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "materialLibrary"
+          ],
+          "scope": "collection"
+        },
+        "entries": [
+          {
+            "action": "rcwa-add-material",
+            "label": "Add material"
+          }
+        ]
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "materialLibrary",
+            "*"
+          ],
+          "scope": "item"
+        },
+        "entries": [
+          {
+            "action": "delete",
+            "label": "Delete material"
+          }
+        ]
+      }
+    ],
+    "children": [
+      {
+        "title": "Definitions",
+        "children": [
+          {
+            "role": "collectionLink",
+            "collection": "parameters",
+            "path": [
+              "model",
+              "parameters"
+            ],
+            "title": "Parameters"
+          },
+          {
+            "role": "collectionLink",
+            "collection": "variables",
+            "path": [
+              "model",
+              "variables"
+            ],
+            "title": "Global variables"
+          }
+        ],
+        "x-fullmeta-ui-behavior": {
+          "context": "projectEditing",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "presentation": {
+              "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"3.3\" cy=\"3.2\" r=\"1.25\"/><path d=\"M6 3.2h8M6 8h8M6 12.8h8\"/><path d=\"m3.3 6.6 1.4 1.4-1.4 1.4-1.4-1.4z\"/><circle cx=\"3.3\" cy=\"12.8\" r=\"1.25\"/></svg>"
+            }
+          },
+          "target": {
+            "kind": "field"
+          }
+        }
+      },
+      {
+        "title": "Geometry",
+        "children": [
+          {
+            "path": [
+              "model",
+              "geometry"
+            ],
+            "role": "objectRoot",
+            "title": "Grating and coating",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "geometry"
+              ],
+              "exists": true
+            }
+          },
+          {
+            "path": [
+              "model",
+              "layers"
+            ],
+            "role": "collection",
+            "title": "Exit layers"
+          }
+        ],
+        "x-fullmeta-ui-behavior": {
+          "context": "projectEditing",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "presentation": {
+              "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.2\" stroke-linejoin=\"round\"><path d=\"m5.5 2 4 2.2v4.4l-4 2.2-4-2.2V4.2zM1.5 4.2l4 2.3 4-2.3M5.5 6.5v4.3\"/><circle cx=\"11.5\" cy=\"11.2\" r=\"3\"/><path d=\"M11.5 8.2v6M8.5 11.2h6\"/></svg>"
+            }
+          },
+          "target": {
+            "kind": "field"
+          }
+        },
+        "visibleWhen": {
+          "source": "model",
+          "path": [
+            "model",
+            "geometry"
+          ],
+          "exists": true
+        }
+      },
+      {
+        "title": "Geometry",
+        "children": [
+          {
+            "path": [
+              "model",
+              "customGeometry"
+            ],
+            "role": "objectRoot",
+            "title": "Layer stack",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customGeometry"
+              ],
+              "exists": true
+            }
+          },
+          {
+            "path": [
+              "model",
+              "customGeometry",
+              "layers"
+            ],
+            "role": "collection",
+            "title": "Layers"
+          }
+        ],
+        "x-fullmeta-ui-behavior": {
+          "context": "projectEditing",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "presentation": {
+              "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.2\" stroke-linejoin=\"round\"><path d=\"m5.5 2 4 2.2v4.4l-4 2.2-4-2.2V4.2zM1.5 4.2l4 2.3 4-2.3M5.5 6.5v4.3\"/><circle cx=\"11.5\" cy=\"11.2\" r=\"3\"/><path d=\"M11.5 8.2v6M8.5 11.2h6\"/></svg>"
+            }
+          },
+          "target": {
+            "kind": "field"
+          }
+        },
+        "visibleWhen": {
+          "source": "model",
+          "path": [
+            "model",
+            "customGeometry"
+          ],
+          "exists": true
+        }
+      },
+      {
+        "title": "Materials",
+        "path": [
+          "model",
+          "materialLibrary"
+        ],
+        "role": "collection",
+        "x-fullmeta-ui-behavior": {
+          "context": "projectEditing",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "presentation": {
+              "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.4\" stroke-linejoin=\"round\"><path d=\"m8 2 5.5 2.8L8 7.6 2.5 4.8z\"/><path d=\"m2.5 7.2 5.5 2.8 5.5-2.8M2.5 9.8l5.5 2.8 5.5-2.8\"/></svg>"
+            }
+          },
+          "target": {
+            "kind": "field"
+          }
+        }
+      },
+      {
+        "title": "Input",
+        "children": [
+          {
+            "path": [
+              "model",
+              "excitation"
+            ],
+            "role": "objectRoot",
+            "title": "Illumination",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "excitation"
+              ],
+              "exists": true
+            }
+          }
+        ],
+        "x-fullmeta-ui-behavior": {
+          "context": "projectEditing",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "presentation": {
+              "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"2.2\"/><path d=\"M8 1.5v4.3M8 10.2v4.3M1.5 8h4.3M10.2 8h4.3\"/><circle cx=\"8\" cy=\"1.5\" r=\".7\" fill=\"#8bdacb\"/><circle cx=\"14.5\" cy=\"8\" r=\".7\" fill=\"#8bdacb\"/><circle cx=\"8\" cy=\"14.5\" r=\".7\" fill=\"#8bdacb\"/><circle cx=\"1.5\" cy=\"8\" r=\".7\" fill=\"#8bdacb\"/></svg>"
+            }
+          },
+          "target": {
+            "kind": "field"
+          }
+        },
+        "visibleWhen": {
+          "source": "model",
+          "path": [
+            "model",
+            "excitation"
+          ],
+          "exists": true
+        }
+      },
+      {
+        "title": "Study",
+        "children": [
+          {
+            "path": [
+              "model",
+              "study"
+            ],
+            "role": "objectRoot",
+            "title": "Wavelength sweep",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "study"
+              ],
+              "exists": true
+            }
+          },
+          {
+            "path": [
+              "model",
+              "customStudy"
+            ],
+            "role": "objectRoot",
+            "title": "Wavelength sweep",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customStudy"
+              ],
+              "exists": true
+            }
+          },
+          {
+            "path": [
+              "model",
+              "setup"
+            ],
+            "role": "objectRoot",
+            "title": "Simulation setup",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "setup"
+              ],
+              "exists": true
+            }
+          }
+        ],
+        "x-fullmeta-ui-behavior": {
+          "context": "projectEditing",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "presentation": {
+              "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"2.5\" y=\"2\" width=\"11\" height=\"12\" rx=\"1.5\"/><path d=\"M5 5h6M5 8h3\"/><path d=\"m8 10 3 1.8L8 13.5z\" fill=\"#8bdacb\" fill-opacity=\".3\"/></svg>"
+            }
+          },
+          "target": {
+            "kind": "field"
+          }
+        }
+      },
+      {
+        "title": "Results",
+        "children": [
+          {
+            "path": [
+              "model",
+              "results",
+              "transmissionSpectrum"
+            ],
+            "role": "objectRoot",
+            "title": "Transmission spectrum"
+          },
+          {
+            "path": [
+              "model",
+              "results",
+              "reflectionSpectrum"
+            ],
+            "role": "objectRoot",
+            "title": "Reflection spectrum"
+          },
+          {
+            "path": [
+              "model",
+              "results",
+              "diffractionAngles"
+            ],
+            "role": "objectRoot",
+            "title": "Diffraction angles"
+          },
+          {
+            "path": [
+              "model",
+              "results",
+              "transmissionPhase"
+            ],
+            "role": "objectRoot",
+            "title": "Transmission phase",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customGeometry",
+                "periodYUm"
+              ],
+              "exists": false
+            }
+          },
+          {
+            "path": [
+              "model",
+              "results",
+              "vectorPhase"
+            ],
+            "role": "objectRoot",
+            "title": "s/p phase",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customGeometry",
+                "periodYUm"
+              ],
+              "exists": true
+            }
+          },
+          {
+            "path": [
+              "model",
+              "results",
+              "powerBalance"
+            ],
+            "role": "objectRoot",
+            "title": "Power balance"
+          },
+          {
+            "path": [
+              "model",
+              "results",
+              "fourierConvergence"
+            ],
+            "role": "objectRoot",
+            "title": "Fourier convergence"
+          },
+          {
+            "path": [
+              "model",
+              "results",
+              "jonesMatrix"
+            ],
+            "role": "objectRoot",
+            "title": "Jones matrix",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customGeometry",
+                "periodYUm"
+              ],
+              "exists": true
+            }
+          },
+          {
+            "path": [
+              "model",
+              "results",
+              "highTransmissionCount"
+            ],
+            "role": "objectRoot",
+            "title": "T ≥ 90% cell count",
+            "visibleWhen": {
+              "source": "model",
+              "path": [
+                "model",
+                "customGeometry",
+                "periodYUm"
+              ],
+              "exists": true
+            }
+          }
+        ],
+        "x-fullmeta-ui-behavior": {
+          "context": "projectEditing",
+          "format": "fullmeta-ui-behavior/1",
+          "payload": {
+            "presentation": {
+              "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 2v12h12\"/><path d=\"m4 10 2.5-3 2.2 1.8L13 4.5\"/><circle cx=\"4\" cy=\"10\" r=\".8\" fill=\"#8bdacb\"/><circle cx=\"6.5\" cy=\"7\" r=\".8\" fill=\"#8bdacb\"/><circle cx=\"8.7\" cy=\"8.8\" r=\".8\" fill=\"#8bdacb\"/><circle cx=\"13\" cy=\"4.5\" r=\".8\" fill=\"#8bdacb\"/></svg>"
+            }
+          },
+          "target": {
+            "kind": "field"
+          }
+        }
+      }
+    ],
+    "insertions": [
+      {
+        "action": "add-layer",
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "when": {
+          "path": [
+            "model",
+            "layers"
+          ],
+          "scope": "collection"
+        },
+        "template": {
+          "id": {
+            "$generate": "id",
+            "base": "layer"
+          },
+          "name": {
+            "$generate": "name",
+            "base": "Layer"
+          },
+          "thicknessNm": {
+            "expression": "100",
+            "unit": "nm"
+          }
+        }
+      },
+      {
+        "action": "rcwa-add-uniform",
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "when": {
+          "path": [
+            "model",
+            "customGeometry",
+            "layers"
+          ],
+          "scope": "collection"
+        },
+        "template": {
+          "name": {
+            "$generate": "name",
+            "base": "Uniform film"
+          },
+          "type": "uniform",
+          "thicknessUm": {
+            "expression": "0.2",
+            "unit": "um"
+          },
+          "id": {
+            "$generate": "id",
+            "base": "uniform"
+          }
+        }
+      },
+      {
+        "action": "rcwa-add-rectangular",
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "when": {
+          "path": [
+            "model",
+            "customGeometry",
+            "layers"
+          ],
+          "scope": "collection",
+          "visibleWhen": {
+            "source": "model",
+            "path": [
+              "model",
+              "customGeometry",
+              "periodYUm"
+            ],
+            "exists": false
+          }
+        },
+        "template": {
+          "name": {
+            "$generate": "name",
+            "base": "Rectangular grating"
+          },
+          "type": "rectangular",
+          "thicknessUm": {
+            "expression": "0.2",
+            "unit": "um"
+          },
+          "fill": {
+            "expression": "0.5",
+            "unit": "1"
+          },
+          "id": {
+            "$generate": "id",
+            "base": "rectangular"
+          }
+        }
+      },
+      {
+        "action": "rcwa-add-tapered",
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "when": {
+          "path": [
+            "model",
+            "customGeometry",
+            "layers"
+          ],
+          "scope": "collection",
+          "visibleWhen": {
+            "source": "model",
+            "path": [
+              "model",
+              "customGeometry",
+              "periodYUm"
+            ],
+            "exists": false
+          }
+        },
+        "template": {
+          "name": {
+            "$generate": "name",
+            "base": "Tapered grating"
+          },
+          "type": "tapered",
+          "thicknessUm": {
+            "expression": "0.2",
+            "unit": "um"
+          },
+          "entranceFill": {
+            "expression": "0.7",
+            "unit": "1"
+          },
+          "exitFill": {
+            "expression": "0.3",
+            "unit": "1"
+          },
+          "slices": {
+            "expression": "40",
+            "unit": "1"
+          },
+          "id": {
+            "$generate": "id",
+            "base": "tapered"
+          }
+        }
+      },
+      {
+        "action": "add-default",
+        "when": {
+          "path": [
+            "model",
+            "parameters"
+          ],
+          "scope": "collection"
+        },
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "factory": "rcwaDefinition",
+        "variant": {
+          "key": "parameters"
+        }
+      },
+      {
+        "action": "add-default",
+        "when": {
+          "path": [
+            "model",
+            "variables"
+          ],
+          "scope": "collection"
+        },
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "factory": "rcwaDefinition",
+        "variant": {
+          "key": "variables"
+        }
+      },
+      {
+        "action": "rcwa-add-material",
+        "when": {
+          "path": [
+            "model",
+            "materialLibrary"
+          ],
+          "scope": "collection"
+        },
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "template": {
+          "id": {
+            "$generate": "id",
+            "base": "material"
+          },
+          "name": {
+            "$generate": "name",
+            "base": "Material"
+          },
+          "refractiveIndexReal": {
+            "expression": "1.5",
+            "unit": "1"
+          },
+          "refractiveIndexImag": {
+            "expression": "0",
+            "unit": "1"
+          },
+          "regions": []
+        }
+      },
+      {
+        "action": "rcwa-add-pillar",
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "when": {
+          "path": [
+            "model",
+            "customGeometry",
+            "layers"
+          ],
+          "scope": "collection",
+          "visibleWhen": {
+            "source": "model",
+            "path": [
+              "model",
+              "customGeometry",
+              "periodYUm"
+            ],
+            "exists": true
+          }
+        },
+        "template": {
+          "name": {
+            "$generate": "name",
+            "base": "Rectangular pillar array"
+          },
+          "type": "rectangular2d",
+          "thicknessUm": {
+            "expression": "0.2",
+            "unit": "um"
+          },
+          "id": {
+            "$generate": "id",
+            "base": "pillar"
+          },
+          "fillX": {
+            "expression": "0.5",
+            "unit": "1"
+          },
+          "fillY": {
+            "expression": "0.5",
+            "unit": "1"
+          }
+        }
+      },
+      {
+        "action": "rcwa-add-circle",
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "when": {
+          "path": [
+            "model",
+            "customGeometry",
+            "layers"
+          ],
+          "scope": "collection",
+          "visibleWhen": {
+            "source": "model",
+            "path": [
+              "model",
+              "customGeometry",
+              "periodYUm"
+            ],
+            "exists": true
+          }
+        },
+        "template": {
+          "name": {
+            "$generate": "name",
+            "base": "Circular patterned layer"
+          },
+          "type": "circular2d",
+          "thicknessUm": {
+            "expression": "0.2",
+            "unit": "um"
+          },
+          "id": {
+            "$generate": "id",
+            "base": "circle"
+          },
+          "radiusUm": {
+            "expression": "0.15",
+            "unit": "um"
+          }
+        }
+      }
+    ],
+    "itemLabels": [
+      {
+        "properties": [
+          "name",
+          "id"
+        ],
+        "when": {
+          "path": [
+            "model",
+            "layers"
+          ],
+          "scope": "collection"
+        }
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "customGeometry",
+            "layers"
+          ],
+          "scope": "collection"
+        },
+        "properties": [
+          "name",
+          "id"
+        ]
+      },
+      {
+        "when": {
+          "path": [
+            "model",
+            "materialLibrary"
+          ],
+          "scope": "collection"
+        },
+        "properties": [
+          "name",
+          "id"
+        ]
+      }
+    ]
+  },
+  "x-fullmeta-ui-behavior": {
+    "context": "projectEditing",
+    "format": "fullmeta-ui-behavior/1",
+    "payload": {
+      "presentation": {
+        "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#8bdacb\" stroke-width=\"1.35\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M1.5 4a1.5 1.5 0 0 1 1.5-1.5h3l1.5 2H13A1.5 1.5 0 0 1 14.5 6v6A1.5 1.5 0 0 1 13 13.5H3A1.5 1.5 0 0 1 1.5 12z\"/><path d=\"M1.8 6h12.4\"/></svg>"
+      }
+    },
+    "target": {
+      "kind": "field"
+    }
+  },
+  "x-fullmeta-ui-graphicsInterfaces": {
+    "schema": "fullmeta-graphics-interfaces/1",
+    "catalogs": [
+      "../../components/module/generated/widgets.json",
+      "ui/widgets/catalog.json"
+    ],
+    "widgets": {},
+    "actions": {
+      "rcwa.runStudy": {
+        "label": "Run Study",
+        "execution": {
+          "operation": "rcwa.studyRun",
+          "inputs": {
+            "model": "document.model"
+          },
+          "api": {
+            "run": "studyRun"
+          },
+          "workflow": {
+            "kind": "nativeOperation",
+            "apiRole": "run",
+            "progress": {
+              "message": "/message"
+            }
+          }
+        },
+        "ui": {
+          "selector": "[data-model-editor-panel]:not([hidden]) [data-rcwa-run-study]"
+        }
+      },
+      "rcwa.runParameterSweep": {
+        "label": "Run Parameter Sweep",
+        "execution": {
+          "operation": "rcwa.studyRun",
+          "inputs": {
+            "model": "document.model"
+          },
+          "api": {
+            "run": "studyRun"
+          },
+          "workflow": {
+            "kind": "nativeOperation",
+            "apiRole": "run",
+            "progress": {
+              "message": "/message"
+            }
+          }
+        },
+        "ui": {
+          "selector": "[data-model-editor-panel]:not([hidden]) [data-rcwa-run-parameter-sweep]"
+        }
+      },
+      "rcwa.runAngleSweep": {
+        "label": "Run Incidence Angle Sweep",
+        "execution": {
+          "operation": "rcwa.studyRun",
+          "inputs": {
+            "model": "document.model"
+          },
+          "api": {
+            "run": "studyRun"
+          },
+          "workflow": {
+            "kind": "nativeOperation",
+            "apiRole": "run",
+            "progress": {
+              "message": "/message"
+            }
+          }
+        },
+        "ui": {
+          "selector": "[data-model-editor-panel]:not([hidden]) [data-rcwa-run-angle-sweep]"
+        }
+      },
+      "rcwa.runConvergence": {
+        "label": "Run Convergence Check",
+        "execution": {
+          "operation": "rcwa.studyRun",
+          "inputs": {
+            "model": "document.model"
+          },
+          "api": {
+            "run": "studyRun"
+          },
+          "workflow": {
+            "kind": "nativeOperation",
+            "apiRole": "run",
+            "progress": {
+              "message": "/message"
+            }
+          }
+        },
+        "ui": {
+          "selector": "[data-model-editor-panel]:not([hidden]) [data-rcwa-run-convergence]"
+        }
+      }
+    }
+  },
+  "x-fullmeta-version": 1,
+  "x-fullmeta-uses": [
+    "module",
+    "graphics",
+    "geometry",
+    "core",
+    "development"
+  ],
+  "$comment": "Rigorous Coupled-Wave Analysis",
+  "x-fullmeta-release": "0.2.0",
+  "x-fullmeta-exports": {
+    "package": "package.js",
+    "schemaLoader": "schema-documents.js"
+  }
+}

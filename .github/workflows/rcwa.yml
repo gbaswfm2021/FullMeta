@@ -1,0 +1,51 @@
+name: FullMeta 3.0.1 portable builds
+on:
+  workflow_dispatch:
+    inputs:
+      reuse:
+        type: boolean
+        default: false
+        description: Reuse verified unchanged 3.0.0 native components
+permissions:
+  contents: read
+  actions: read
+jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+      CARGO_PROFILE_RELEASE_LTO: "false"
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: inputs.reuse
+        run: git diff --exit-code 8ec278b59bfc33a79cb21bfdd50f411993f66263 HEAD -- .kernel .core/core-rust .core/model-rust .core/operation-contracts-rust .core/sdk-rust collections/research/.fem collections/research/.gerchbergsaxton
+      - if: inputs.reuse
+        uses: actions/download-artifact@v4
+        with:
+          name: native-${{ runner.os }}
+          run-id: 51783262402
+          github-token: ${{ github.token }}
+      - if: "!inputs.reuse"
+        run: |
+          rustup target add wasm32-unknown-unknown
+          python .github/build.py
+      - run: python .github/package.py
+      - run: python -m pip install playwright
+      - run: python -m playwright install chromium
+      - run: python .github/smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable-${{ runner.os }}
+          path: FullMeta-v3.0.1-*
+          if-no-files-found: error

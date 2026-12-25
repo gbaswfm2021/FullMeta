@@ -40,10 +40,10 @@ jobs:
           python-version: '3.12'
       - run: rustup target add wasm32-unknown-unknown
       - run: python .github/build.py
-      - run: python .github/package.py
+      - run: python .github/package300.py
       - run: python -m pip install playwright
       - run: python -m playwright install chromium
-      - run: python .github/smoke.py
+      - run: python .github/smoke300.py
       - uses: actions/upload-artifact@v4
         with:
           name: portable-${{ runner.os }}

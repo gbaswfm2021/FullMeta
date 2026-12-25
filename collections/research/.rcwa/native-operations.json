@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fullmeta.local/applications/rcwa/native-operations.json",
+  "format": "fullmeta-native-operations/1",
+  "operations": {
+    "rcwa.studyRun": {
+      "version": 1,
+      "program": "rcwa-engine",
+      "entry": "--operation-study",
+      "protocol": "ndjson-stdio",
+      "description": "Run a wavelength, parameter, or incidence angle sweep, or a Fourier convergence check, for the opened RCWA project.",
+      "effects": { "readOnly": false, "createsArtifacts": true, "idempotent": false },
+      "inputSchema": { "$ref": "#/$defs/studyInput" },
+      "eventSchema": { "$ref": "#/$defs/studyEvent" },
+      "terminal": { "discriminator": "type", "success": ["complete"], "failure": ["error", "cancelled"] },
+      "artifacts": {
+        "location": "event",
+        "eventType": "complete",
+        "pathsPointer": "/outputFiles",
+        "minimumBytes": 1,
+        "requiredSuffixes": ["/request.json", "/result.json", "/spectrum.json", "/run.json"]
+      }
+    }
+  },
+  "$defs": {
+    "studyInput": {
+      "type": "object",
+      "required": ["model"],
+      "properties": {
+        "model": {
+          "type": "object",
+          "required": ["application", "format", "model"],
+          "properties": {
+            "application": { "const": "rcwa" },
+            "format": { "const": "fullmeta-rcwa/1" },
+            "model": { "type": "object" }
+          },
+          "additionalProperties": true
+        },
+        "parameterSweep": { "$ref": "#/$defs/parameterSweep" },
+        "angleSweep": { "$ref": "#/$defs/angleSweep" },
+        "convergence": { "$ref": "#/$defs/convergence" }
+      },
+      "oneOf": [
+        { "properties": { "parameterSweep": false, "angleSweep": false, "convergence": false } },
+        { "required": ["parameterSweep"] },
+        { "required": ["angleSweep"] },
+        { "required": ["convergence"] }
+      ],
+      "additionalProperties": false
+    },
+    "angleSweep": {
+      "type": "object",
+      "required": ["startDeg", "stopDeg", "points", "wavelengthUm"],
+      "properties": {
+        "startDeg": { "type": "number", "exclusiveMinimum": -90, "exclusiveMaximum": 90 },
+        "stopDeg": { "type": "number", "exclusiveMinimum": -90, "exclusiveMaximum": 90 },
+        "points": { "type": "integer", "minimum": 2, "maximum": 2000 },
+        "wavelengthUm": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "convergence": {
+      "type": "object",
+      "required": ["wavelengthUm", "targetOrder", "truncations", "tolerancePercentagePoints"],
+      "properties": {
+        "wavelengthUm": { "type": "number", "exclusiveMinimum": 0 },
+        "targetOrder": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": { "type": "integer", "minimum": -100, "maximum": 100 }
+        },
+        "truncations": {
+          "type": "array", "minItems": 2, "maxItems": 8,
+          "items": {
+            "type": "array", "minItems": 2, "maxItems": 2,
+            "items": { "type": "integer", "minimum": 0, "maximum": 100 }
+          }
+        },
+        "tolerancePercentagePoints": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }
+      },
+      "additionalProperties": false
+    },
+    "parameterSweep": {
+      "type": "object",
+      "required": ["symbol", "start", "stop", "points"],
+      "properties": {
+        "symbol": { "type": "string", "minLength": 1 },
+        "start": { "type": "number" },
+        "stop": { "type": "number" },
+        "points": { "type": "integer", "minimum": 2, "maximum": 2000 },
+        "secondParameter": {
+          "type": "object",
+          "required": ["symbol", "start", "stop", "points"],
+          "properties": {
+            "symbol": { "type": "string", "minLength": 1 },
+            "start": { "type": "number" },
+            "stop": { "type": "number" },
+            "points": { "type": "integer", "minimum": 2, "maximum": 2000 }
+          },
+          "additionalProperties": false
+        },
+        "wavelengthUm": { "type": "number", "exclusiveMinimum": 0 },
+        "wavelengthSweep": { "type": "boolean" }
+      },
+      "oneOf": [
+        {
+          "required": ["wavelengthUm"],
+          "properties": { "wavelengthSweep": { "const": false } }
+        },
+        {
+          "required": ["wavelengthSweep"],
+          "properties": { "wavelengthSweep": { "const": true }, "secondParameter": false },
+          "not": { "required": ["wavelengthUm"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "studyEvent": {
+      "type": "object",
+      "required": ["type", "state", "message"],
+      "properties": {
+        "type": { "enum": ["start", "complete", "error", "cancelled"] },
+        "state": { "enum": ["running", "success", "error", "cancelled"] },
+        "message": { "type": "string", "minLength": 1 },
+        "runId": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+        "operationId": { "type": "string", "minLength": 1 },
+        "operationContract": {
+          "type": "object",
+          "required": ["id", "version", "digest"],
+          "properties": {
+            "id": { "const": "rcwa.studyRun" },
+            "version": { "const": 1 },
+            "digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+          }
+        },
+        "study": {
+          "type": "object",
+          "required": ["id", "name"],
+          "properties": {
+            "id": { "enum": ["rcwa-spectrum", "rcwa-parameter-sweep", "rcwa-parameter-wavelength-sweep", "rcwa-two-parameter-sweep", "rcwa-angle-sweep", "rcwa-convergence"] },
+            "name": { "type": "string", "minLength": 1 }
+          }
+        },
+        "outputFiles": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "diagnostics": { "type": "array", "items": { "type": "object" }, "minItems": 1 }
+      },
+      "oneOf": [
+        {
+          "required": ["runId", "operationId", "operationContract"],
+          "properties": { "type": { "const": "start" }, "state": { "const": "running" } }
+        },
+        {
+          "required": ["runId", "operationId", "operationContract", "study", "outputFiles"],
+          "properties": { "type": { "const": "complete" }, "state": { "const": "success" } }
+        },
+        { "required": ["diagnostics"], "properties": { "type": { "const": "error" }, "state": { "const": "error" } } },
+        { "properties": { "type": { "const": "cancelled" }, "state": { "const": "cancelled" } } }
+      ],
+      "additionalProperties": true
+    }
+  }
+}

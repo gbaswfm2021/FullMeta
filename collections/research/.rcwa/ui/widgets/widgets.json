@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../platform/ui/schemas/fullmeta-ui-widget-catalog-1.schema.json",
+  "format": "fullmeta-widget-catalog/1",
+  "id": "rcwa",
+  "label": "RCWA settings",
+  "widgets": [
+    {
+      "id": "rcwaMaterialRegions",
+      "label": "RCWA material regions",
+      "category": "field",
+      "module": "material-regions/widget.js",
+      "presentation": true
+    }
+  ]
+}

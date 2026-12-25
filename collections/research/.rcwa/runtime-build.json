@@ -1,0 +1,14 @@
+{
+  "format": "fullmeta-application-runtime-build/1",
+  "targetDirectory": "applications/rcwa/rcwa-rust",
+  "crates": ["applications/rcwa/rcwa-rust"],
+  "buildScript": "applications/rcwa/rcwa-rust/build.ps1",
+  "buildTargets": [
+    {
+      "manifest": "applications/rcwa/rcwa-rust/Cargo.toml",
+      "binary": "rcwa-engine",
+      "label": "RCWA engine"
+    }
+  ],
+  "artifacts": { "rcwaEngine": "rcwa-engine" }
+}

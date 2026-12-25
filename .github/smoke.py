@@ -6,6 +6,9 @@ root=Path("Extracted Test/FullMeta").resolve()
 research=root/"collections/research"
 assert not (research/"projects").exists()
 ray=research/".raytracing"
+rcwa=research/".rcwa/rcwa-rust"/("rcwa-engine.exe" if win else "rcwa-engine")
+operations=subprocess.check_output([rcwa,"--describe-operations"],timeout=20)
+assert b"rcwa.studyRun" in operations,operations[:300]
 def probe(path,args,expected):
     binary=next(research.glob(path+(".exe" if win else "")))
     result=subprocess.run([binary,*args],capture_output=True,timeout=20)
