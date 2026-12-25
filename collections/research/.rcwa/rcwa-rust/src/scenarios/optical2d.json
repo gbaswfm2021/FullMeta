@@ -1,0 +1,43 @@
+{
+  "id": "optical-2d",
+  "name": "Optical 2D",
+  "description": "Vector diffraction in structures periodic along x and y. Diffraction orders (m, n).",
+  "branch": 0,
+  "dimension": 2,
+  "physics": "optics",
+  "engine": "rcwa-engine",
+  "starterDefaults": {
+    "customGeometry": {
+      "periodYUm": 0.7,
+      "layers": [
+        {
+          "id": "pillar",
+          "name": "Rectangular pillar",
+          "type": "rectangular2d",
+          "thicknessUm": 0.25,
+          "fillX": 0.5,
+          "fillY": 0.4,
+          "ridgeIndex": 2.1,
+          "grooveIndex": 1
+        }
+      ]
+    },
+    "ports": {
+      "incidentIndex": 1,
+      "exitIndex": 1.45
+    },
+    "excitation": {
+      "azimuthAngleDeg": 30,
+      "incidenceAngleDeg": 12,
+      "polarization": "TE+TM"
+    },
+    "customStudy": {
+      "fourierOrder": 2,
+      "fourierOrderY": 2,
+      "transmittedOrderY": 0,
+      "wavelengthStartUm": 0.51,
+      "wavelengthEndUm": 0.61,
+      "wavelengthStepUm": 0.01
+    }
+  }
+}

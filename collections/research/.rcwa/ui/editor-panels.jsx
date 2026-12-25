@@ -2,6 +2,7 @@ import React from '@fullmeta/module/shared/react/react-runtime.js';
 import {mountReactComponent} from '@fullmeta/module/shared/react/mount.js';
 import {incidentVectors} from './geometry-preview.js';
 import {orderLabel} from '../js/result-explorer.js';
+import {mapCellText} from '../js/phase-map.js';
 import {unitLibraryData, unitLibraryFile} from '../js/unit-library.js';
 
 /** @typedef {ReturnType<import('../js/parameter-sweep.js').sweepView>} SweepView */
@@ -11,7 +12,7 @@ import {unitLibraryData, unitLibraryFile} from '../js/unit-library.js';
 /** @typedef {ReturnType<import('../js/convergence.js').convergenceView>} ConvergenceView */
 /** @typedef {ReturnType<import('../js/convergence.js').convergenceResult>} Comparison */
 /** @typedef {{illumination?: {incidenceAngleDeg:number, azimuthAngleDeg?:number, incidentIndex:number, polarization:string, vector?:boolean}, films?: ReturnType<import('./geometry-preview.js').filmStack>, definitionError?: string, studies?: Record<string, SweepView>, studyDisabled?: boolean, studySummary?: string, studyStatus?: string, angle?: AngleSweepView, convergence?: ConvergenceView, comparison?: Comparison, results?: ResultView, librarySource?: LibrarySource, summary?: string, href?: string, runs?: {runId:string,label:string}[], runId?: string}} PanelView */
-/** @typedef {{onSweepChange:(section:string, changes:Record<string,string|boolean>)=>void, onConvergenceChange:(changes:Record<string,string>)=>void, onAngleChange:(changes:Record<string,string>)=>void, onResultChange:(changes:Record<string,string|number|undefined>)=>void, onSelectRun:(runId:string)=>void}} PanelHandlers */
+/** @typedef {{onSweepChange:(section:string, changes:Record<string,string|boolean>)=>void, onConvergenceChange:(changes:Record<string,string|boolean>)=>void, onAngleChange:(changes:Record<string,string>)=>void, onResultChange:(changes:Record<string,string|number|undefined>)=>void, onSelectRun:(runId:string)=>void}} PanelHandlers */
 
 function Section({ name, headings, children }) {
   const id = `rcwa-${name}-panel`;
@@ -112,6 +113,9 @@ function ConvergenceCheck({ view, onChange }) {
     <p><label>{vector ? 'Truncations (Mₓ, Mᵧ per line)' : 'Truncations (M per line)'}{' '}
       <textarea rows={3} value={fields.truncations} disabled={disabled}
         onChange={event => onChange({ truncations: event.currentTarget.value })} /></label></p>
+    <p><label><input type="checkbox" checked={fields.autoStop} disabled={disabled}
+      onChange={event => onChange({ autoStop: event.currentTarget.checked })} /> Stop when converged</label></p>
+    <p>The last three cases must agree within tolerance for target and total R and T, across all incident polarizations. Enter up to 16 rows.</p>
     <p><label>Tolerance (percentage points) <input inputMode="decimal" value={fields.tolerance} disabled={disabled}
       onChange={event => onChange({ tolerance: event.currentTarget.value })} /></label></p>
     {issue && <p role="status">{issue}</p>}
@@ -123,6 +127,7 @@ function ConvergenceCheck({ view, onChange }) {
 /** @param {{comparison:NonNullable<Comparison>, onChange:PanelHandlers['onResultChange']}} props */
 function ConvergenceResults({ comparison, onChange }) {
   return <>
+    {comparison.assessment && <p role="status"><strong>{comparison.assessment}</strong></p>}
     <p>Order {comparison.order} at {comparison.wavelengthUm} µm · {comparison.state}</p>
     <p><label>Outgoing side <select value={comparison.side}
       onChange={event => onChange({ convergenceSide: event.currentTarget.value })}>
@@ -154,7 +159,7 @@ function PolarizationSymmetry({ check }) {
     <p>Not evaluated: {check.reason}</p>
     <p>For a 90° rotation check, use a square lattice, normal incidence with azimuth 0°, both TE and TM, and matching x/y dimension sweep values.</p>
   </details>;
-  return <details open>
+  return <details open={!check.passed || undefined}>
     <summary>V/H polarization symmetry check: {check.passed ? 'PASS' : 'FAIL'}</summary>
     <p>{check.comparison}</p>
     <p>Maximum |ΔT|: {check.maxTransmissionDifferencePercent.toPrecision(4)} percentage points
@@ -193,12 +198,12 @@ function JonesMatrix({ data }) {
 
 function HighTransmissionCount({ data }) {
   if (!data) return <details open>
-    <summary>Parameter cells with T &gt;= 90%</summary>
+    <summary>Parameter cells with T ≥ 90%</summary>
     <p>Run a two-parameter sweep first. This summary counts each solved parameter pair once.</p>
   </details>;
   const cellCount = value => value === null ? '—' : `${value} / ${data.total}`;
   return <details open>
-    <summary>Parameter cells with T &gt;= {data.thresholdPercent}%</summary>
+    <summary>Parameter cells with T ≥ {data.thresholdPercent}%</summary>
     <p>{data.total} cells in the two-parameter grid. The table separates selected-order efficiency from total transmission summed over all outgoing orders.</p>
     <table aria-label="Counts of parameter-grid cells with transmission of at least 90 percent">
       <thead><tr><th scope="col">Transmission metric</th><th scope="col">TE cells</th><th scope="col">TM cells</th><th scope="col">Both</th></tr></thead>
@@ -292,7 +297,7 @@ function UnitLibraryExport({ source, runId }) {
   return <details onToggle={event => setOpen(event.currentTarget.open)}>
     <summary>Unit cell library export</summary>
     {data ? <>
-      <p>{data.rows.length} samples · zero-order transmission · absolute phase at the exit plane</p>
+      <p>{data.rows.length} samples · zero-order transmission and exit phase · all-order T, R and 1−R−T</p>
       <p>{['csv', 'npz'].map(format => <React.Fragment key={format}>
         <button type="button" className="button" onClick={event => download(format, event.currentTarget.ownerDocument)}>
           Export {format.toUpperCase()}
@@ -348,75 +353,120 @@ function VectorPhaseDetails({ data, order }) {
   </>;
 }
 
+/** @param {{view:ResultView, onChange:PanelHandlers['onResultChange']}} props */
+function GridControls({ view, onChange }) {
+  const { grid, selection: state, parameterMap: map } = view;
+  const phase = state.quantity === 'phase' || state.quantity === 'vectorPhase';
+  const counts = state.quantity === 'highTransmissionCount';
+  return <>
+    {grid?.canSwitchView && <label>{phase ? 'Phase view' : 'Power view'} <select data-grid-view="" value={state.map ? 'map' : 'slice'}
+      onChange={event => onChange({ gridView: event.currentTarget.value })}>
+      <option value="map">{phase ? '2D phase map' : '2D power map'}</option><option value="slice">Line cut</option>
+    </select></label>}
+    {view.canChangeScope && <label>{counts ? 'Map power' : 'Power'} <select data-power-scope="" value={state.scope}
+      onChange={event => onChange({ scope: event.currentTarget.value })}>
+      <option value="order">Selected order</option><option value="total">All orders</option>
+    </select></label>}
+    {map && state.quantity === 'vectorPhase' && <label>Field component <select value={state.component}
+      onChange={event => onChange({ component: event.currentTarget.value })}>
+      <option value="s">s</option><option value="p">p</option>
+    </select></label>}
+    {grid?.canMark && <label>Mark T ≥ 90% <select data-mark-transmission="" value={state.markers}
+      onChange={event => onChange({ markers: event.currentTarget.value })}>
+      <option value="off">Off</option><option value="current">{state.polarization.toUpperCase()}</option>
+      {view.polarizations.length === 2 && <option value="both">Both TE and TM</option>}
+    </select></label>}
+  </>;
+}
+
+/** @param {{view:ResultView}} props */
+function MapDetails({ view }) {
+  const { parameterMap: map, selection: state } = view;
+  if (!map) return null;
+  return <p>
+    <output data-map-value=""><strong>{mapCellText(map)}</strong></output>
+    {map.marked && <> · Dots mark {map.marked.filter(Boolean).length} of {map.marked.length} cells with {state.scope === 'total' ? 'all-order' : 'selected-order'} T ≥ 90%
+      {state.markers === 'both' ? ' for both TE and TM.' : ` for ${state.polarization.toUpperCase()}.`}</>}
+    {state.quantity === 'highTransmissionCount' && state.markers === 'both' && <> Color shows the lower of the two transmissions.</>}
+    {map.scale !== 'power' && <> Gray indicates undefined phase. {map.scale === 'unwrapped' ? 'Unwrapped along x, then y.' : 'Wrapped to ±π.'}</>}
+  </p>;
+}
+
 /** @param {{view?:ResultView, comparison?:Comparison, summary?:string, href?:string, runs?:PanelView['runs'], runId?:string, librarySource?:LibrarySource, onChange:PanelHandlers['onResultChange'], onSelectRun:PanelHandlers['onSelectRun']}} props */
 function Results({ view, comparison, summary, href, runs = [], runId, librarySource, onChange, onSelectRun }) {
   const state = view?.selection;
   const quantity = state?.quantity;
   const column = orderColumns[quantity];
   return <>
-    <p role="status" data-spectrum-summary="">{summary}</p>
-    {runs.length > 1 && <p><label>Study <select data-result-run="" value={runId ?? ''}
-      onChange={event => onSelectRun?.(event.currentTarget.value)}>
-      {runs.map(run => <option key={run.runId} value={run.runId}>{run.label}</option>)}
-    </select></label></p>}
-    {view && <UnitLibraryExport source={librarySource} runId={runId} />}
-    {comparison && <ConvergenceResults comparison={comparison} onChange={onChange} />}
-    {view?.symmetryCheck && <PolarizationSymmetry check={view.symmetryCheck} />}
-    {view?.available && state && <>
-      {quantity !== 'balance' && <label>Order <select data-order="" value={state.order}
-        onChange={event => onChange?.({ order: view.vector ? event.currentTarget.value : Number(event.currentTarget.value) })}>
-        {view.orders.map(order => <option key={order} value={order}>{orderLabel(order)}</option>)}
+    <style>{`
+      #settings-view:has(#rcwa-results-panel:not([hidden])) #settings-table:has(tbody:empty) { display: none }
+      #rcwa-results-panel .rcwa-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0 }
+      #rcwa-results-panel .rcwa-controls label { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; color: var(--muted) }
+      #rcwa-results-panel .rcwa-controls select { max-width: 100%; padding: 4px 6px; border: 1px solid var(--line, #334457); border-radius: 4px; color: #edf4fb; background: #152331; font: inherit }
+      #rcwa-results-panel output { color: #7fdfce }
+      #rcwa-results-panel details { margin: 10px 0 }
+    `}</style>
+    <div className="rcwa-controls">
+      {runs.length > 1 && <label>Study <select data-result-run="" value={runId ?? ''}
+        onChange={event => onSelectRun?.(event.currentTarget.value)}>
+        {runs.map(run => <option key={run.runId} value={run.runId}>{run.label}</option>)}
       </select></label>}
-      {quantity === 'vectorPhase' && <p><label>Outgoing side <select value={state.phaseSide}
-        onChange={event => onChange?.({ phaseSide: event.currentTarget.value })}>
-        <option value="transmitted">Transmission</option><option value="reflected">Reflection</option>
-      </select></label></p>}
-      {['phase', 'vectorPhase'].includes(quantity) && <p>
-        <label>Phase reference <select value={state.phaseMode} onChange={event =>
-          onChange?.({ phaseMode: event.currentTarget.value })}>
-          <option value="absolute">Absolute phase</option>
-          <option value="relative">Relative to no-column reference</option>
-        </select></label>{' '}
-        {view.grid && state.map && <label>2D unwrap <select value={state.phaseUnwrap} onChange={event =>
-          onChange?.({ phaseUnwrap: event.currentTarget.value })}>
-          <option value="wrapped">Wrapped</option><option value="2d">Unwrapped (x then y)</option>
+      <span role="status" data-spectrum-summary="">{summary}</span>
+    </div>
+    {comparison && <ConvergenceResults comparison={comparison} onChange={onChange} />}
+    {view?.available && state && <>
+      <div className="rcwa-controls">
+        {(view.grid?.canSwitchView || view.canChangeScope) && <GridControls view={view} onChange={onChange} />}
+        {quantity !== 'balance' && (state.scope !== 'total' || quantity === 'highTransmissionCount') && <label>Order <select data-order="" value={state.order}
+          onChange={event => onChange?.({ order: view.vector ? event.currentTarget.value : Number(event.currentTarget.value) })}>
+          {view.orders.map(order => <option key={order} value={order}>{orderLabel(order)}</option>)}
         </select></label>}
-      </p>}
-      {view.grid && ['phase', 'vectorPhase'].includes(quantity) && <>
-        <p><label>Phase view <select value={state.map ? 'map' : 'slice'}
-          onChange={event => onChange?.({ phaseView: event.currentTarget.value })}>
-          <option value="map">2D phase map</option><option value="slice">Line cut</option>
-        </select></label>{' '}
-        {state.map && quantity === 'vectorPhase' && <label>Field component <select value={state.component}
-          onChange={event => onChange?.({ component: event.currentTarget.value })}>
-          <option value="s">s</option><option value="p">p</option>
-        </select></label>}</p>
-        {state.map && <p>One cell per solved parameter pair. {state.phaseUnwrap === '2d' ? 'Unwrapped along x, then y.' : 'Wrapped to [-pi, pi].'} Gray cells indicate unavailable phase.
-          Relative phase = arg(t_structure / t_no-column). The reference keeps the same layer thicknesses, replaces patterned regions with their assigned background material, and uses the same reference planes. A near-zero reference or transmission amplitude makes phase undefined.</p>}
-      </>}
-      {view.fixedPoints && <p>
-        <label>Horizontal axis <select data-horizontal="" value={state.horizontal} onChange={event =>
-          onChange?.({ horizontal: event.currentTarget.value, sliceIndex: undefined, pointIndex: undefined })}>
-          {view.grid ? <>
-            <option value="parameter">{view.grid.x}</option><option value="secondParameter">{view.grid.y}</option>
-          </> : <><option value="wavelength">Wavelength</option><option value="parameter">Parameter</option></>}
-        </select></label>{' '}
-        <label>Fixed {view.fixedLabel} <select data-slice-index="" value={state.sliceIndex}
-          onChange={event => onChange?.({ sliceIndex: Number(event.currentTarget.value) })}>
-          {view.fixedPoints.map((value, i) => <option key={i} value={i}>{value}</option>)}
-        </select></label>
+        {!!view.rows.length && quantity !== 'jonesMatrix' && quantity !== 'highTransmissionCount' && <label>{quantity === 'vectorPhase' ? 'Incident polarization' : 'Polarization'} <select data-polarization="" value={state.polarization}
+          onChange={event => onChange?.({ polarization: event.currentTarget.value })}>
+          {view.polarizations.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+        </select></label>}
+        {quantity === 'vectorPhase' && <label>Outgoing side <select value={state.phaseSide}
+          onChange={event => onChange?.({ phaseSide: event.currentTarget.value })}>
+          <option value="transmitted">Transmission</option><option value="reflected">Reflection</option>
+        </select></label>}
+        {['phase', 'vectorPhase'].includes(quantity) && <>
+          <label>Phase reference <select value={state.phaseMode} onChange={event =>
+            onChange?.({ phaseMode: event.currentTarget.value })}>
+            <option value="absolute">Absolute phase</option>
+            <option value="relative">Relative to no-column reference</option>
+          </select></label>{' '}
+          {view.grid && state.map && <label>2D unwrap <select value={state.phaseUnwrap} onChange={event =>
+            onChange?.({ phaseUnwrap: event.currentTarget.value })}>
+            <option value="wrapped">Wrapped</option><option value="2d">Unwrapped (x then y)</option>
+          </select></label>}
+        </>}
+      </div>
+      <div className="rcwa-controls">
+        {view.fixedPoints && <>
+          {quantity !== 'highTransmissionCount' && <label>{state.map ? 'Line cut along' : 'Horizontal axis'} <select data-horizontal="" value={state.horizontal} onChange={event =>
+            onChange?.({ horizontal: event.currentTarget.value, sliceIndex: state.pointIndex, pointIndex: state.sliceIndex })}>
+            {view.grid ? <>
+              <option value="parameter">{view.grid.x}</option><option value="secondParameter">{view.grid.y}</option>
+            </> : <><option value="wavelength">Wavelength</option><option value="parameter">Parameter</option></>}
+          </select></label>}
+          <label>{!state.map && 'Fixed '}{view.fixedLabel} <select data-slice-index="" value={state.sliceIndex}
+            onChange={event => onChange?.({ sliceIndex: Number(event.currentTarget.value) })}>
+            {view.fixedPoints.map((value, i) => <option key={i} value={i}>{value}</option>)}
+          </select></label>
+        </>}
+        {!!view.rows.length && (quantity !== 'highTransmissionCount' || state.map) && <label>{view.pointLabel} <select data-wavelength="" value={state.pointIndex}
+          onChange={event => onChange?.({ pointIndex: Number(event.currentTarget.value) })}>
+          {view.points.map((value, i) => <option key={i} value={i}>{value}</option>)}
+        </select></label>}
+      </div>
+      <MapDetails view={view} />
+      {['phase', 'vectorPhase'].includes(quantity) && state.phaseMode === 'relative' && <p>
+        Relative phase is the phase difference from a stack with every patterned layer replaced by its background at the same thickness.
+        Both field amplitudes must exceed 10<sup>−12</sup>.
       </p>}
       {view.note && <p data-plot-note="">{view.note}</p>}
     </>}
-    {view?.rows.length > 0 && state && quantity !== 'highTransmissionCount' && <>
-      <p><label>{view.pointLabel} <select data-wavelength="" value={state.pointIndex}
-        onChange={event => onChange?.({ pointIndex: Number(event.currentTarget.value) })}>
-        {view.points.map((value, i) => <option key={i} value={i}>{value}</option>)}
-      </select></label>{' '}
-        {quantity !== 'jonesMatrix' && <label>{quantity === 'vectorPhase' ? 'Incident polarization' : 'Polarization'} <select data-polarization="" value={state.polarization}
-          onChange={event => onChange?.({ polarization: event.currentTarget.value })}>
-          {view.polarizations.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
-        </select></label>}</p>
+    {view?.rows.length > 0 && state && <>
       {quantity === 'angle' && view.directions.length > 0 && <>
         <p><strong>Diffraction angles for order {orderLabel(state.order)}</strong></p>
         <table aria-label="Selected order direction and outgoing power"><thead><tr>
@@ -447,6 +497,8 @@ function Results({ view, comparison, summary, href, runs = [], runId, librarySou
     </>}
     {quantity === 'jonesMatrix' && view?.vector && <JonesMatrix data={view.jonesMatrix} />}
     {quantity === 'highTransmissionCount' && <HighTransmissionCount data={view?.highTransmissionCount} />}
+    {view?.symmetryCheck && <PolarizationSymmetry check={view.symmetryCheck} />}
+    {view && <UnitLibraryExport source={librarySource} runId={runId} />}
     {href && <a href={href} target="_blank" rel="noopener">Open full diffraction data (JSON)</a>}
   </>;
 }

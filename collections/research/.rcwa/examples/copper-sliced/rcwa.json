@@ -1,0 +1,51 @@
+{
+  "application": "rcwa",
+  "format": "fullmeta-rcwa/1",
+  "x-fullmeta-schema": {
+    "id": "https://fullmeta.local/applications/rcwa/rcwa.schema.json",
+    "name": "rcwa",
+    "version": 1
+  },
+  "metadata": {
+    "id": "copper-sliced",
+    "name": "3 kHz · 铜柱阵列（切片 RCWA）",
+    "description": "对照 Circular 与周期 FEM。可分别改变 M 和切片数检查收敛。"
+  },
+  "model": {
+    "cell": {
+      "period": 1.5
+    },
+    "source": {
+      "kind": "Gaussian",
+      "angle": 0,
+      "width": 0.2,
+      "distance": 0.4,
+      "density": 1.225,
+      "speed": 343
+    },
+    "layers": [
+      {
+        "id": "s1",
+        "name": "铜圆柱 · 压力声学",
+        "shape": "Cylinder",
+        "depth": 0.2,
+        "fill": 0.45,
+        "slices": 1024,
+        "density": 8960,
+        "speed": 4760
+      }
+    ],
+    "study": {
+      "startHz": 3000,
+      "stopHz": 3100,
+      "order": 64,
+      "points": 1,
+      "method": "Sliced"
+    }
+  },
+  "scenario": {
+    "physics": "acoustics",
+    "dimension": 1,
+    "profileId": "acoustic-1d"
+  }
+}

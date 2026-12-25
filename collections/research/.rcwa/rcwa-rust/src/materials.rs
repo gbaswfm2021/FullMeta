@@ -25,6 +25,7 @@ pub struct PresetMaterialRegions {
 #[serde(rename_all = "camelCase")]
 struct Material {
     name: String,
+    dispersion: Option<String>,
     refractive_index_real: f64,
     refractive_index_imag: f64,
     regions: Vec<String>,
@@ -69,8 +70,8 @@ impl<'a> Assignments<'a> {
             None => return Err(format!("Assign a material to {label} in Materials.")),
         };
         let k = material.refractive_index_imag;
-        if k != 0.0 && !allows_loss {
-            return Err(format!("{label} requires a lossless material (k = 0)."));
+        if !allows_loss && (k != 0.0 || material.dispersion.as_deref().is_some_and(|law| law != "constant")) {
+            return Err(format!("{label} requires a constant lossless material (k = 0)."));
         }
         Ok(MaterialIndex {
             n: material.refractive_index_real,
@@ -91,19 +92,17 @@ impl<'a> Assignments<'a> {
                 let ridge = self.index(
                     &format!("layer/{id}/ridge"),
                     &format!("{name} · {}", if vector { "Inclusion" } else { "Ridge" }),
-                    vector,
+                    true,
                 )?;
                 let groove = self.index(
                     &format!("layer/{id}/groove"),
                     &format!("{name} · {}", if vector { "Background" } else { "Groove" }),
-                    vector,
+                    true,
                 )?;
                 layer["ridgeIndex"] = json!(ridge.n);
                 layer["grooveIndex"] = json!(groove.n);
-                if vector {
-                    layer["ridgeExtinction"] = json!(ridge.k);
-                    layer["grooveExtinction"] = json!(groove.k);
-                }
+                layer["ridgeExtinction"] = json!(ridge.k);
+                layer["grooveExtinction"] = json!(groove.k);
             } else {
                 let index = self.index(&format!("layer/{id}/bulk"), name, true)?;
                 layer["refractiveIndexReal"] = json!(index.n);

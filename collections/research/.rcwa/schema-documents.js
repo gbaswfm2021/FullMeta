@@ -20,7 +20,7 @@ export async function loadModelSchema(schemaUrl, applicationId) {
     throw new Error('The RCWA schema or its imports are invalid.');
   }
   configureModelSchema(schema, sources.slice(1).map(source => source.document));
-  active = { schema, url };
+  active = { schema, url, sources };
   return active;
 }
 

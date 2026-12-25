@@ -1,0 +1,127 @@
+{
+  "id": "acoustic-2d",
+  "name": "Acoustic 2D",
+  "branch": 2,
+  "description": "Pressure acoustics with two independent in-plane periods.",
+  "metadata": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "readOnly": true
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "default": "2D-periodic Acoustic RCWA"
+      },
+      "description": {
+        "type": "string",
+        "default": ""
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "description"
+    ],
+    "additionalProperties": false
+  },
+  "tree": {
+    "children": [
+      {
+        "path": [
+          "model",
+          "cell"
+        ],
+        "role": "objectRoot",
+        "title": "周期单元"
+      },
+      {
+        "path": [
+          "model",
+          "source"
+        ],
+        "role": "objectRoot",
+        "title": "入射与环境"
+      },
+      {
+        "path": [
+          "model",
+          "layers"
+        ],
+        "role": "collection",
+        "title": "结构层"
+      },
+      {
+        "path": [
+          "model",
+          "study"
+        ],
+        "role": "objectRoot",
+        "title": "扫频与结果"
+      }
+    ],
+    "actionMenus": [
+      {
+        "when": {
+          "scope": "item",
+          "path": [
+            "model",
+            "layers",
+            "*"
+          ]
+        },
+        "entries": [
+          {
+            "action": "delete",
+            "label": "删除层"
+          }
+        ]
+      },
+      {
+        "when": {
+          "scope": "collection",
+          "path": [
+            "model",
+            "layers"
+          ]
+        },
+        "entries": [
+          {
+            "action": "add-default",
+            "label": "添加声学层"
+          }
+        ]
+      }
+    ],
+    "insertions": [
+      {
+        "action": "add-default",
+        "when": {
+          "scope": "collection",
+          "path": [
+            "model",
+            "layers"
+          ]
+        },
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "factory": "schemaItemTemplate",
+        "variant": "layer"
+      }
+    ]
+  },
+  "editor": {
+    "schema": "fullmeta-model-editor-ui/1",
+    "roles": {},
+    "overviewNote": "沿 +z 入射，x、y 双周期。右键结构层添加多边形截面。扫频与结果中选择声压切面。",
+    "panels": []
+  },
+  "dimension": 2,
+  "physics": "acoustics",
+  "engine": "acoustic/worker.js"
+}

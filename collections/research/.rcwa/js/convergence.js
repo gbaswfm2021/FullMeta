@@ -1,6 +1,6 @@
 import { orderLabel, propagationLabel } from './result-explorer.js';
 
-const maxHarmonics = 225;
+const maxHarmonics = 625;
 const harmonics = ([mx, my]) => (2 * mx + 1) * (2 * my + 1);
 const validOrder = value => Number.isInteger(value) && Math.abs(value) <= 100;
 const validTruncation = value => validOrder(value) && value >= 0;
@@ -10,7 +10,7 @@ function defaultTruncations(setup, vector) {
   if (!validTruncation(setup.fourierOrder) || (vector && !validTruncation(setup.fourierOrderY))) return '';
   const target = [setup.transmittedOrder, vector ? setup.transmittedOrderY : 0];
   const current = [setup.fourierOrder, vector ? setup.fourierOrderY : 0];
-  const candidates = [-1, 0, 1].map(delta => current.map((value, i) =>
+  const candidates = [-2, -1, 0, 1, 2].map(delta => current.map((value, i) =>
     i === 1 && !vector ? 0 : Math.min(100, Math.max(Math.abs(target[i]), value + delta))));
   const rows = candidates.filter((row, i) => (!vector || harmonics(row) <= maxHarmonics) &&
     (i === 0 || row.some((value, j) => value !== candidates[i - 1][j])));
@@ -25,6 +25,7 @@ export function convergenceView(setup, vector, draft, disabled) {
     n: String(setup.transmittedOrderY ?? ''),
     truncations: defaultTruncations(setup, vector),
     tolerance: '0.1',
+    autoStop: false,
     ...draft,
   };
   const wavelengthUm = Number(fields.wavelengthUm);
@@ -37,8 +38,9 @@ export function convergenceView(setup, vector, draft, disabled) {
     const values = row.split(/[,\s]+/).map(Number);
     return vector ? values : [values[0], 0];
   });
-  const issue = validate(wavelengthUm, tolerancePercentagePoints, targetOrder, truncations, vector);
-  const configuration = issue ? null : { wavelengthUm, targetOrder, truncations, tolerancePercentagePoints };
+  const issue = validate(wavelengthUm, tolerancePercentagePoints, targetOrder, truncations, vector)
+    || (fields.autoStop && truncations.length < 3 ? 'Automatic stopping requires at least three truncations.' : '');
+  const configuration = issue ? null : { wavelengthUm, targetOrder, truncations, tolerancePercentagePoints, autoStop: fields.autoStop };
   return { fields, vector, disabled, configuration, issue };
 }
 
@@ -46,10 +48,10 @@ function validate(wavelength, tolerance, target, truncations, vector) {
   if (!Number.isFinite(wavelength) || wavelength <= 0) return 'Enter a positive wavelength.';
   if (!target.every(validOrder)) return 'Enter an integer target order between −100 and 100.';
   if (!Number.isFinite(tolerance) || tolerance <= 0 || tolerance > 100) return 'Enter a tolerance above 0 and at most 100 percentage points.';
-  if (truncations.length < 2 || truncations.length > 8 || truncations.some(row => row.length !== 2 || !row.every(validTruncation))) {
-    return vector ? 'Enter 2 to 8 lines with Mₓ, Mᵧ from 0 to 100.' : 'Enter 2 to 8 lines with one M from 0 to 100.';
+  if (truncations.length < 2 || truncations.length > 16 || truncations.some(row => row.length !== 2 || !row.every(validTruncation))) {
+    return vector ? 'Enter 2 to 16 lines with Mₓ, Mᵧ from 0 to 100.' : 'Enter 2 to 16 lines with one M from 0 to 100.';
   }
-  if (vector && truncations.some(row => harmonics(row) > maxHarmonics)) return 'A row exceeds the 225-harmonic limit.';
+  if (vector && truncations.some(row => harmonics(row) > maxHarmonics)) return 'A row exceeds the 625-harmonic limit.';
   if (truncations.some(row => row.some((value, i) => value < Math.abs(target[i])))) {
     return 'Every truncation must retain the target diffraction order.';
   }
@@ -94,12 +96,24 @@ export function convergenceResult(spectrum, draft = {}) {
     efficiency: number(values[i]),
     delta: i ? number(Math.abs(values[i] - values[i - 1])) : '—',
   }));
+  const status = {
+    converged: 'Converged within tolerance',
+    unconverged: 'Not converged within the requested truncations',
+    insufficient: 'At least three truncations are needed for a verdict',
+    noPropagatingOrder: 'No propagating target order',
+    nonPassive: 'Power exceeds unity in the last three cases. Increase the order or change factorization',
+  }[data.status];
+  const assessment = status && [
+    status,
+    Number.isFinite(data.worstSpanPercentagePoints) ? 'Largest range over the last three cases: ' + number(data.worstSpanPercentagePoints) + ' percentage points' : '',
+    data.stoppedEarly ? 'Stopped early' : '',
+  ].filter(Boolean).join('. ') + '.';
   const lastDelta = Math.abs(values.at(-1) - values.at(-2));
   const sideLabel = side === 'reflection' ? 'Reflection' : 'Transmission';
   const order = orderLabel(vector ? data.targetOrder.join(',') : data.targetOrder[0]);
   const maxReached = vector ? rows.at(-1).harmonics === maxHarmonics : rows.at(-1).harmonics === 201;
   return {
-    order, vector, wavelengthUm: number(data.wavelengthUm), side, sideLabel, state: propagationLabel(state),
+    assessment, order, vector, wavelengthUm: number(data.wavelengthUm), side, sideLabel, state: propagationLabel(state),
     polarizations, polarization, rows, tolerance: data.tolerancePercentagePoints, maxReached,
     conclusion: state !== 'propagating' ? 'This order carries no normal power. Its zero efficiency cannot assess convergence.'
       : `The last change was ${number(lastDelta)} percentage points (${lastDelta <= data.tolerancePercentagePoints ? 'within' : 'above'} tolerance).`,

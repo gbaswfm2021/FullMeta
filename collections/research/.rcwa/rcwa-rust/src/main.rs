@@ -1,4 +1,5 @@
 mod definitions;
+mod dispersion;
 mod materials;
 mod native_study;
 mod parameter_sweep;
@@ -125,8 +126,11 @@ fn solve_request(input: &Value) -> Result<Spectrum, Box<dyn std::error::Error>> 
 
 fn numerical_project(mut input: Value) -> Result<Project, Box<dyn std::error::Error>> {
     definitions::evaluate(&mut input)?;
+    let dispersion = dispersion::Dispersion::prepare(&mut input)?;
     materials::resolve(&mut input)?;
-    Ok(serde_json::from_value(input)?)
+    let mut project: Project = serde_json::from_value(input)?;
+    project.dispersion = dispersion;
+    Ok(project)
 }
 
 fn main() -> ExitCode {

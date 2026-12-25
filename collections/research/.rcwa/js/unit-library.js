@@ -10,16 +10,18 @@ const geometryName = axis => axis.symbol + ({ um: 'Um', nm: 'Nm', mm: 'Mm', m: '
 function transmission(sample, mode, order, vector, reference) {
   const data = sample[mode];
   const total = finite(data?.transmittance), selected = finite(data?.transmitted?.[order]);
+  const reflection = finite(data?.reflectance);
+  const deficit = reflection === null || total === null ? null : 1 - reflection - total;
   const component = mode === 'te' ? 0 : 1;
   if (vector) {
     const coefficients = vectorPhaseAt(sample, mode, 'transmitted', order, [0, 0], reference);
     const field = mode === 'te' ? coefficients?.s : coefficients?.p;
-    return { total, selected, power: finite(data?.transmittedSp?.[order]?.[component]),
+    return { total, selected, reflection, deficit, power: finite(data?.transmittedSp?.[order]?.[component]),
       phase: field?.phase == null ? null : field.phase * Math.PI / 180 };
   }
   const amplitude = data?.transmittedAmplitudes?.[order];
   const valid = data?.transmittedPropagating?.[order] && amplitude && Math.hypot(...amplitude) > 1e-12;
-  return { total, selected, power: selected, phase: valid ? Math.atan2(amplitude[1], amplitude[0]) : null };
+  return { total, selected, reflection, deficit, power: selected, phase: valid ? Math.atan2(amplitude[1], amplitude[0]) : null };
 }
 
 export function unitLibraryData(spectrum, result, referenceAt) {
@@ -87,6 +89,10 @@ function columnsFor(data) {
     for (const [name, field] of [['phaseRad', 'phase'], ['copolarT', 'power'], ['orderT', 'selected'], ['totalT', 'total']]) {
       columns[`${mode}_${name}`] = data.rows.map(row => row[mode][field]);
     }
+  }
+  for (const mode of modes) {
+    columns[`${mode}_totalR`] = data.rows.map(row => row[mode].reflection);
+    columns[`${mode}_oneMinusRT`] = data.rows.map(row => row[mode].deficit);
   }
   return columns;
 }

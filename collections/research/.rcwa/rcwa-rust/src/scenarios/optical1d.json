@@ -1,0 +1,15 @@
+{
+  "id": "optical-1d",
+  "name": "Optical 1D",
+  "description": "Gratings periodic along x and invariant along y. Diffraction orders m.",
+  "branch": 0,
+  "dimension": 1,
+  "physics": "optics",
+  "engine": "rcwa-engine",
+  "starterDefaults": {
+    "excitation": {
+      "incidenceAngleDeg": 0,
+      "polarization": "TE+TM"
+    }
+  }
+}

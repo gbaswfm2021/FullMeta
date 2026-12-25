@@ -15,6 +15,7 @@ const quantities = {
   balance: '100 × (1 − R − T)',
 };
 const phaseFloor = 1e-12;
+const transmissionThreshold = 0.9;
 const wavelengthLabel = 'Wavelength (µm)';
 const parameterLabel = axis => axis.unit === '1' ? axis.symbol : `${axis.symbol} (${axis.unit})`;
 const sameValues = (a, b) => a === b || (Array.isArray(a) && Array.isArray(b)
@@ -130,6 +131,15 @@ function orderEfficiency(sample, polarization, side, index) {
   return value !== undefined && directionState(sample?.orderDirections?.[side]?.[index]) === 'grazing' ? 0 : value;
 }
 
+function efficiency(sample, polarization, side, index, scope) {
+  if (scope === 'total') return sample?.[polarization]?.[side === 'reflected' ? 'reflectance' : 'transmittance'];
+  return orderEfficiency(sample, polarization, side, index);
+}
+
+function highTransmission(value) {
+  return Number.isFinite(value) && value >= transmissionThreshold;
+}
+
 function jonesMatrixAt(result, sampleIndex, orderIndex, referenceAt) {
   const sample = result?.samples?.[sampleIndex];
   const pair = result?.orderPairs?.[orderIndex];
@@ -153,14 +163,9 @@ function jonesMatrixAt(result, sampleIndex, orderIndex, referenceAt) {
 
 function transmissionThresholdCount(result, orderIndex, order) {
   if (orderIndex < 0 || !Array.isArray(result?.samples)) return null;
-  const threshold = 0.9;
   const modes = ['te', 'tm'].filter(key => result.samples.some(sample => sample?.[key]));
   if (!modes.length) return null;
-  const qualifies = (sample, key, metric) => {
-    const value = metric === 'total' ? sample?.[key]?.transmittance
-      : orderEfficiency(sample, key, 'transmitted', orderIndex);
-    return Number.isFinite(value) && value >= threshold;
-  };
+  const qualifies = (sample, key, metric) => highTransmission(efficiency(sample, key, 'transmitted', orderIndex, metric));
   const metrics = [
     { key: 'order', label: `Selected order ${orderLabel(order)}` },
     { key: 'total', label: 'Total transmission (all orders)' },
@@ -171,7 +176,7 @@ function transmissionThresholdCount(result, orderIndex, order) {
     both: modes.length === 2
       ? result.samples.filter(sample => qualifies(sample, 'te', metric.key) && qualifies(sample, 'tm', metric.key)).length : null,
   }));
-  return { thresholdPercent: 100 * threshold, total: result.samples.length, metrics, order };
+  return { thresholdPercent: 100 * transmissionThreshold, total: result.samples.length, metrics, order };
 }
 
 function validAxis(axis) {
@@ -287,13 +292,25 @@ function phase(data, index, side = 'transmitted', reference = undefined, relativ
   return referencePhase === null ? null : wrapDegrees(absolute - referencePhase);
 }
 
-function referenceVectorSample(sample, polarization) {
-  const reference = sample?.phaseReference?.[polarization];
-  if (!reference) return null;
-  return { ...sample, [polarization]: {
-    transmittedElectricXy: reference.transmittedElectricXy,
-    reflectedElectricXy: reference.reflectedElectricXy,
-  } };
+// Project both fields onto the same outgoing basis before subtracting their phases.
+function vectorPhases(result, sampleIndex, polarization, side, orderIndex, relative, referenceAt) {
+  const sample = result?.samples[sampleIndex];
+  const pair = result?.orderPairs?.[orderIndex];
+  const legacy = sample && !sample.fieldReference ? referenceAt?.(sampleIndex) : undefined;
+  const field = vectorPhaseAt(sample, polarization, side, orderIndex, pair, legacy);
+  if (!field) return null;
+  const background = relative && sample.phaseReference?.[polarization];
+  const reference = background
+    ? vectorPhaseAt({ ...sample, [polarization]: background }, polarization, side, orderIndex, pair, legacy)
+    : null;
+  const angle = key => {
+    const value = field[key]?.phase;
+    if (!Number.isFinite(value)) return null;
+    if (!relative) return value;
+    const base = reference?.[key]?.phase;
+    return Number.isFinite(base) ? wrapDegrees(value - base) : null;
+  };
+  return { field, s: angle('s'), p: angle('p') };
 }
 
 function selectedPhase(result, sampleIndex, polarization, orderIndex, selection, referenceAt) {
@@ -301,15 +318,7 @@ function selectedPhase(result, sampleIndex, polarization, orderIndex, selection,
   const side = selection.phaseSide === 'reflected' ? 'reflected' : 'transmitted';
   const relative = selection.phaseMode === 'relative';
   if (selection.quantity === 'vectorPhase') {
-    const absolute = vectorSample(result, sampleIndex, polarization, side, orderIndex, referenceAt)?.[selection.component];
-    if (!absolute || !Number.isFinite(absolute.phase)) return null;
-    if (!relative) return absolute.phase;
-    const referenceSample = referenceVectorSample(sample, polarization);
-    if (!referenceSample) return null;
-    const reference = vectorPhaseAt(referenceSample, polarization, side, orderIndex,
-      result?.orderPairs?.[orderIndex], referenceAt?.(sampleIndex))?.[selection.component];
-    return reference && Number.isFinite(reference.phase)
-      ? wrapDegrees(absolute.phase - reference.phase) : null;
+    return vectorPhases(result, sampleIndex, polarization, side, orderIndex, relative, referenceAt)?.[selection.component] ?? null;
   }
   if (directionState(sample?.orderDirections?.[side]?.[orderIndex]) === 'grazing') return null;
   return phase(sample?.[polarization], orderIndex, side,
@@ -353,12 +362,6 @@ function splitSeries(points, maxJump = Infinity) {
   return segments;
 }
 
-function vectorSample(result, index, polarization, side, orderIndex, referenceAt) {
-  const sample = result?.samples[index];
-  const legacyReference = sample && !sample.fieldReference ? referenceAt?.(index) : undefined;
-  return vectorPhaseAt(sample, polarization, side, orderIndex, result?.orderPairs?.[orderIndex], legacyReference);
-}
-
 export function parameterPhaseMap(spectrum, result, selection, referenceAt) {
   const axis = spectrum?.parameterSweep;
   if (!axis?.secondAxis || !selection || !['phase', 'vectorPhase'].includes(selection.quantity)) return null;
@@ -382,20 +385,54 @@ export function parameterPhaseMap(spectrum, result, selection, referenceAt) {
     yLabel: parameterLabel(axis.secondAxis), phases: mappedPhases, unwrapped };
 }
 
+function parameterResultMap(spectrum, result, selection, referenceAt, sampleIndex, orderIndex, polarizations) {
+  const { quantity, polarization, scope, order, markers } = selection;
+  const axis = spectrum.parameterSweep;
+  const phase = parameterPhaseMap(spectrum, result, selection, referenceAt);
+  const counts = quantity === 'highTransmissionCount';
+  const side = quantity === 'reflection' ? 'reflected' : 'transmitted';
+  const keys = counts ? polarizations.map(mode => mode.key) : [polarization];
+  const mode = keys.length === 2 ? 'min(TE, TM)' : keys[0]?.toUpperCase();
+  const label = side === 'reflected' ? 'R' : 'T';
+  const metric = scope === 'total' ? 'all orders' : orderText(order);
+  // Keep the native sample order. The second parameter varies fastest, even on descending grids.
+  const values = phase?.phases ?? result.samples.map(sample => {
+    const powers = keys.map(key => efficiency(sample, key, side, orderIndex, scope));
+    return powers.length && powers.every(Number.isFinite) ? 100 * Math.min(...powers) : null;
+  });
+  const marked = markers === 'off' ? null : result.samples.map(sample =>
+    (markers === 'both' ? ['te', 'tm'] : [polarization]).every(key =>
+      highTransmission(efficiency(sample, key, 'transmitted', orderIndex, scope))));
+  return {
+    title: phase?.title ?? `${label} (%) · ${mode} · ${metric} · λ = ${axis.wavelengthUm} µm`,
+    x: axis.values, y: axis.secondAxis.values, xLabel: parameterLabel(axis), yLabel: parameterLabel(axis.secondAxis),
+    scale: phase ? phase.unwrapped ? 'unwrapped' : 'wrapped' : 'power',
+    unit: phase ? 'rad' : '%', values, marked, sampleIndex,
+  };
+}
+
+function sweepAxis(slice) {
+  const axis = { label: slice.label };
+  if (slice.samples.length === 1 && slice.label === wavelengthLabel) {
+    const wavelength = slice.samples[0].x;
+    return { ...axis, minimum: wavelength * 0.99, maximum: wavelength * 1.01 };
+  }
+  return axis;
+}
+
 function vectorPhasePlot(slice, result, index, order, selection, referenceAt) {
-  const { phaseSide, polarization } = selection;
+  const { phaseSide = 'transmitted', polarization } = selection;
   const side = phaseSide === 'reflected' ? 'Reflection' : 'Transmission';
   const incidence = polarization ? ` · ${polarization.toUpperCase()} incidence` : '';
   const title = `${side} s/p phase · ${orderText(order)}${incidence}`;
-  const coefficients = slice.samples.map(({ x, index: i }) => [x, {
-    s: { phase: selectedPhase(result, i, polarization, index, { ...selection, component: 's' }, referenceAt) },
-    p: { phase: selectedPhase(result, i, polarization, index, { ...selection, component: 'p' }, referenceAt) },
-  }]);
+  const relative = selection.phaseMode === 'relative';
+  const coefficients = slice.samples.map(({ x, index: i }) => [x,
+    vectorPhases(result, i, polarization, phaseSide, index, relative, referenceAt)]);
   const series = [
     { key: 's', label: 's', color: '#f07876' },
     { key: 'p', label: 'p', color: '#66b9f4', style: 'dashed' },
   ].flatMap(({ key, ...style }) => {
-    const points = coefficients.map(([x, data]) => [x, data?.[key]?.phase, data?.state]);
+    const points = coefficients.map(([x, data]) => [x, data?.[key], data?.field.state]);
     return splitSeries(points, 180).map(segment => ({
       ...style,
       points: segment.map(([x, value]) => [x, value]),
@@ -404,8 +441,8 @@ function vectorPhasePlot(slice, result, index, order, selection, referenceAt) {
   return {
     title: slice.exact ? `${title} · ${slice.exact}` : title,
     series,
-    xAxis: { label: slice.label },
-    yAxes: { left: { label: `${quantities.vectorPhase} (${selection.phaseMode === 'relative' ? 'relative' : 'absolute'}, deg)`, minimum: -180, maximum: 180 } },
+    xAxis: sweepAxis(slice),
+    yAxes: { left: { label: relative ? 'Relative phase (°)' : 'Absolute phase (°)', minimum: -180, maximum: 180 } },
   };
 }
 
@@ -449,7 +486,7 @@ function anglePlot(slice, result, index, order) {
       [x, outgoingAngle(result?.samples[i]?.orderDirections?.[side][index])]);
     return splitSeries(points).map(segment => ({ ...style, points: segment }));
   });
-  const xAxis = { label: slice.label };
+  const xAxis = sweepAxis(slice);
   if (slice.samples.length > 1) {
     const first = slice.samples[0].x, last = slice.samples.at(-1).x;
     Object.assign(xAxis, { minimum: Math.min(first, last), maximum: Math.max(first, last) });
@@ -463,7 +500,7 @@ function anglePlot(slice, result, index, order) {
 
 export function resultPlot(spectrum, result, { order, quantity, ...selection } = {}, referenceAt = undefined) {
   const slice = spectrumSlice(spectrum, selection);
-  const xAxis = { label: slice.label };
+  const xAxis = sweepAxis(slice);
   if (!spectrum) return { title: 'RCWA spectrum', series: [], xAxis };
   quantity ||= 'transmission';
   order ??= studyOrder(spectrum);
@@ -477,15 +514,14 @@ export function resultPlot(spectrum, result, { order, quantity, ...selection } =
   const series = modes.flatMap(({ key, ...style }, polarization) => {
     const points = slice.samples.map(({ x, index: i }) => {
       const row = spectrum.samples[i];
-      const data = result?.samples[i][key];
       let value;
       if (quantity === 'balance') value = Number.isFinite(row[4 + polarization]) ? 1 - row[4 + polarization] : null;
       else if (quantity === 'phase') value = selectedPhase(result, i, key, index, {
         quantity, phaseSide: selection.phaseSide, phaseMode: selection.phaseMode,
       }, referenceAt);
-      else if (quantity === 'reflection') value = orderEfficiency(result?.samples[i], key, 'reflected', index);
-      else value = orderEfficiency(result?.samples[i], key, 'transmitted', index)
-        ?? (order === studyOrder(spectrum) ? row[1 + polarization] : null);
+      else if (quantity === 'reflection') value = efficiency(result?.samples[i], key, 'reflected', index, selection.scope);
+      else value = efficiency(result?.samples[i], key, 'transmitted', index, selection.scope)
+        ?? (selection.scope !== 'total' && order === studyOrder(spectrum) ? row[1 + polarization] : null);
       return [x, quantity === 'phase' ? value : scale(value)];
     });
     const segments = quantity === 'phase' ? splitSeries(points, 180) : [points.filter(point => Number.isFinite(point[1]))];
@@ -494,9 +530,9 @@ export function resultPlot(spectrum, result, { order, quantity, ...selection } =
   let right;
   if (quantity === 'transmission' && !vectorSpectrum(spectrum)) {
     const pdl = slice.samples.map(({ x, index: i }) => {
-    if (!result && order === spectrum.transmittedOrder) return [x, spectrum.samples[i][3]];
-    const a = orderEfficiency(result?.samples[i], 'te', 'transmitted', index);
-    const b = orderEfficiency(result?.samples[i], 'tm', 'transmitted', index);
+      if (!result && selection.scope !== 'total' && order === spectrum.transmittedOrder) return [x, spectrum.samples[i][3]];
+      const a = efficiency(result?.samples[i], 'te', 'transmitted', index, selection.scope);
+      const b = efficiency(result?.samples[i], 'tm', 'transmitted', index, selection.scope);
       return [x, a > 0 && b > 0 ? 10 * Math.abs(Math.log10(a) - Math.log10(b)) : null];
     }).filter(point => Number.isFinite(point[1]));
     if (pdl.length) {
@@ -504,7 +540,8 @@ export function resultPlot(spectrum, result, { order, quantity, ...selection } =
       right = { label: 'PDL (dB)' };
     }
   }
-  const plotName = quantity === 'balance' ? 'Power balance · all orders' : `${quantities[quantity]} · ${orderText(order)}`;
+  const plotName = quantity === 'balance' ? 'Power balance · all orders'
+    : `${quantities[quantity]} · ${selection.scope === 'total' ? 'all orders' : orderText(order)}`;
   const title = slice.exact ? `${plotName} · ${slice.exact}` : plotName;
   const left = { label: quantities[quantity] };
   if (quantity === 'phase') Object.assign(left, { minimum: -180, maximum: 180 });
@@ -582,13 +619,33 @@ export function resultExplorerView(spectrum, result, draft = {}, message = '', r
   const polarization = polarizations.some(({ key }) => key === draft.polarization)
     ? draft.polarization : polarizations[0]?.key;
   const data = sample?.[polarization];
-  const phaseSide = draft.phaseSide === 'reflected' ? 'reflected' : 'transmitted';
+  const phaseSide = quantity === 'vectorPhase' && draft.phaseSide === 'reflected' ? 'reflected' : 'transmitted';
   const phaseMode = draft.phaseMode === 'relative' ? 'relative' : 'absolute';
   const phaseUnwrap = draft.phaseUnwrap === '2d' ? '2d' : 'wrapped';
-  const vectorPhase = quantity === 'vectorPhase'
-    ? vectorSample(result, sampleIndex, polarization, phaseSide, orderIndex, referenceAt) : null;
+  const phases = quantity === 'vectorPhase'
+    ? vectorPhases(result, sampleIndex, polarization, phaseSide, orderIndex, true, referenceAt) : null;
+  const vectorPhase = phases?.field;
   const jonesMatrix = vector ? jonesMatrixAt(result, sampleIndex, orderIndex, referenceAt) : null;
   const highTransmissionCount = grid ? transmissionThresholdCount(result, orderIndex, order) : null;
+  const phasePlot = quantity === 'phase' || quantity === 'vectorPhase';
+  const powerPlot = quantity === 'transmission' || quantity === 'reflection';
+  const counts = quantity === 'highTransmissionCount';
+  const canChangeScope = !!data && (powerPlot || (grid && counts));
+  const scope = canChangeScope && draft.scope === 'total' ? 'total' : 'order';
+  const canSwitchView = grid && !!data && (phasePlot || powerPlot);
+  const map = counts ? grid && !!data : canSwitchView && (draft.gridView ?? draft.phaseView) !== 'slice';
+  const canMark = map && (quantity === 'transmission' || (phasePlot && phaseSide === 'transmitted'));
+  let markers = 'off';
+  if (counts) markers = polarizations.length === 2 ? 'both' : 'current';
+  else if (canMark && draft.markers === 'current') markers = 'current';
+  else if (canMark && draft.markers === 'both' && polarizations.length === 2) markers = 'both';
+  const selection = {
+    quantity, order, horizontal, sliceIndex: slice.selected, pointIndex, polarization, phaseSide,
+    phaseMode, phaseUnwrap, map, scope, markers,
+    component: ['s', 'p'].includes(draft.component) ? draft.component : polarization === 'tm' ? 'p' : 's',
+  };
+  const parameterMap = map
+    ? parameterResultMap(spectrum, result, selection, referenceAt, sampleIndex, orderIndex, polarizations) : null;
 
   const rows = data ? orders.map((order, index) => {
     const label = side => propagationLabel(directionState(sample.orderDirections?.[side]?.[index]))
@@ -617,8 +674,11 @@ export function resultExplorerView(spectrum, result, draft = {}, message = '', r
   if (!note && quantity === 'vectorPhase' && result && !vectorPhase) {
     note = 'Run Study to save the electric-field reference for this result.';
   }
-  if (!note && phaseMode === 'relative' && sample && !sample.phaseReference?.[polarization]) {
-    note = 'No no-column reference is available for this result. Re-run Study with a custom patterned layer and its background material assigned.';
+  if (!note && phasePlot && phaseMode === 'relative' && sample && !sample.phaseReference?.[polarization]) {
+    note = 'The background reference is missing. Re-run Study with a custom patterned layer and its background material assigned.';
+  }
+  if (!note && ['li','nvf'].includes(spectrum.convolution) && ['transmission', 'reflection'].includes(quantity)) {
+    note = 'Check Fourier convergence near metal resonances. Compare the power at successive truncation orders.';
   }
   if (!note && quantity === 'balance') note = 'R and T sum over all orders. The difference from one is absorption in a lossy stack and numerical residual in a lossless stack.';
 
@@ -626,21 +686,16 @@ export function resultExplorerView(spectrum, result, draft = {}, message = '', r
     available: Boolean(spectrum),
     hasResult: Boolean(result),
     vector,
-    selection: { quantity, order, horizontal, sliceIndex: slice.selected, pointIndex, polarization, phaseSide,
-      phaseMode, phaseUnwrap,
-      map: grid && ['phase', 'vectorPhase'].includes(quantity) && draft.phaseView !== 'slice',
-      component: draft.component === 'p' ? 'p' : 's' },
-    grid: grid ? { x: parameterLabel(axis), y: parameterLabel(axis.secondAxis) } : null,
+    selection, parameterMap, canChangeScope,
+    grid: grid ? { x: parameterLabel(axis), y: parameterLabel(axis.secondAxis), canMark,
+      canSwitchView } : null,
     symmetryCheck: vector && grid ? polarizationSymmetryCheck(spectrum, result, model, order) : null,
-    highTransmissionCount: highTransmissionCount && { ...highTransmissionCount, order },
+    highTransmissionCount,
     jonesMatrix,
     orders, note, polarizations, rows, hasAngles,
     vectorPhase: vectorPhase && {
       ...vectorPhase,
-      relativePhase: Object.fromEntries(['s', 'p'].map(component => [component,
-        selectedPhase(result, sampleIndex, polarization, orderIndex, {
-          quantity: 'vectorPhase', phaseSide, phaseMode: 'relative', component,
-        }, referenceAt)])),
+      relativePhase: { s: phases.s, p: phases.p },
       state: propagationLabel(vectorPhase.state),
       reference: phaseSide === 'reflected'
         ? 'Entrance plane (z = 0 µm)' : `Exit plane (z = ${displayNumber(vectorPhase.zUm)} µm)`,
