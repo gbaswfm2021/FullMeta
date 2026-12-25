@@ -18,7 +18,7 @@ jobs:
           import json, os, subprocess
           pr=json.load(open(os.environ["GITHUB_EVENT_PATH"]))["pull_request"]
           owner=pr["user"]["login"].lower()
-          roles={"yuee2026-beep":["fem","optimizer"],"arminhgh":["raytracing","raytracing3d","rcwa"]}
+          roles={"yuee2026-beep":["fem","optimizer","rcwa"],"arminhgh":["raytracing","raytracing3d","rcwa"]}
           methods=roles.get(owner,[])
           paths=json.loads(subprocess.check_output(["gh","api","--paginate","--slurp",f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{pr['number']}/files?per_page=100"]))
           files=[f for group in paths for f in group]

@@ -78,15 +78,20 @@ The full result also stores per-order complex coefficients as `[real, imaginary]
 
 **Full** convolution fills the entire \((2M+1)\times(2M+1)\) permittivity matrix with Fourier coefficients through \(|h|=2M\). Choose **matlabLegacy** for the original script's zeroing of entries with \(|h|>M\). The solver preserves the script's TE and TM modal equations and decaying-wave layer recursion. A layer mode exactly at cutoff needs a nearby wavelength with this modal formulation.
 
-## Build and run from the command line
+## Run from the command line
 
-From the FullMeta root on Windows:
+From an extracted portable FullMeta directory, replace TASK_FILE with your RCWA task path.
+
+Windows PowerShell
 
 ```powershell
-& ./applications/rcwa/rcwa-rust/build.ps1
-& ./applications/rcwa/rcwa-rust/rcwa-engine.exe --run-study ./projects/<project>/rcwa.json
+& ./collections/research/.rcwa/rcwa-rust/rcwa-engine.exe --run-study TASK_FILE
 ```
 
-`--run-study` writes spectrum JSON to stdout and accepts the same task JSON on stdin if the path is omitted. In FullMeta, the native command saves the run under `projects/<project>/rcwa_runs/<run-id>/`. The directory contains the task snapshot (`request.json`), all retained-order efficiencies (`result.json`), the plot data (`spectrum.json`), and the completion manifest (`run.json`).
+Linux
 
-On an installation with the frontend tools in `platform/scripts`, run `node applications/rcwa/build-frontend.mjs` after editing RCWA JSX. This checks the method catalog, types and module graph before publishing the JavaScript and source maps for RCWA.
+```sh
+./collections/research/.rcwa/rcwa-rust/rcwa-engine --run-study TASK_FILE
+```
+
+The command writes spectrum JSON to standard output. Omit the file argument to read the task from standard input.

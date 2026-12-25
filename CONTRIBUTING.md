@@ -4,10 +4,10 @@ Jensen Li (@gbaswfm2021) reviews contributions and decides what enters the offic
 
 | Contributor | Methods under `collections/research/` | Associated folders |
 | --- | --- | --- |
-| Yuee (@yuee2026-beep) | `fem.method`, `optimizer.method` | `.fem/`, `.optimizer/` |
+| Yuee (@yuee2026-beep) | `fem.method`, `optimizer.method`, `rcwa.method` | `.fem/`, `.optimizer/`, `.rcwa/` |
 | Armin (@arminhgh) | `raytracing.method`, `raytracing3d.method`, `rcwa.method` | `.raytracing/`, `.raytracing3d/`, `.rcwa/` |
 
-RCWA is reserved for future integration. Keep private implementations out of public forks and pull requests until cleared for publication.
+For RCWA changes, start from [the public RCWA source](collections/research/.rcwa/) and [its method](collections/research/rcwa.method). Yuee and Armin can both submit changes here. Keep unpublished work and private project data out of forks and pull requests.
 
 1. Sync your fork with upstream main. Create a branch for one change.
 2. Edit the relevant method and its associated files. Coordinate shared platform, runtime authorization or release changes with Jensen separately.
