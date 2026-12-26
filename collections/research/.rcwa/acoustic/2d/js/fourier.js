@@ -21,10 +21,10 @@ function trapezoids({rings,edges}){
     const dx=edges[j]-edges[j-1],x=edges[j]-dx/2;
     if(dx<1e-14) continue;
     const left=intervals(rings,x-dx/4),right=intervals(rings,x+dx/4);
-    if(left.length!==right.length) throw Error('轮廓交点不稳定，请检查重合边。');
+    if(left.length!==right.length) throw Error('Unstable contour intersections. Check for overlapping edges.');
     left.forEach((a,i)=>{
       const b=right[i];
-      if(a.material!==b.material) throw Error('轮廓交点不稳定，请检查顶点。');
+      if(a.material!==b.material) throw Error('Unstable contour intersections. Check the vertices.');
       pieces.push({material:a.material,x,dx,lo:(a.lo+b.lo)/2,hi:(a.hi+b.hi)/2,
         dlo:2*(b.lo-a.lo),dhi:2*(b.hi-a.hi)});
     });

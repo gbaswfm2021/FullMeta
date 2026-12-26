@@ -8,7 +8,7 @@
   },
   "metadata": {
     "id": "air-copper-array",
-    "name": "3 kHz · 铜柱阵列（FEM 周期化）",
+    "name": "3 kHz · Copper cylinder array (periodic FEM setup)",
     "description": ""
   },
   "model": {
@@ -26,7 +26,7 @@
     "layers": [
       {
         "id": "s1",
-        "name": "铜圆柱 · 压力声学",
+        "name": "Copper cylinder · Pressure acoustics",
         "shape": "Cylinder",
         "depth": 0.2,
         "fill": 0.45,

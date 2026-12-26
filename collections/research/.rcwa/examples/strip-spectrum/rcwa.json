@@ -8,7 +8,7 @@
   },
   "metadata": {
     "id": "strip-spectrum",
-    "name": "周期条带 · 透射谱",
+    "name": "Periodic strip · Transmission spectrum",
     "description": ""
   },
   "model": {
@@ -26,7 +26,7 @@
     "layers": [
       {
         "id": "s1",
-        "name": "周期条带",
+        "name": "Periodic strip",
         "shape": "Strip",
         "depth": 0.04,
         "fill": 0.45,

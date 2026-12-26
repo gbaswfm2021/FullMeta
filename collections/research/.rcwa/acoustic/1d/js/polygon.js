@@ -6,20 +6,20 @@ export function parseContours(layer,period){
     const text=line.trim();
     if(!text) continue;
     const [name,...tokens]=text.split(/\s+/);
-    function fail(message){throw Error(layer.name+' · 第 '+(index+1)+' 行：'+message);}
+    function fail(message){throw Error(layer.name+' · Line '+(index+1)+': '+message);}
     if(tokens.length===2&&!tokens[0].includes(',')){
       const [density,speed]=tokens.map(Number);
-      if(materials.has(name)) fail('材料名重复或使用了保留名 air。');
-      if(![density,speed].every(x=>x>=1e-7&&x<=1e8)) fail('材料密度、声速需在 1e-7 至 1e8 之间。');
+      if(materials.has(name)) fail('Duplicate material name or reserved name air.');
+      if(![density,speed].every(x=>x>=1e-7&&x<=1e8)) fail('Material density and sound speed must each be between 1e-7 and 1e8.');
       materials.set(name,{name,density,speed});
       continue;
     }
-    if(!materials.has(name)) fail('请先声明材料 '+name+' 的密度和声速。');
-    if(tokens.length<3) fail('每条轮廓至少需要三个 x,y 顶点。');
+    if(!materials.has(name)) fail('Declare the density and sound speed for material '+name+' first.');
+    if(tokens.length<3) fail('Each contour needs at least three x,y vertices.');
     const points=tokens.map(token=>{
       const pair=token.split(','),[x,y]=pair.map(Number);
       if(pair.length!==2||pair.includes('')||!(x>=0&&x<=layer.depth&&Math.abs(y)<=period/2))
-        fail('顶点 '+token+' 超出本层或周期范围。');
+        fail('Vertex '+token+' is outside the layer or unit cell.');
       xs.add(x);
       return [x,y];
     });
@@ -28,11 +28,11 @@ export function parseContours(layer,period){
       const [x,y]=points[i],[a,b]=points[(i+1)%points.length];
       area+=x*b-y*a;
     }
-    if(!area) fail('多边形面积为零。');
+    if(!area) fail('The polygon has zero area.');
     rings.push({points,material:materials.get(name)});
   }
-  if(!rings.length) throw Error(layer.name+'：请填写多边形材料与顶点。');
-  if(xs.size-1>layer.slices) throw Error('轮廓切片数至少为 '+(xs.size-1)+'，以保留全部顶点。');
+  if(!rings.length) throw Error(layer.name+': Enter polygon materials and vertices.');
+  if(xs.size-1>layer.slices) throw Error('Set the slice count to at least '+(xs.size-1)+' to preserve all vertices.');
   return {rings,materials,edges:[...xs].sort((a,b)=>a-b)};
 }
 

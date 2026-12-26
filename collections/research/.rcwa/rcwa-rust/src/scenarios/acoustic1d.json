@@ -14,7 +14,7 @@
       "name": {
         "type": "string",
         "minLength": 1,
-        "default": "声学超表面"
+        "default": "Acoustic metasurface"
       },
       "description": {
         "type": "string",
@@ -36,7 +36,7 @@
           "cell"
         ],
         "role": "objectRoot",
-        "title": "周期单元"
+        "title": "Unit cell"
       },
       {
         "path": [
@@ -44,7 +44,7 @@
           "source"
         ],
         "role": "objectRoot",
-        "title": "入射与环境"
+        "title": "Incidence and medium"
       },
       {
         "path": [
@@ -52,7 +52,7 @@
           "layers"
         ],
         "role": "collection",
-        "title": "结构层"
+        "title": "Layers"
       },
       {
         "path": [
@@ -60,7 +60,7 @@
           "study"
         ],
         "role": "objectRoot",
-        "title": "扫频与结果"
+        "title": "Sweep and results"
       }
     ],
     "actionMenus": [
@@ -76,7 +76,7 @@
         "entries": [
           {
             "action": "delete",
-            "label": "删除层"
+            "label": "Delete layer"
           }
         ]
       },
@@ -91,7 +91,7 @@
         "entries": [
           {
             "action": "add-default",
-            "label": "添加声学层"
+            "label": "Add acoustic layer"
           }
         ]
       }
@@ -118,7 +118,7 @@
   "editor": {
     "schema": "fullmeta-model-editor-ui/1",
     "roles": {},
-    "overviewNote": "沿 +x 入射，沿 y 周期。右键结构层可添加新层。修改参数后自动计算。",
+    "overviewNote": "Incidence along +x with periodicity in y. Right-click Layers to add a layer. The solver runs automatically after edits.",
     "panels": []
   },
   "dimension": 1,

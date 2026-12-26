@@ -1,14 +1,16 @@
-# Acoustic RCWA · 声学超表面
+# Acoustic 1D RCWA · Acoustic metasurfaces
 
-在 FullMeta 的 collections/research 中选择 **Acoustic RCWA → Create Task** 新建条带阵列，或打开同目录下的 acoustic_ 示例任务。选择 **扫频与结果**，先用默认参数，在设置下方切换频点并导出 CSV。若结果区未显示在视野内，向下滚动设置面板。参数提交后自动重算，可停止。File → Save 保存输入，重开后重新计算。导出前请先用 Validate 确认修改已提交。
+In FullMeta, open **collections → research → RCWA → Create Task** and choose **Acoustic 1D**. Start with the default strip array or use the [strip spectrum example](../../../examples/strip-spectrum/rcwa.json). Under **Sweep and results**, scroll down to select a frequency and export the CSV. The solver runs automatically after you apply changes. Use **Stop** to interrupt it. Choose **Validate** to check your inputs before exporting. **File → Save** saves the inputs. Reopening a task recalculates the results.
 
-## 适用范围
+## Scope
 
-二维无损线性压力声学，沿 +x 传播，沿 y 周期，z 不变。相量采用 exp(+iωt)。入射、出射和条带背景使用同一流体。各层按入射到出射的顺序排列。右键结构层可添加，右键单层可删除。条带与圆柱居中，Polygon 层可在任意位置定义多个材料区域。所有材料以正实数密度和声速定义。没有剪切波、弹性耦合、材料吸收或有限阵列边缘。
+The model uses linear, lossless pressure acoustics in two dimensions. Waves travel along +x, the structure repeats along y and nothing varies along z. The phasor convention is exp(+iωt). Both half-spaces and the background around the strips contain the same fluid. List layers from entrance to exit. Right-click **Layers** to add a layer or right-click a layer to delete it. Strips and cylinders are centred. Polygon layers can contain several materials at arbitrary positions.
 
-## 多材料自由轮廓
+Specify positive real density and sound speed for every material. The model excludes shear waves, elastic coupling, absorption and finite-array edge effects.
 
-在 **Examples → 非对称 U 形与斜边 · 多材料** 中选中 **双材料轮廓**。在新项目中可选择 Sliced，将结构层截面设成 Polygon，启用并填写“多边形材料与顶点 (m)”字段 contours。示例以米为单位，周期 0.30，层厚 0.12，切片 96。可粘贴以下内容。
+## Multiple materials and arbitrary contours
+
+Open the [asymmetric U-shape example](../../../examples/multi-region/rcwa.json) and select **Two-material contour**. To build it yourself, choose **Sliced**, set the cross-section to **Polygon** and enable **Polygon materials and vertices (m)** (`contours`). Set the period to 0.30 m, the thickness to 0.12 m and the slice count to 96. Paste the following lines.
 
 ~~~text
 A 1.6 260
@@ -17,45 +19,45 @@ A 0.02,-0.125 0.10,-0.125 0.10,-0.10 0.04,-0.10 0.04,-0.05 0.10,-0.05 0.10,-0.02
 B 0.02,0.025 0.10,0.05 0.10,0.125 0.02,0.10
 ~~~
 
-- 前两行依次声明材料名、密度 (kg/m³)、声速 (m/s)。材料名在本层有效，不含空格。Polygon 忽略单层 density、speed 和 fill。
-- 其余各行写材料名和依次连接的 x,y 顶点，坐标对之间用空格，最后自动闭合。x 从本层入口 0 到 depth，y 从 −Ly/2 到 +Ly/2，正向朝上。跨周期边界的图形请在边界拆开。曲线用折线逼近，建议使用无自交的简单多边形。
-- 可以重复使用材料名，后面的轮廓覆盖前面的轮廓。保留名 air 表示恢复环境流体。例如末尾加入一行 **air 0.03,0.05 0.05,0.05 0.04,0.08** 可在 B 内开三角孔。
-- 切片边界保留所有顶点的 x 坐标，余下切片按长度分配。每片在中点求交。细缝、交叉覆盖和尖角需要额外加密。图形区按材料着色，下方列出材料参数。更改后用 Validate 检查，File → Save 保存。
-- 示例默认 M=32，精细对照用 M=64、256 片。[多材料 FEM 验证](../validation/polygon.md)
+- The first two lines define the material name, density (kg/m³) and sound speed (m/s). Names are local to the layer and cannot contain spaces. Polygon layers ignore the layer-wide `density`, `speed` and `fill`.
+- Each remaining line gives a material and space-separated x,y vertices in metres. The solver closes the polygon. Measure x from 0 at the layer entrance to `depth` at the exit. The y axis points up and spans −Ly/2 to +Ly/2. Split shapes at periodic boundaries. Approximate curves with straight segments and avoid self-intersections.
+- Reuse names for multiple regions. Later contours override earlier ones. The reserved name `air` restores the ambient fluid. Append `air 0.03,0.05 0.05,0.05 0.04,0.08` to cut a triangular hole in B.
+- Slice boundaries include every vertex x coordinate. The solver allocates remaining slices by length and intersects each slice at its midpoint. Refine narrow gaps, overlaps and corners. The preview colours regions by material and lists their properties below. Validate and save after editing.
+- The example starts at M = 32. For a finer comparison use M = 64 and 256 slices. See the [polygon RCWA data](../validation/polygon.csv) and [FEM data](../validation/polygon-fem.csv).
 
-## 输入约定
+## Inputs
 
-项目格式为 acoustic-rcwa/1，application 为 acoustic-rcwa，x-fullmeta-schema 指向本应用的 acoustic-rcwa.schema.json。metadata 包含 id、name 和 description。model 的字段如下。
+The unified task uses `fullmeta-rcwa/1`, application `rcwa` and scenario `acoustic-1d`. The `x-fullmeta-schema` reference identifies RCWA. Metadata supplies the ID, name and description. Older standalone `acoustic-rcwa/1` documents require migration.
 
-| 项目 | 含义 |
+| Model field | Meaning |
 |---|---|
-| cell.period | y 周期，单位 m |
-| source.density、speed | 环境密度 kg/m³、声速 m/s |
-| source.kind、angle | Plane 平面波或 Gaussian 周期高斯波束。角度从 +x 朝 +y 为正，单位度 |
-| source.width、distance | 高斯压力包络 exp(−y²/2σ²) 的 σ，平面波忽略此项。源平面到首层距离。两项单位均为 m |
-| layers[] | 各层有唯一 id、名称 name、density 和 speed。Strip 用 depth 表示厚度，fill 为条带宽度除以周期，1 表示均匀板。Cylinder 用 depth 表示直径，Sliced 模式下 slices 是轴向切片数（总计最多 2048），在圆柱两端加密，按各片中点弦长计算。长度单位 m。保留另一形状的参数便于切换 |
-| study.startHz、stopHz、points | 线性等距扫频，包含两端，1 点只用起始频率。精确截止点需要微调频率 |
-| study.method | Sliced 为默认切片法，Circular 为单排圆柱谐波法，均采用开放半空间。SlicedImpedance 用于匹配 FullMeta FEM 的局部阻抗边界 |
-| study.order | Sliced 截断 M 最大为 96，保留 −M 到 +M。至少覆盖全部传播级次。高阶或多切片计算较慢 |
+| cell.period | Period along y in metres |
+| source.density, speed | Ambient density in kg/m³ and sound speed in m/s |
+| source.kind, angle | Plane or periodic Gaussian beam. Positive angles run from +x toward +y in degrees. |
+| source.width, distance | Width σ of exp(−y²/2σ²) and distance from the source plane to the first layer, both in metres. Plane waves ignore width. |
+| layers[] | Each layer has a unique ID, name, density and speed. For Strip, depth is the thickness and fill is width divided by period. A fill of 1 gives a uniform slab. For Cylinder, depth is the diameter. Sliced uses axial slices, denser near the ends, with the chord evaluated at each midpoint. The total limit is 2048 slices. Lengths are in metres. Inactive shape parameters are retained when switching shapes. |
+| study.startHz, stopHz, points | Uniform spacing including both endpoints. A single point uses the start frequency. Shift frequencies slightly away from exact cutoffs. |
+| study.method | Sliced (default) and Circular use open half-spaces. Circular supports one row of cylinders. SlicedImpedance matches the local impedance boundaries in FullMeta FEM. |
+| study.order | Sliced supports M up to 96 and retains orders −M through +M. Include all propagating orders. Higher orders and more slices increase runtime. |
 
-## 输出与收敛
+## Results and convergence
 
-Sliced 求解器展开压力和法向速度，从压力弱形式构造轴向和横向的逆密度卷积矩阵，通过薄片散射矩阵倍增和层间递推求解。第 m 级横向波数为 k sinθ + 2πm/Ly。两侧角度均从各自外法线朝 +y 计。平面波仅激励零级。高斯模式将周期重复的单位峰值高斯包络乘以倾斜相位，只保留传播入射分量，所有级次相干叠加。
+Sliced expands pressure and normal velocity. It derives axial and transverse inverse-density convolution matrices from the weak pressure formulation and combines thin slices by scattering-matrix doubling and layer recursion. Order m has transverse wavenumber k sinθ + 2πm/Ly. Angles on each side are measured from the outward normal toward +y. A plane wave excites order zero. Gaussian incidence multiplies the repeated unit-peak envelope by a tilted phase, retains propagating incident components and sums the orders coherently.
 
-CSV 每行对应一个频点和级次。r、t 是在首层入口和末层出口处的复压力，相对于源平面单位激励，包含源到结构的传播相位。相位为主值角度，极小振幅留空。高斯多级激励下它们是合成出射幅度。R、T 是各级法向功率除以全部入射法向功率，倏逝级角度留空且功率为零。R_total、T_total 为总和，balance_error 为 |1−R−T|。能量守恒只能检查功率平衡。分别增加 M 和 slices，比较关心级次的功率和相位后再定量使用。
+Each CSV row represents one frequency and order. The complex pressures r and t at the first entrance and last exit refer to unit excitation at the source plane and include propagation from the source. Phases are principal values in degrees, blank for negligible amplitudes. With Gaussian incidence, the outgoing amplitudes combine contributions from multiple incident orders. R and T divide each order’s normal power by the total incident normal power. Evanescent orders have blank angles and zero power in open half-spaces. R_total and T_total sum the orders. The balance_error column gives |1−R−T|.
 
-## FullMeta FEM 局部阻抗端口
+Power balance alone does not establish convergence. Increase slices at fixed M, then increase M at a fine slice count, then refine both together. Increasing M alone solves the current staircase approximation. Slice and truncation errors can cancel. Compare complex pressure, phase and power for each order of interest.
 
-选择 SlicedImpedance，设置零度入射。此模式在结构两侧各加一段长度为 source.distance 的环境流体，以 Z = ρc 截断。入口法向速度为 (p − 2p_inc)/Z，出口为 p/Z。高斯源直接在有限周期区间内投影，包含非传播分量。入口的 r 是 p − p_inc 的系数，出口的 t 是 p 的系数。两者的参考面均在计算域端面。
+## FullMeta FEM local impedance ports
 
-此时 R、T 为相应端面的压力模平方积分除以入射压力模平方积分。局部阻抗对每个傅里叶分量都提供实导纳，因此 CSV 中没有传播角的级次也可能有端面功率。图和表只显示传播级，总量计入所有级。斜向衍射波在局部阻抗边界会发生反射，改变空气段长度也会影响结果。原有 Sliced 和 Circular 仍按开放半空间的法向波数加权。
+Choose **SlicedImpedance** at normal incidence. On each side the solver adds ambient fluid of length `source.distance` terminated by Z = ρc. Normal velocity is (p − 2p_inc)/Z at the entrance and p/Z at the exit. The Gaussian source is projected directly over the finite period, including nonpropagating components. The coefficients r and t represent p − p_inc at the entrance and p at the exit. Both refer to the computational end planes.
 
-## 铜柱示例与 FEM 的关系
+R and T are ratios of integrated squared pressure magnitudes to the incident value. Every Fourier component sees a real admittance, so orders without propagation angles can carry port power in the CSV. The chart and table show propagating orders only. Totals include every order. Oblique waves can reflect at these boundaries, so air gap length affects results. Sliced and Circular use normal wavenumber weighting for open half-spaces.
 
-取自 [FEM 二维算例](../../fem/examples/acoustic_room_2d/fem_model.json) 的 3 kHz、空气 1.225 kg/m³ 和 343 m/s、铜 8960 kg/m³ 和 4760 m/s、半径 0.1 m、σ = 0.2 m、源到柱前缘 0.4 m。FEM 上下边为阻抗边界，仅网格配对。本例将 1.5 m 高度作为重复周期，左右为均匀开放半空间。铜仅按等效流体处理。两者边界不同，不能直接核对数值。
+## Copper cylinder comparison
 
-选择 **Examples → 3 kHz · 铜柱阵列（切片 RCWA）** 可直接运行 Sliced（M = 64，1024 片），总反射 38.29006%，总透射 61.70994%。旧项目请在结构层中修改切片数，在扫频与结果中选择 Sliced 并调整 M。另一个铜柱示例保留 Circular 用作对照。详见[同周期验证报告](../validation/README.md)。
+The 2D FEM reference uses 3 kHz, air at 1.225 kg/m³ and 343 m/s, copper at 8960 kg/m³ and 4760 m/s, radius 0.1 m, σ = 0.2 m and a 0.4 m source-to-cylinder gap. The top and bottom FEM boundaries use impedance with mesh pairing only. This example instead repeats every 1.5 m and uses open uniform half-spaces on the left and right. Copper acts as an equivalent fluid. Different boundaries preclude a direct numerical comparison.
 
-检查新轮廓时，先在固定 M 下加密切片，再固定较细切片提高 M，最后联合加密。若只提高 M，求得的是当前阶梯轮廓的解。切片误差与傅里叶截断误差可能相互抵消。请比较每个感兴趣级次的复声压和功率，不能只看总反射率。
+The [sliced copper array](../../../examples/copper-sliced/rcwa.json) uses M = 64 and 1024 slices. Reference totals are 38.29006% reflection and 61.70994% transmission. For older tasks, adjust slices in **Layers** and choose Sliced and M under **Sweep and results**. Compare with the [Circular example](../../../examples/air-copper-array/rcwa.json) and [periodic validation data](../validation/comparison.csv).
 
-Circular 只适用于单排圆柱。以 a 为半径、P 为周期、k 为环境波数，需要 0.2 ≤ ka ≤ 10、柱内波数乘半径 ≤ 10、kP ≥ 32、直径 ≤ 0.55P、M ≤ 32。M 同时截断圆柱谐波和输出级次。接近截止点时请调整频率。其他参数需重新检查收敛。
+Circular applies to one row of cylinders. For radius a, period P and ambient wavenumber k, require 0.2 ≤ ka ≤ 10, internal wavenumber times radius ≤ 10, kP ≥ 32, diameter ≤ 0.55P and M ≤ 32. The same M truncates cylindrical harmonics and output orders. Shift frequencies near cutoff and recheck convergence when changing parameters.

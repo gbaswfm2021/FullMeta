@@ -6,19 +6,19 @@ export function parseContours(layer,{periodX,periodY}){
     const text=line.trim();
     if(!text) continue;
     const [name,...tokens]=text.split(/\s+/);
-    function fail(message){throw Error(layer.name+' · 第 '+(index+1)+' 行：'+message);}
+    function fail(message){throw Error(layer.name+' · Line '+(index+1)+': '+message);}
     if(tokens.length===2&&!tokens[0].includes(',')){
       const [density,speed]=tokens.map(Number);
-      if(materials.has(name)) fail('材料名重复或使用了保留名 air。');
-      if(![density,speed].every(x=>x>=1e-7&&x<=1e8)) fail('材料密度、声速需在 1e-7 至 1e8 之间。');
+      if(materials.has(name)) fail('Duplicate material name or reserved name air.');
+      if(![density,speed].every(x=>x>=1e-7&&x<=1e8)) fail('Material density and sound speed must each be between 1e-7 and 1e8.');
       materials.set(name,{name,density,speed});
       continue;
     }
-    if(!materials.has(name)) fail('请先声明材料 '+name+' 的密度和声速。');
+    if(!materials.has(name)) fail('Declare the density and sound speed for material '+name+' first.');
     if(tokens[0]==='circle'){
       const [x,y,r]=tokens.slice(1).map(Number);
       if(tokens.length!==4||!materials.get(name)||!(r>0&&x>=r&&y>=r&&x+r<=periodX&&y+r<=periodY))
-        fail('圆形格式为 材料名 circle x y r，圆必须位于单元内。');
+        fail('Use “material circle x y r”. The circle must fit inside the unit cell.');
       const points=Array.from({length:128},(_,i)=>{
         const t=2*Math.PI*i/128;
         return [(x+r*Math.cos(t))/periodX,(y+r*Math.sin(t))/periodY];
@@ -26,11 +26,11 @@ export function parseContours(layer,{periodX,periodY}){
       rings.push({points,material:materials.get(name),circle:{x,y,r}});
       continue;
     }
-    if(tokens.length<3) fail('每条轮廓至少需要三个 x,y 顶点。');
+    if(tokens.length<3) fail('Each contour needs at least three x,y vertices.');
     const points=tokens.map(token=>{
       const pair=token.split(','),[x,y]=pair.map(Number);
       if(pair.length!==2||pair.includes('')||!(x>=0&&x<=periodX&&y>=0&&y<=periodY))
-        fail('顶点 '+token+' 超出本层或周期范围。');
+        fail('Vertex '+token+' is outside the layer or unit cell.');
       xs.add(x/periodX);
       return [x/periodX,y/periodY];
     });
@@ -39,10 +39,10 @@ export function parseContours(layer,{periodX,periodY}){
       const [x,y]=points[i],[a,b]=points[(i+1)%points.length];
       area+=x*b-y*a;
     }
-    if(!area) fail('多边形面积为零。');
+    if(!area) fail('The polygon has zero area.');
     rings.push({points,material:materials.get(name)});
   }
-  if(rings.length>1&&rings.some(v=>v.circle))throw Error('解析圆需独占一层，组合轮廓请用多边形。');
+  if(rings.length>1&&rings.some(v=>v.circle))throw Error('An analytic circle must occupy its own layer. Use polygons for combined contours.');
   return {rings,materials,edges:[...xs].sort((a,b)=>a-b)};
 }
 

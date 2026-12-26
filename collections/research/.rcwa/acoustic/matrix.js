@@ -32,7 +32,7 @@ export function solve(A,B) {
       const p=2*(i*n+k), v=a[p]**2+a[p+1]**2;
       if(v>best){best=v;pivot=i;}
     }
-    if(!(best>1e-28)) throw Error('矩阵奇异，请避开精确截止频率或调整截断阶数。');
+    if(!(best>1e-28)) throw Error('Singular matrix. Avoid exact cutoff frequencies or adjust the truncation order.');
     for(const [m,w] of [[a,n],[b,cols]]) for(let j=0;j<2*w;j++){
       const u=2*k*w+j,v=2*pivot*w+j,tmp=m[u]; m[u]=m[v];m[v]=tmp;
     }

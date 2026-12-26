@@ -5,20 +5,20 @@ import {zeros} from '../../matrix.js';
 
 export function issues({cell,source,study,layers}) {
   const errors=[];
-  if(study.method==='SlicedImpedance' && source.angle!==0) errors.push('局部阻抗端口采用零周期相位，请将入射角设为 0。');
+  if(study.method==='SlicedImpedance' && source.angle!==0) errors.push('Local impedance ports require zero phase shift per period. Set the incidence angle to 0°.');
   if(study.method==='Circular' && (layers.length!==1||layers[0].shape!=='Cylinder'))
-    errors.push('圆柱谐波法仅支持单排圆柱，多层请使用 Sliced。');
-  if(study.method==='Circular' && study.order>32) errors.push('Circular 支持 M ≤ 32。');
-  if(study.points>1 && study.stopHz<=study.startHz) errors.push('扫频终点必须大于起点。');
-  if(layers.some(l=>l.shape==='Cylinder' && l.depth>cell.period)) errors.push('圆柱直径不能大于周期。');
-  if(new Set(layers.map(l=>l.id)).size!==layers.length) errors.push('层 ID 必须唯一。');
+    errors.push('Circular supports only a single row of cylinders. Use Sliced for multiple layers.');
+  if(study.method==='Circular' && study.order>32) errors.push('Circular requires M ≤ 32.');
+  if(study.points>1 && study.stopHz<=study.startHz) errors.push('The stop frequency must exceed the start frequency.');
+  if(layers.some(l=>l.shape==='Cylinder' && l.depth>cell.period)) errors.push('The cylinder diameter cannot exceed the period.');
+  if(new Set(layers.map(l=>l.id)).size!==layers.length) errors.push('Layer IDs must be unique.');
   const maxF=study.points===1?study.startHz:study.stopHz;
   const required=Math.floor(maxF*cell.period/source.speed*(1+Math.abs(Math.sin(source.angle*Math.PI/180)))+1e-10);
-  if(study.order<required) errors.push('需保留全部传播级次，请将 M 提至 '+required+' 或缩小频率、周期或角度。');
+  if(study.order<required) errors.push('To retain all propagating orders, increase M to '+required+' or reduce the frequency, period or angle.');
   for(const layer of layers) if(layer.shape==='Polygon'){
     try {parseContours(layer,cell.period);}catch(error){errors.push(error.message);}
   }
-  if(layers.reduce((s,l)=>s+(l.shape==='Strip'?1:l.slices),0)>2048) errors.push('总切片数不能超过 2048。');
+  if(layers.reduce((s,l)=>s+(l.shape==='Strip'?1:l.slices),0)>2048) errors.push('The total slice count cannot exceed 2048.');
   return errors;
 }
 
@@ -61,7 +61,7 @@ export function sample(model,hz,onSlice) {
       incident[2*i]=a;input+=a*a;
       continue;
     }
-    if(Math.abs(q)<1e-12) throw Error(hz+' Hz 恰好位于衍射截止点，请微调频率。');
+    if(Math.abs(q)<1e-12) throw Error(hz+' Hz coincides with a diffraction cutoff. Adjust the frequency slightly.');
     if(q<0){Y[p+1]=-Math.sqrt(-q);continue;}
     const y=Y[p]=Math.sqrt(q);
     const a=source.kind==='Plane'?Number(i===M):Math.sqrt(2*Math.PI)*source.width/cell.period*
@@ -85,7 +85,7 @@ export function sample(model,hz,onSlice) {
       r:[r[2*i],r[2*i+1]],t:[t[2*i],t[2*i+1]]};
   });
   const error=Math.abs(1-R-T);
-  if(!(error<1e-5)) throw Error(hz+' Hz 能量误差超限，请检查材料和截断阶数。');
+  if(!(error<1e-5)) throw Error(hz+' Hz exceeds the energy balance tolerance. Check the materials and truncation order.');
   return {hz,R,T,error,orders};
 }
 

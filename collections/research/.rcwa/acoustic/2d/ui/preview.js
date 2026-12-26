@@ -46,7 +46,7 @@ export function draw({previewCanvas:canvas,previewContext:c,selectedPath},{model
   const left=2*w/3+15,width=w/3-30,mid=5*w/6;
   const sweep=samples.length>1;
   const rows=sweep?samples:s.orders.filter(o=>o.angle!==null);
-  text(sweep?'频率响应  ·  Hz':'传播级次  ·  (m, n)',mid,19);
+  text(sweep?'Frequency response · Hz':'Propagating orders · (m, n)',mid,19);
   const pitch=width/rows.length;
   rows.forEach((o,i)=>{
     const X=left+(i+.5)*pitch;

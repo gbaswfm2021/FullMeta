@@ -8,8 +8,8 @@
   },
   "metadata": {
     "id": "oblique-ring",
-    "name": "多材料 · 斜边开孔与三角形",
-    "description": "双周期扫频"
+    "name": "Multiple materials · Slanted opening and triangle",
+    "description": "Doubly periodic frequency sweep"
   },
   "model": {
     "cell": {
@@ -25,7 +25,7 @@
     "layers": [
       {
         "id": "ring",
-        "name": "开孔菱形与三角形",
+        "name": "Diamond with an opening and a triangle",
         "depth": 0.04,
         "contours": "A 1.6 275\nB 1.05 390\nA 0.005,0.07 0.065,0.01 0.125,0.07 0.065,0.13\nair 0.04,0.07 0.065,0.04 0.09,0.07 0.065,0.1\nB 0.1,0.01 0.15,0.01 0.15,0.09"
       }

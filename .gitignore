@@ -1,5 +1,6 @@
 # Personal research projects, including folder-local applications
-/collections/research/projects/
+/collections/research/projects/*
+!/collections/research/projects/README.md
 
 # Local archives, temporary work and generated indexes
 /.archives/
@@ -26,7 +27,6 @@ __pycache__/
 # Local runs and private workspace data
 /collection/research/projects/
 /projects/*
-!/projects/README.md
 *.log
 *.so
 *.exe

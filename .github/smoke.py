@@ -4,7 +4,8 @@ from playwright.sync_api import sync_playwright
 win=os.name=="nt"
 root=Path("Extracted Test/FullMeta").resolve()
 research=root/"collections/research"
-assert not (research/"projects").exists()
+assert not (root/"projects").exists()
+assert sorted((research/"projects").iterdir()) == [research/"projects/README.md"]
 ray=research/".raytracing"
 rcwa=research/".rcwa/rcwa-rust"/("rcwa-engine.exe" if win else "rcwa-engine")
 operations=subprocess.check_output([rcwa,"--describe-operations"],timeout=20)

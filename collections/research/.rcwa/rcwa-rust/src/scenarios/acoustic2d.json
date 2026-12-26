@@ -36,7 +36,7 @@
           "cell"
         ],
         "role": "objectRoot",
-        "title": "周期单元"
+        "title": "Unit cell"
       },
       {
         "path": [
@@ -44,7 +44,7 @@
           "source"
         ],
         "role": "objectRoot",
-        "title": "入射与环境"
+        "title": "Incidence and medium"
       },
       {
         "path": [
@@ -52,7 +52,7 @@
           "layers"
         ],
         "role": "collection",
-        "title": "结构层"
+        "title": "Layers"
       },
       {
         "path": [
@@ -60,7 +60,7 @@
           "study"
         ],
         "role": "objectRoot",
-        "title": "扫频与结果"
+        "title": "Sweep and results"
       }
     ],
     "actionMenus": [
@@ -76,7 +76,7 @@
         "entries": [
           {
             "action": "delete",
-            "label": "删除层"
+            "label": "Delete layer"
           }
         ]
       },
@@ -91,7 +91,7 @@
         "entries": [
           {
             "action": "add-default",
-            "label": "添加声学层"
+            "label": "Add acoustic layer"
           }
         ]
       }
@@ -118,7 +118,7 @@
   "editor": {
     "schema": "fullmeta-model-editor-ui/1",
     "roles": {},
-    "overviewNote": "沿 +z 入射，x、y 双周期。右键结构层添加多边形截面。扫频与结果中选择声压切面。",
+    "overviewNote": "Incidence along +z with periodicity in x and y. Right-click Layers to add a polygonal section. Select a pressure slice under Sweep and results.",
     "panels": []
   },
   "dimension": 2,

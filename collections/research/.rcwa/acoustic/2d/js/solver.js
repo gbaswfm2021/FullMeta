@@ -11,17 +11,17 @@ function squareSymmetry({cell,study,source,layers}){
 }
 export function issues({cell,study,source,layers}){
   const errors=[];
-  if(study.points>1&&study.stopHz<=study.startHz) errors.push('扫频终点必须大于起点。');
-  if(study.port==='Impedance'&&source.angle!==0)errors.push('局部阻抗端口仅支持正入射。');
+  if(study.points>1&&study.stopHz<=study.startHz) errors.push('The stop frequency must exceed the start frequency.');
+  if(study.port==='Impedance'&&source.angle!==0)errors.push('Local impedance ports require normal incidence.');
   const f=study.points>1?study.stopHz:study.startHz;
   const tilt=Math.sin(source.angle*rad);
   if(study.mx+1<=f*cell.periodX/source.speed*(1+Math.abs(tilt*Math.cos(source.azimuth*rad)))||
      study.my+1<=f*cell.periodY/source.speed*(1+Math.abs(tilt*Math.sin(source.azimuth*rad))))
-    errors.push('请提高截断阶数，覆盖传播级次。');
-  if(new Set(layers.map(l=>l.id)).size!==layers.length) errors.push('结构层 ID 重复。');
+    errors.push('Increase the truncation orders to include all propagating orders.');
+  if(new Set(layers.map(l=>l.id)).size!==layers.length) errors.push('Layer IDs must be unique.');
   for(const layer of layers) try{parseContours(layer,cell);}catch(e){errors.push(e.message);}
   if(!errors.length&&(2*study.mx+1)*(2*study.my+1)>225&&(!squareSymmetry({cell,study,source,layers})||study.mx>19))
-    errors.push('普通单元最多 225 个谐波。正入射方形周期、居中解析圆或空层支持 M=N≤19。');
+    errors.push('General cells support up to 225 harmonics. At normal incidence, square cells with only centred circles or empty layers support M = N ≤ 19.');
   return errors;
 }
 
@@ -33,12 +33,12 @@ export function sample(model,hz,maps=model.layers.map(l=>coefficients(l,model)),
   for(let m=-study.mx;m<=study.mx;m++) for(let n=-study.my;n<=study.my;n++){
     const x=x0+m*source.speed/(hz*cell.periodX),y=y0+n*source.speed/(hz*cell.periodY);
     const q=1-x*x-y*y;
-    if(!local&&Math.abs(q)<1e-12) throw Error(hz+' Hz 处于截止点，请微调频率。');
+    if(!local&&Math.abs(q)<1e-12) throw Error(hz+' Hz is at cutoff. Adjust the frequency slightly.');
     full.push({m,n,x,y,q});
   }
   let modes=full,groups;
   if(full.length>225){
-    if(!squareSymmetry(model)||study.mx>19)throw Error('超出可求解的截断范围。');
+    if(!squareSymmetry(model)||study.mx>19)throw Error('The requested truncation exceeds the supported range.');
     const orbits=new Map();
     for(const v of full){
       const a=Math.abs(v.m),b=Math.abs(v.n),key=Math.max(a,b)*100+Math.min(a,b);
@@ -96,7 +96,7 @@ export function sample(model,hz,maps=model.layers.map(l=>coefficients(l,model)),
       azimuth:q>0&&x*x+y*y>1e-24?Math.atan2(y,x)/rad:null,R:a,T:b,r:pair(r),t:pair(t),p:pair(field)};
   });
   const error=Math.abs(1-R-T);
-  if(!(error<1e-5)||!field.every(Number.isFinite)) throw Error('数值误差超限，请检查材料或截断阶。');
+  if(!(error<1e-5)||!field.every(Number.isFinite)) throw Error('Numerical error exceeds tolerance. Check the materials and truncation orders.');
   return {hz,R,T,error,z,orders};
 }
 export function pressure(s,x,y){

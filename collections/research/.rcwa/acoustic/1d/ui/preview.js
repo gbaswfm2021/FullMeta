@@ -16,16 +16,16 @@ export function draw({previewCanvas:canvas,previewContext:c,getElement,selectedP
   c.font='12px "Segoe UI",sans-serif';
   canvas.graphicsTooltipAt=null;
   const s=samples[index], spectrum=samples.length>1;
-  const label=status||(spectrum?'频谱 · 总功率':'传播级次 · 功率占比');
+  const label=status||(spectrum?'Spectrum · Total power':'Propagating orders · Power fraction');
   canvas.setAttribute('aria-label',label);
   const summary=getElement?.('#preview-summary'), note=getElement?.('#geometry-note');
   if(summary) summary.textContent=label;
-  if(note) note.textContent=s?'选择下方频点查看各级次。图中结构为单周期示意。':'';
+  if(note) note.textContent=s?'Select a frequency below to inspect each order. The diagram shows one period.':'';
   if(!s){text(status, w/2,h/2,amber,'center');return;}
   const split=w>535?Math.round(w*.30):0;
   const top=48,bottom=h-31,left=split+46,right=w-24;
   if(split){
-    text('单元截面   /   x–y',18,23,ink);
+    text('Cell cross-section / x–y',18,23,ink);
     const circular=model.study.method==="Circular";
     const a=circular?[]:slices(model), length=a.reduce((v,l)=>v+l.depth,0);
     const dy=Math.max(10,bottom-top), width=(split-55)*.72;
@@ -57,7 +57,7 @@ export function draw({previewCanvas:canvas,previewContext:c,getElement,selectedP
   const values=spectrum?samples:s.orders.filter(o=>o.angle!==null);
   const x=i=>left+(right-left)*(spectrum?i/(values.length-1):(i+.5)/values.length);
   const y=v=>bottom-v*(bottom-top);
-  text(spectrum?'频率  /  Hz':'衍射级次  /  m',left,23,ink);
+  text(spectrum?'Frequency / Hz':'Diffraction order / m',left,23,ink);
   text('● R',right-82,23,amber);text('● T',right-35,23,teal);
   for(let i=0;i<=4;i++){
     const py=y(i/4);

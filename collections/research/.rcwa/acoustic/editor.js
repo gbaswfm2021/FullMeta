@@ -25,12 +25,12 @@ export async function acousticEditor({model,modelLocation,sources,schema,profile
     samples=[];index=0;
     status=validate(doc)[0];
     if(status) return refresh();
-    status='正在计算…';
+    status='Computing…';
     const job=worker=new Worker(workerUrl,{type:'module'});
     job.onmessage=({data})=>{
       if(job!==worker) return;
-      if(data.slice) status='计算中 · 切片 '+data.slice+' / '+data.count;
-      else if(data.done) status='计算中 '+data.done+' / '+doc.model.study.points;
+      if(data.slice) status='Computing · Slice '+data.slice+' / '+data.count;
+      else if(data.done) status='Computing '+data.done+' / '+doc.model.study.points;
       else {
         stop();
         samples=data.samples||[];
@@ -39,7 +39,7 @@ export async function acousticEditor({model,modelLocation,sources,schema,profile
       }
       refresh();
     };
-    job.onerror=e=>{if(job===worker){stop();status=e.message||'求解器加载失败';refresh();}};
+    job.onerror=e=>{if(job===worker){stop();status=e.message||'Could not load the solver';refresh();}};
     job.postMessage({profileId:profile.id,model:doc.model});
     refresh();
   }
@@ -56,7 +56,7 @@ export async function acousticEditor({model,modelLocation,sources,schema,profile
     },
     mountEditorPanels({settingsView}){
       panel=mountResults(settingsView,i=>{index=i;refresh();},()=>{
-        if(worker){stop();status='已停止';refresh();}else calculate();
+        if(worker){stop();status='Stopped';refresh();}else calculate();
       });
       refresh();
       return ()=>{stop();panel.dispose();panel=null;preview=null;key=null;};

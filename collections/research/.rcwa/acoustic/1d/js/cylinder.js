@@ -42,7 +42,7 @@ function hankel(n,x){
 function lattice(kP,beta,L){
   const q=Math.min(...[1,-1].map(s=>sin((kP+s*beta)/2)**2));
   const width=2*Math.ceil(20/q);
-  if(width>16000) throw Error('过于接近衍射截止点，请微调频率。');
+  if(width>16000) throw Error('Too close to a diffraction cutoff. Adjust the frequency slightly.');
   const w=new Float64Array(width+1);
   w[width/2]=1;
   for(let j=width/2;j>0;j--) w[width-j+1]=w[j-1]=w[j]*j/(width-j+1);
@@ -64,7 +64,7 @@ export function cylinder(model,k,X,incident) {
   const {source,study,cell,layers:[layer]}=model;
   const x=k*layer.depth/2, z=x*source.speed/layer.speed,L=study.order;
   if(x<0.2||x>10||z>10||k*cell.period<32||layer.depth>0.55*cell.period||L>32)
-    throw Error('圆柱谐波法要求 0.2 ≤ ka ≤ 10、内部 ka ≤ 10、kP ≥ 32、直径 ≤ 0.55P、M ≤ 32。可选择切片法。');
+    throw Error('Circular requires 0.2 ≤ ka ≤ 10, internal ka ≤ 10, kP ≥ 32, diameter ≤ 0.55P and M ≤ 32. Alternatively, use Sliced.');
   const S=lattice(k*cell.period,k*cell.period*X[L],L);
   const Y=neumann(x,L+1),N=2*L+1,A=identity(N),rhs=new Float64Array(2*N);
   for(let i=0;i<N;i++){

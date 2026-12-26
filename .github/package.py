@@ -11,7 +11,9 @@ subprocess.run(["git","-c","core.autocrlf=false","archive","--format=tar","-o","
 with tarfile.open("source.tar") as source:
     for member in source:
         if not member.isfile() or member.name.startswith((".agents/",".claude/",".github/")): continue
-        assert not member.name.startswith("collections/research/projects/")
+        if member.name.startswith(("projects/", "collection/research/projects/", "collections/research/projects/")):
+            if member.name != "collections/research/projects/README.md":
+                raise ValueError("Private project file in source archive")
         source.extract(member,root,filter="data")
 with tarfile.open("runtime.tar") as tar:
     assert all(f.isfile() for f in tar)
@@ -47,7 +49,7 @@ else:
     <PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     </PropertyGroup></Project>""")
     run("dotnet","publish",build,"-r","linux-x64","--self-contained","true","-c","Release","-o",ray/".runtime")
-(root/"START-HERE.txt").write_text("""FullMeta 3.0.1 | Portable x64
+(root/"START-HERE.txt").write_text("""FullMeta 3.0.2 | Portable x64
 Extract the entire folder into a writable location. Keep all hidden folders.
 On Windows double-click FullMeta.exe. On Linux run ./fullmeta from a terminal.
 Open http://127.0.0.1:9876/ if the browser does not open automatically.
@@ -57,7 +59,8 @@ Back up collections/research/projects before replacing or upgrading this folder.
 Includes the kernel, browser modules, portable Python for module verification,
 FEM and Gerchberg-Saxton engines and ray tracer.
 Advanced metadata indexing is disabled. PlotStudio Python rendering and external
-Gmsh meshing dependencies are not bundled. RCWA is included. No private projects or examples.
+Gmsh meshing dependencies are not bundled. RCWA includes acoustic and optical
+1D and 2D scenarios. Local projects belong in collections/research/projects.
 """)
-archive=shutil.make_archive("FullMeta-v3.0.1-"+("windows-x64" if win else "linux-x64"), "zip" if win else "gztar", ".", "FullMeta")
+archive=shutil.make_archive("FullMeta-v3.0.2-"+("windows-x64" if win else "linux-x64"), "zip" if win else "gztar", ".", "FullMeta")
 shutil.unpack_archive(archive,"Extracted Test")

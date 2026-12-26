@@ -15,7 +15,7 @@ test('Local impedance, both buffers and truncated Gaussian',()=>{
   const [s]=sweep(m);
   close(s.R,.3678782022,1e-7);close(s.T,1-s.R);
   m.source.angle=5;
-  assert.throws(()=>sweep(m),/零周期相位/);
+  assert.throws(()=>sweep(m),/zero phase shift per period/);
   Object.assign(m.source,{angle:0,kind:'Plane'});
   Object.assign(m.layers[0],{density:m.source.density,speed:m.source.speed,shape:'Strip'});
   const [air]=sweep(m),t=air.orders[32].t;
@@ -55,9 +55,9 @@ test('Gaussian copper array and insufficient orders',()=>{
   close(s.R+s.T,1,1e-6);
   assert.equal(s.orders.filter(o=>o.angle!==null).length,27);
   a.study.order=10;assert.ok(issues(a).length);
-  a.study.order=24;a.layers[0].depth=2;assert.throws(()=>sweep(a),/直径/);
+  a.study.order=24;a.layers[0].depth=2;assert.throws(()=>sweep(a),/diameter/);
 });
-test('Explicit cutoff diagnostic',()=>assert.throws(()=>sample(model(),343/.15),/截止/));
+test('Explicit cutoff diagnostic',()=>assert.throws(()=>sample(model(),343/.15),/cutoff/));
 
 test('Periodic cylinder converges independently of slice count and agrees with Q4 FEM',()=>{
   const m=example('air-copper-array').model;
@@ -87,7 +87,7 @@ test('Oblique circular orders mirror under reversed incidence',()=>{
     close(o.T,t.orders.at(-1-i).T);
   });
   m.layers.push({...m.layers[0],id:'second'});
-  assert.throws(()=>sweep(m),/单排圆柱/);
+  assert.throws(()=>sweep(m),/single row of cylinders/);
 });
 
 test('Sliced copper converges in power and complex amplitudes against both references',()=>{

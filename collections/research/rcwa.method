@@ -4397,7 +4397,7 @@
               "type": "object",
               "properties": {
                 "period": {
-                  "title": "周期 Ly (m)",
+                  "title": "Period Ly (m)",
                   "type": "number",
                   "default": 0.15,
                   "minimum": 1e-07,
@@ -4413,7 +4413,7 @@
               "type": "object",
               "properties": {
                 "kind": {
-                  "title": "声源",
+                  "title": "Source",
                   "type": "string",
                   "enum": [
                     "Plane",
@@ -4421,35 +4421,35 @@
                   ]
                 },
                 "angle": {
-                  "title": "入射角 (°)",
+                  "title": "Incidence angle (°)",
                   "type": "number",
                   "default": 0,
                   "minimum": -85,
                   "maximum": 85
                 },
                 "width": {
-                  "title": "高斯 σ (m)",
+                  "title": "Gaussian width σ (m)",
                   "type": "number",
                   "default": 0.2,
                   "minimum": 1e-07,
                   "maximum": 100000000
                 },
                 "distance": {
-                  "title": "源到首层 (m)",
+                  "title": "Source to first layer (m)",
                   "type": "number",
                   "default": 0,
                   "minimum": 0,
                   "maximum": 100000000
                 },
                 "density": {
-                  "title": "环境密度 (kg/m³)",
+                  "title": "Ambient density (kg/m³)",
                   "type": "number",
                   "default": 1.225,
                   "minimum": 1e-07,
                   "maximum": 100000000
                 },
                 "speed": {
-                  "title": "环境声速 (m/s)",
+                  "title": "Ambient sound speed (m/s)",
                   "type": "number",
                   "default": 343,
                   "minimum": 1e-07,
@@ -4481,7 +4481,7 @@
                     "minLength": 1
                   },
                   "shape": {
-                    "title": "截面",
+                    "title": "Cross-section",
                     "type": "string",
                     "enum": [
                       "Strip",
@@ -4490,35 +4490,35 @@
                     ]
                   },
                   "depth": {
-                    "title": "厚度 / 直径 (m)",
+                    "title": "Thickness or diameter (m)",
                     "type": "number",
                     "default": 0.04,
                     "minimum": 1e-07,
                     "maximum": 100000000
                   },
                   "fill": {
-                    "title": "条带填充比",
+                    "title": "Strip fill fraction",
                     "type": "number",
                     "default": 0.45,
                     "minimum": 0,
                     "maximum": 1
                   },
                   "slices": {
-                    "title": "轮廓切片数（仅 Sliced）",
+                    "title": "Contour slices (Sliced only)",
                     "type": "integer",
                     "default": 16,
                     "minimum": 1,
                     "maximum": 2048
                   },
                   "density": {
-                    "title": "密度 (kg/m³)",
+                    "title": "Density (kg/m³)",
                     "type": "number",
                     "default": 3,
                     "minimum": 1e-07,
                     "maximum": 100000000
                   },
                   "speed": {
-                    "title": "声速 (m/s)",
+                    "title": "Sound speed (m/s)",
                     "type": "number",
                     "default": 235,
                     "minimum": 1e-07,
@@ -4526,8 +4526,8 @@
                   },
                   "contours": {
                     "type": "string",
-                    "title": "多边形材料与顶点 (m)",
-                    "description": "每行材料名 密度 声速，或材料名 x,y x,y x,y …。用 air 挖孔。",
+                    "title": "Polygon materials and vertices (m)",
+                    "description": "Enter “material density speed” or “material x,y x,y x,y …” on each line. Use air for holes.",
                     "x-fullmeta-ui-behavior": {
                       "context": "projectEditing",
                       "format": "fullmeta-ui-behavior/1",
@@ -4556,13 +4556,13 @@
                   "speed"
                 ],
                 "additionalProperties": false,
-                "title": "声学层"
+                "title": "Acoustic layer"
               },
               "maxItems": 16,
               "default": [
                 {
                   "id": "s1",
-                  "name": "周期条带",
+                  "name": "Periodic strip",
                   "shape": "Strip",
                   "depth": 0.04,
                   "fill": 0.45,
@@ -4576,28 +4576,28 @@
               "type": "object",
               "properties": {
                 "startHz": {
-                  "title": "起始频率 (Hz)",
+                  "title": "Start frequency (Hz)",
                   "type": "number",
                   "default": 1500,
                   "minimum": 1e-07,
                   "maximum": 100000000
                 },
                 "stopHz": {
-                  "title": "终止频率 (Hz)",
+                  "title": "Stop frequency (Hz)",
                   "type": "number",
                   "default": 4000,
                   "minimum": 1e-07,
                   "maximum": 100000000
                 },
                 "points": {
-                  "title": "频点数",
+                  "title": "Frequency points",
                   "type": "integer",
                   "default": 41,
                   "minimum": 1,
                   "maximum": 201
                 },
                 "order": {
-                  "title": "截断阶 M",
+                  "title": "Truncation order M",
                   "type": "integer",
                   "default": 6,
                   "minimum": 1,
@@ -4605,7 +4605,7 @@
                 },
                 "method": {
                   "type": "string",
-                  "title": "求解方法（切片 / 圆柱谐波）",
+                  "title": "Solver (sliced or cylindrical harmonics)",
                   "enum": [
                     "Sliced",
                     "Circular",
@@ -4638,14 +4638,14 @@
               "type": "object",
               "properties": {
                 "periodX": {
-                  "title": "周期 Px (m)",
+                  "title": "Period Px (m)",
                   "type": "number",
                   "default": 0.16,
                   "minimum": 1e-07,
                   "maximum": 100000000
                 },
                 "periodY": {
-                  "title": "周期 Py (m)",
+                  "title": "Period Py (m)",
                   "type": "number",
                   "default": 0.14,
                   "minimum": 1e-07,
@@ -4662,28 +4662,28 @@
               "type": "object",
               "properties": {
                 "angle": {
-                  "title": "极角 θ (°)",
+                  "title": "Polar angle θ (°)",
                   "type": "number",
                   "default": 10,
                   "minimum": 0,
                   "maximum": 85
                 },
                 "azimuth": {
-                  "title": "方位角 φ (°)",
+                  "title": "Azimuth φ (°)",
                   "type": "number",
                   "default": 32,
                   "minimum": -360,
                   "maximum": 360
                 },
                 "density": {
-                  "title": "环境密度 (kg/m³)",
+                  "title": "Ambient density (kg/m³)",
                   "type": "number",
                   "default": 1.225,
                   "minimum": 1e-07,
                   "maximum": 100000000
                 },
                 "speed": {
-                  "title": "环境声速 (m/s)",
+                  "title": "Ambient sound speed (m/s)",
                   "type": "number",
                   "default": 343,
                   "minimum": 1e-07,
@@ -4713,7 +4713,7 @@
                     "minLength": 1
                   },
                   "depth": {
-                    "title": "层厚 (m)",
+                    "title": "Layer thickness (m)",
                     "type": "number",
                     "default": 0.04,
                     "minimum": 1e-07,
@@ -4721,8 +4721,8 @@
                   },
                   "contours": {
                     "type": "string",
-                    "title": "多边形材料与顶点 (m)",
-                    "description": "按行输入材料名 密度 声速，或材料名 x,y x,y x,y …，x 和 y 从单元左下角起算。",
+                    "title": "Polygon materials and vertices (m)",
+                    "description": "Enter “material density speed” or “material x,y x,y x,y …” on each line. Measure x and y from the lower left of the cell.",
                     "x-fullmeta-ui-behavior": {
                       "context": "projectEditing",
                       "format": "fullmeta-ui-behavior/1",
@@ -4748,20 +4748,20 @@
                   "contours"
                 ],
                 "additionalProperties": false,
-                "title": "声学层"
+                "title": "Acoustic layer"
               },
               "minItems": 1,
               "maxItems": 64,
               "default": [
                 {
                   "id": "base",
-                  "name": "入口 · L 形与方块",
+                  "name": "Entrance · L-shape and square",
                   "depth": 0.03,
                   "contours": "A 1.5 268\nB 1.08 425\nA 0,0 0.08,0 0.08,0.035 0.04,0.035 0.04,0.105 0,0.105\nB 0.08,0.07 0.12,0.07 0.12,0.105 0.08,0.105"
                 },
                 {
                   "id": "top",
-                  "name": "出口 · 横条",
+                  "name": "Exit · Horizontal strip",
                   "depth": 0.02,
                   "contours": "B 1.08 425\nB 0.04,0.035 0.16,0.035 0.16,0.07 0.04,0.07"
                 }
@@ -4771,42 +4771,42 @@
               "type": "object",
               "properties": {
                 "startHz": {
-                  "title": "起始频率 (Hz)",
+                  "title": "Start frequency (Hz)",
                   "type": "number",
                   "default": 3100,
                   "minimum": 1e-07,
                   "maximum": 100000000
                 },
                 "stopHz": {
-                  "title": "终止频率 (Hz)",
+                  "title": "Stop frequency (Hz)",
                   "type": "number",
                   "default": 4000,
                   "minimum": 1e-07,
                   "maximum": 100000000
                 },
                 "points": {
-                  "title": "频点数",
+                  "title": "Frequency points",
                   "type": "integer",
                   "default": 1,
                   "minimum": 1,
                   "maximum": 201
                 },
                 "mx": {
-                  "title": "x 截断 M",
+                  "title": "Truncation in x (M)",
                   "type": "integer",
                   "default": 4,
                   "minimum": 1,
                   "maximum": 19
                 },
                 "my": {
-                  "title": "y 截断 N",
+                  "title": "Truncation in y (N)",
                   "type": "integer",
                   "default": 4,
                   "minimum": 1,
                   "maximum": 19
                 },
                 "port": {
-                  "title": "两端边界（开放 / 局部阻抗）",
+                  "title": "Port boundaries (open or local impedance)",
                   "type": "string",
                   "enum": [
                     "Open",
@@ -4816,7 +4816,7 @@
                 },
                 "plane": {
                   "type": "number",
-                  "title": "声压切面 z / 总厚度",
+                  "title": "Pressure slice z / total thickness",
                   "minimum": 0,
                   "maximum": 1,
                   "default": 0.6

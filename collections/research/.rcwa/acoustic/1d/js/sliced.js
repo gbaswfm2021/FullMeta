@@ -61,7 +61,7 @@ function slab(slice,source,X,even,k0){
   }
   const depth=k0*slice.depth;
   const steps=Math.max(0,Math.ceil(Math.log2(depth*Math.sqrt(norm)/.5)));
-  if(steps>40||!Number.isFinite(steps)) throw Error('尺度或阻抗对比过大。');
+  if(steps>40||!Number.isFinite(steps)) throw Error('The scale or impedance contrast is too large.');
   const h=depth/2**steps;
   let C=I,S=I,term=I;
   for(let j=1;j<=8;j++){

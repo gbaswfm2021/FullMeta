@@ -1,11 +1,11 @@
-# 2D-periodic Acoustic RCWA
+# Acoustic 2D RCWA
 
-在 FullMeta 的 collections/research 中打开“双周期 · 双材料阶梯单元”重现三维 FEM 对照，或打开“多材料 · 斜边开孔与三角形”查看五点扫频。也可以在 Create Task 中选择本应用。
+In **collections → research → RCWA → Create Task**, choose **Acoustic 2D**. The [stepped cell with two materials](../../../examples/dual-lattice/rcwa.json) reproduces the 3D FEM comparison. The [slanted opening and triangle](../../../examples/oblique-ring/rcwa.json) demonstrates a five-point sweep.
 
-## 建模
+## Build the model
 
-1. 在周期单元设置矩形晶格 Px、Py。入射平面为 z = 0，沿 +z 堆叠结构层。极角从 +z 起算，方位角从 +x 向 +y 起算。入口与出口使用相同环境流体。
-2. 右键结构层添加声学层。每层指定厚度和独立的材料表。轮廓框按行先声明材料名、密度 (kg/m³)、声速 (m/s)，再填写材料名和至少三个 x,y 顶点 (m)。例如在 0.16 m × 0.14 m 单元中输入
+1. Set rectangular periods Px and Py under **Unit cell**. The entrance is at z = 0. Layers stack along +z. Measure the polar angle from +z and the azimuth from +x toward +y. Both ports use the same ambient fluid.
+2. Right-click **Layers** to add an acoustic layer. Each layer has a thickness and a separate material table. First define each material by name, density (kg/m³) and sound speed (m/s). Then enter its name and at least three x,y vertices in metres. Try these lines for a 0.16 m × 0.14 m cell.
 
 ~~~text
 A 1.6 275
@@ -15,18 +15,18 @@ air 0.04,0.07 0.065,0.04 0.09,0.07 0.065,0.1
 B 0.1,0.01 0.15,0.01 0.15,0.09
 ~~~
 
-原点在左下角。轮廓自动闭合，请使用简单多边形。可重复同一材料绘制多个分离区域，可用凹多边形。后画覆盖先画，air 恢复环境介质，空层也为环境介质。跨周期轮廓需拆分到单元两边。曲线用多边形拟合，沿 z 变化的截面用多层逼近，最多 64 层。当前没有直接导入三维 CAD 的功能。
+The origin is at the lower left. Contours close automatically. Use simple polygons, including concave ones. Reuse a material for separate regions. Later shapes override earlier ones. Use `air` to restore the ambient fluid. An empty layer contains ambient fluid. Split shapes that cross periodic boundaries between the two edges. Approximate curves with polygons and changes along z with up to 64 layers. Direct 3D CAD import is unavailable.
 
-独立圆柱可单独占一层，材料声明后输入 `Cu circle 0.25 0.25 0.1`，三个数字依次是圆心 x、y 和半径（m）。层厚即柱高。预览以折线绘制，求解器按圆盘傅里叶变换直接计算。多轮廓组合仍使用多边形。
+An isolated cylinder can occupy its own layer. After declaring Cu, enter `Cu circle 0.25 0.25 0.1`. The values give the centre x, centre y and radius in metres. Layer thickness sets the cylinder height. The preview draws line segments, while the solver uses the analytic Fourier transform of a disk. Use polygons for combined contours.
 
-3. 在扫频与结果设置频率、M、N 和相对切面深度。单点取起始频率。M、N 分别保留 ±M、±N 阶，一般含零阶在内最多 225 个谐波。方形周期正入射，且各层只含居中圆或环境流体时，利用正方形对称性可设 M=N≤19。开放端口精确截止频率需微调。建议逐步加密两个方向和几何切片，比较目标级次复幅值。无损功率平衡只能检查数值守恒，不能证明收敛。
-4. 左图显示选中层，未选层时按切面定位，恰在层间时显示上游层。中图显示指定深度的总声压模，颜色随当前切面范围缩放。右图按功率平方根显示各传播级或扫频总量。扫频时用频点选择器切换。
-5. 表格角度从各自出射侧的外法线起算。导出 CSV 含所有频点及倏逝级，r 和 t 分别在入口、出口取相位，p 为所选切面上的各阶复系数。导出切面 CSV 给出当前频点 64 × 64 个空间采样，包含左下边界，省略右上重复周期端点。
+3. Under **Sweep and results**, set frequency, M, N and relative slice depth. A single point uses the start frequency. The solver retains orders −M to +M and −N to +N, normally up to 225 harmonics including zero. At normal incidence, square cells containing only centred circles or ambient layers can use square symmetry with M = N ≤ 19. Shift frequencies away from exact open-port cutoffs. Refine both directions and the geometry slices, comparing complex amplitudes of the target orders. Power conservation alone does not establish convergence.
+4. The left plot shows the selected layer or the layer at the slice depth. At an interface it shows the upstream layer. The centre plot displays total pressure magnitude at that depth with colours scaled to the slice range. The right plot uses square-root power scaling for propagating orders or sweep totals. Use the frequency selector to change samples.
+5. Table angles refer to the outward normal on each side. **Export CSV** includes every frequency and evanescent order. The phases of r and t refer to entrance and exit. The values p are complex order coefficients at the selected slice. **Export slice CSV** gives 64 × 64 spatial samples at the current frequency, including the lower and left boundaries and excluding duplicate upper and right endpoints.
 
-采用 exp(+iωt)，入口入射幅度为 1 Pa。材料按线性、各向同性、无损压力声学处理。高密度材料只体现密度和声速，不含固体剪切波、弹性耦合或热黏损耗。高反差材料和窄缝需单独验证。
+The solver uses exp(+iωt) and an incident pressure of 1 Pa. Materials obey linear, isotropic, lossless pressure acoustics. Dense materials contribute only density and sound speed. The model excludes shear waves, elastic coupling and thermoviscous losses. Validate high contrasts and narrow gaps separately.
 
-## 端面条件
+## Port conditions
 
-Open 是默认的开放半空间。Impedance 用于匹配 FullMeta FEM 正入射的局部阻抗端面，Z = ρc，需将两侧空气段也建成结构层。端口波为 (p ± Z v_z)/2。入口反射场取总压力减去入射压力，出口取总压力。功率为端面压力模平方积分与入射值之比。所有傅里叶分量均计入端口总功率，因此表中传播级之和可能小于总量。两种条件对非零横向波数通常不等价。
+**Open** uses open half-spaces by default. **Impedance** matches local FullMeta FEM ports at normal incidence with Z = ρc. Include the air gaps on both sides as explicit layers. Port waves are (p ± Z v_z)/2. Use total pressure minus incident pressure for entrance reflection and total pressure at the exit. Port power is the integral of squared pressure magnitude divided by the incident integral. Totals include all Fourier components, so the propagating orders in the table may sum to less than the total. These boundary conditions generally differ for nonzero transverse wavenumbers.
 
-[验证记录](../validation/README.md) · [求解器说明](../specification/README.md)
+[Validation data](../validation/comparison.csv) · [Solver notes](../specification/README.md)

@@ -8,8 +8,8 @@
   },
   "metadata": {
     "id": "multi-region",
-    "name": "非对称 U 形与斜边 · 多材料",
-    "description": "3 kHz 周期高斯入射。U 形截面分成两段，另一材料为斜边四边形。"
+    "name": "Asymmetric U-shape and sloping edge with multiple materials",
+    "description": "Periodic Gaussian incidence at 3 kHz. The U-shaped section has two arms. The other material forms a quadrilateral with a sloping edge."
   },
   "model": {
     "cell": {
@@ -26,7 +26,7 @@
     "layers": [
       {
         "id": "s1",
-        "name": "双材料轮廓",
+        "name": "Two-material contour",
         "shape": "Polygon",
         "depth": 0.12,
         "fill": 0.45,

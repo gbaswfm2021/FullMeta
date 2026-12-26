@@ -45,10 +45,10 @@ near(coeff(),.75);
 layers[0].contours='H 2.45 343\nH 0,0 .16,0 0,.14\nH 0,0 .16,0 .16,.14';
 near(coeff(),.625);
 layers[0].contours='X 0,0 .16,0 .16,.14';
-assert.throws(()=>sweep(model),/声明/);
+assert.throws(()=>sweep(model),/Declare/);
 layers[0].contours='';
 study.startHz=343/.16;
-assert.throws(()=>sweep(model),/截止/);
+assert.throws(()=>sweep(model),/cutoff/);
 const pillar=structuredClone(doc.model);
 pillar.cell={periodX:.5,periodY:.5};
 pillar.source.angle=0;
@@ -84,5 +84,5 @@ for(const j of [0,1]){
   expand(apply(reducedOps[j],input)).forEach((x,i)=>near(x,out[i],1e-6));
 }
 pillar.source.angle=3;
-assert.throws(()=>sweep(pillar),/正入射/);
+assert.throws(()=>sweep(pillar),/normal incidence/);
 console.log('Schema, examples, FEM modes, Bloch field, slab, disk, symmetry and impedance passed.');
