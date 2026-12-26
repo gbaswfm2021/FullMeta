@@ -1,8 +1,14 @@
 name: Contributor folder report
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      number:
+        description: Pull request number
+        required: true
+        type: number
 permissions:
   pull-requests: read
 jobs:
@@ -16,16 +22,27 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, subprocess
-          pr=json.load(open(os.environ["GITHUB_EVENT_PATH"]))["pull_request"]
+          event=json.load(open(os.environ["GITHUB_EVENT_PATH"]))
+          number=int(event["number"] if "number" in event else event["inputs"]["number"])
+          endpoint=f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{number}"
+          def read_pr():
+              return json.loads(subprocess.check_output(["gh","api",endpoint]))
+          pr=read_pr()
+          head=pr["head"]["sha"]
+          if "pull_request" in event and head!=event["pull_request"]["head"]["sha"]:
+              raise SystemExit("Outdated review. Check the latest revision.")
           owner=pr["user"]["login"].lower()
           roles={"yuee2026-beep":["fem","optimizer","rcwa"],"arminhgh":["raytracing","raytracing3d","rcwa"]}
           methods=roles.get(owner,[])
-          paths=json.loads(subprocess.check_output(["gh","api","--paginate","--slurp",f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{pr['number']}/files?per_page=100"]))
+          paths=json.loads(subprocess.check_output(["gh","api","--paginate","--slurp",endpoint+"/files?per_page=100"]))
           files=[f for group in paths for f in group]
+          if read_pr()["head"]["sha"]!=head:
+              raise SystemExit("Revision changed during review. Run again.")
           def assigned(path):
               return any(path==f"collections/research/{m}.method" or path.startswith(f"collections/research/.{m}/") for m in methods)
           outside=sum(any(not assigned(f[k]) for k in ("filename","previous_filename") if k in f) for f in files)
-          message=f"{outside} of {len(files)} files need review outside the assigned folders."
+          message=f"PR #{number} by @{owner} at {head}: {outside} of {len(files)} files outside the assigned folders."
+          print(message)
           if len(files)!=pr["changed_files"]: message+=" Incomplete list. Review the full diff."
           if outside or len(files)!=pr["changed_files"]: print("::warning::"+message)
           with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as summary:
