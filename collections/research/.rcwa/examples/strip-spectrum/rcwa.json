@@ -1,0 +1,51 @@
+{
+  "application": "rcwa",
+  "format": "fullmeta-rcwa/1",
+  "x-fullmeta-schema": {
+    "id": "https://fullmeta.local/applications/rcwa/rcwa.schema.json",
+    "name": "rcwa",
+    "version": 1
+  },
+  "metadata": {
+    "id": "strip-spectrum",
+    "name": "周期条带 · 透射谱",
+    "description": ""
+  },
+  "model": {
+    "cell": {
+      "period": 0.15
+    },
+    "source": {
+      "kind": "Plane",
+      "angle": 0,
+      "width": 0.2,
+      "distance": 0,
+      "density": 1.225,
+      "speed": 343
+    },
+    "layers": [
+      {
+        "id": "s1",
+        "name": "周期条带",
+        "shape": "Strip",
+        "depth": 0.04,
+        "fill": 0.45,
+        "slices": 16,
+        "density": 3,
+        "speed": 235
+      }
+    ],
+    "study": {
+      "startHz": 1500,
+      "stopHz": 4000,
+      "points": 41,
+      "order": 6,
+      "method": "Sliced"
+    }
+  },
+  "scenario": {
+    "physics": "acoustics",
+    "dimension": 1,
+    "profileId": "acoustic-1d"
+  }
+}

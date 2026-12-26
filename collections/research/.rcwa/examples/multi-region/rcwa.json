@@ -1,0 +1,52 @@
+{
+  "application": "rcwa",
+  "format": "fullmeta-rcwa/1",
+  "x-fullmeta-schema": {
+    "id": "https://fullmeta.local/applications/rcwa/rcwa.schema.json",
+    "name": "rcwa",
+    "version": 1
+  },
+  "metadata": {
+    "id": "multi-region",
+    "name": "非对称 U 形与斜边 · 多材料",
+    "description": "3 kHz 周期高斯入射。U 形截面分成两段，另一材料为斜边四边形。"
+  },
+  "model": {
+    "cell": {
+      "period": 0.3
+    },
+    "source": {
+      "kind": "Gaussian",
+      "angle": 0,
+      "width": 0.055,
+      "distance": 0.08,
+      "density": 1.225,
+      "speed": 343
+    },
+    "layers": [
+      {
+        "id": "s1",
+        "name": "双材料轮廓",
+        "shape": "Polygon",
+        "depth": 0.12,
+        "fill": 0.45,
+        "slices": 96,
+        "density": 3,
+        "speed": 235,
+        "contours": "A 1.6 260\nB 1.05 440\nA 0.02,-0.125 0.10,-0.125 0.10,-0.10 0.04,-0.10 0.04,-0.05 0.10,-0.05 0.10,-0.025 0.02,-0.025\nB 0.02,0.025 0.10,0.05 0.10,0.125 0.02,0.10"
+      }
+    ],
+    "study": {
+      "startHz": 3000,
+      "stopHz": 4000,
+      "points": 1,
+      "order": 32,
+      "method": "Sliced"
+    }
+  },
+  "scenario": {
+    "physics": "acoustics",
+    "dimension": 1,
+    "profileId": "acoustic-1d"
+  }
+}

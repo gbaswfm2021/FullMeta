@@ -6,6 +6,10 @@ use serde_json::{json, Value};
 use std::f64::consts::{PI, TAU};
 
 pub(crate) mod convergence;
+mod li;
+mod nvf;
+#[cfg(test)]
+mod metal_tests;
 mod vector;
 
 type Matrix = Mat<c64>;
@@ -16,6 +20,8 @@ pub(crate) const MAX_SAMPLES: usize = 2000;
 
 #[derive(Deserialize)]
 pub struct Project {
+    #[serde(skip)]
+    pub(crate) dispersion: Option<crate::dispersion::Dispersion>,
     application: String,
     format: String,
     model: Model,
@@ -216,6 +222,8 @@ enum Polarization {
 enum Convolution {
     #[default]
     Full,
+    Li,
+    Nvf,
     MatlabLegacy,
 }
 
@@ -242,7 +250,11 @@ enum CustomLayer {
     Rectangular {
         thickness_um: f64,
         ridge_index: f64,
+        #[serde(default)]
+        ridge_extinction: f64,
         groove_index: f64,
+        #[serde(default)]
+        groove_extinction: f64,
         fill: f64,
     },
     Rectangular2d {
@@ -269,7 +281,11 @@ enum CustomLayer {
     Tapered {
         thickness_um: f64,
         ridge_index: f64,
+        #[serde(default)]
+        ridge_extinction: f64,
         groove_index: f64,
+        #[serde(default)]
+        groove_extinction: f64,
         entrance_fill: f64,
         exit_fill: f64,
         slices: usize,
@@ -278,6 +294,11 @@ enum CustomLayer {
 
 enum Permittivity {
     Homogeneous(c64),
+    ComplexGrating {
+        epsilon: Matrix,
+        inverse: Matrix,
+        normal_inverse: Matrix,
+    },
     Grating {
         epsilon: Mat<f64>,
         inverse: Option<Mat<f64>>,
@@ -746,8 +767,8 @@ fn make_preset_layers(
             layers.push(grating_slice(
                 common,
                 thickness,
-                ridge,
-                groove,
+                c64::new(ridge, 0.0),
+                c64::new(groove, 0.0),
                 fill,
                 layer_number,
             )?);
@@ -794,16 +815,34 @@ fn uniform_layer(thickness: f64, n: f64, k: f64) -> Result<Layer> {
 fn grating_slice(
     common: &Setup,
     thickness: f64,
-    ridge: f64,
-    groove: f64,
+    ridge: c64,
+    groove: c64,
     fill: f64,
     layer_number: usize,
 ) -> Result<Layer> {
     if fill == 0.0 || fill == 1.0 || ridge == groove {
         let index = if fill == 0.0 { groove } else { ridge };
-        return Ok(homogeneous_layer(thickness, c64::new(index, 0.0)));
+        return Ok(homogeneous_layer(thickness, index));
     }
     let n = 2 * common.fourier_order + 1;
+    if matches!(common.convolution, Convolution::Li | Convolution::Nvf) || ridge.im != 0.0 || groove.im != 0.0 {
+        if matches!(common.convolution, Convolution::MatlabLegacy) {
+            return Err("Lossy gratings require full or li convolution.".into());
+        }
+        let a = ridge * ridge;
+        let b = groove * groove;
+        let epsilon = li::stripe(n, a, b, fill);
+        let inverse = li::invert(&epsilon)?;
+        let normal_inverse = if matches!(common.convolution, Convolution::Li | Convolution::Nvf) {
+            li::stripe(n, a.inv(), b.inv(), fill)
+        } else {
+            inverse.clone()
+        };
+        return Ok(Layer { thickness, material: Permittivity::ComplexGrating {
+            epsilon, inverse, normal_inverse,
+        }});
+    }
+    let (ridge, groove) = (ridge.re, groove.re);
     let groove_eps = groove.powi(2);
     let contrast = ridge.powi(2) - groove_eps;
     let coefficients: Vec<_> = (0..n)
@@ -858,10 +897,13 @@ fn make_custom_layers(common: &Setup, definitions: &[CustomLayer]) -> Result<Vec
     for (i, definition) in definitions.iter().enumerate() {
         let layer_number = i + 1;
         let mut append_patterned =
-            |thickness, ridge_index, groove_index, first_fill, last_fill, slices| -> Result<()> {
+            |thickness, ridge_index: c64, groove_index: c64, first_fill, last_fill, slices| -> Result<()> {
                 positive(thickness, "Layer thickness")?;
-                positive(ridge_index, "Ridge refractive index")?;
-                positive(groove_index, "Groove refractive index")?;
+                positive(ridge_index.re, "Ridge refractive index")?;
+                positive(groove_index.re, "Groove refractive index")?;
+                if ![ridge_index.im, groove_index.im].iter().all(|k| k.is_finite() && *k <= 0.0) {
+                    return Err("Extinction coefficients must be finite and nonnegative.".into());
+                }
                 if !(0.0..=1.0).contains(&first_fill) || !(0.0..=1.0).contains(&last_fill) {
                     return Err("Fill fractions must be between 0 and 1.".into());
                 }
@@ -890,8 +932,11 @@ fn make_custom_layers(common: &Setup, definitions: &[CustomLayer]) -> Result<Vec
                 thickness_um,
                 ridge_index,
                 groove_index,
+                ridge_extinction,
+                groove_extinction,
                 fill,
-            } => append_patterned(thickness_um, ridge_index, groove_index, fill, fill, 1),
+            } => append_patterned(thickness_um, c64::new(ridge_index, -ridge_extinction),
+                c64::new(groove_index, -groove_extinction), fill, fill, 1),
             CustomLayer::Rectangular2d { .. } | CustomLayer::Circular2d { .. } => {
                 Err("A two-dimensional patterned layer requires a y period.".into())
             }
@@ -899,13 +944,15 @@ fn make_custom_layers(common: &Setup, definitions: &[CustomLayer]) -> Result<Vec
                 thickness_um,
                 ridge_index,
                 groove_index,
+                ridge_extinction,
+                groove_extinction,
                 entrance_fill,
                 exit_fill,
                 slices,
             } => append_patterned(
                 thickness_um,
-                ridge_index,
-                groove_index,
+                c64::new(ridge_index, -ridge_extinction),
+                c64::new(groove_index, -groove_extinction),
                 entrance_fill,
                 exit_fill,
                 slices,
@@ -952,6 +999,26 @@ fn modes(layer: &Layer, kx: &[f64], tm: bool) -> Result<(Matrix, Matrix, Vec<c64
                 .map(|&q| if tm { q / epsilon } else { q })
                 .collect();
             Ok((Matrix::identity(n, n), diag(&v), q))
+        }
+        Permittivity::ComplexGrating { epsilon, inverse, normal_inverse } => {
+            // For TM, Ez is tangential but Ex is normal to the stripe.
+            // Solve [1/epsilon] A = Kx [epsilon]^-1 Kx - I.
+            let a = if tm {
+                let b = Matrix::from_fn(n, n, |i, j| inverse[(i,j)] * (kx[i]*kx[j])
+                    - if i == j { 1.0 } else { 0.0 });
+                normal_inverse.partial_piv_lu().solve(b)
+            } else {
+                Matrix::from_fn(n, n, |i, j| -epsilon[(i,j)] + if i == j { kx[i]*kx[i] } else { 0.0 })
+            };
+            finite(&a, "Complex grating operator")?;
+            let eigen = a.eigen().map_err(|e| format!("Grating eigensolve failed: {e:?}"))?;
+            let w = eigen.U().to_owned();
+            let q: Vec<_> = (0..n).map(|i| modal_root(eigen.S().column_vector()[i])).collect();
+            let mut v = if tm { normal_inverse * &w } else { w.clone() };
+            for j in 0..n {
+                for i in 0..n { v[(i,j)] *= q[j]; }
+            }
+            Ok((w, v, q))
         }
         Permittivity::Grating { epsilon, inverse } => {
             if tm {
@@ -1140,11 +1207,32 @@ pub fn solve(project: &Project) -> Result<Spectrum> {
     let s = &project.model.setup;
     s.validate()?;
     let wavelengths = s.wavelengths()?;
-    let layers = match &project.model.structure {
+    if let Some(dispersion) = &project.dispersion {
+        // The setup belongs to the active operation (including convergence overrides).
+        // Only the optical properties of the structure vary across this grid.
+        if wavelengths.len() > 1 {
+            dispersion.at(*wavelengths.last().unwrap())?;
+        }
+        let mut cases = wavelengths.iter().map(|&wavelength| {
+            let resolved: Project = serde_json::from_value(dispersion.at(wavelength)?)
+                .map_err(|e| e.to_string())?;
+            solve_fixed(s, &resolved.model.structure, &[wavelength])
+        });
+        let mut spectrum = cases.next().ok_or("Empty wavelength sweep.")??;
+        for case in cases { spectrum.append_parameter_case(case?)?; }
+        spectrum.wdl_te_db = wdl(&spectrum.samples, |sample| sample.te.as_ref());
+        spectrum.wdl_tm_db = wdl(&spectrum.samples, |sample| sample.tm.as_ref());
+        return Ok(spectrum);
+    }
+    solve_fixed(s, &project.model.structure, &wavelengths)
+}
+
+fn solve_fixed(s: &Setup, structure: &Structure, wavelengths: &[f64]) -> Result<Spectrum> {
+    let layers = match structure {
         Structure::Preset(preset, exit_layers) => make_preset_layers(s, preset, exit_layers)?,
         Structure::Custom(definitions) => make_custom_layers(s, definitions)?,
         Structure::Vector(period_y, definitions) => {
-            return vector::solve(s, *period_y, definitions, &wavelengths)
+            return vector::solve(s, *period_y, definitions, wavelengths)
         }
     };
     if s.fourier_order_y != 0 || s.transmitted_order_y != 0 || s.azimuth_angle_deg != 0.0 {
@@ -1156,12 +1244,8 @@ pub fn solve(project: &Project) -> Result<Spectrum> {
     // Limit concurrency because each recursion stores a dense forward matrix per layer.
     let bytes_per_wavelength = layers.len() * orders.len().pow(2) * size_of::<c64>();
     let threads = (256 * 1024 * 1024 / bytes_per_wavelength.max(1)).clamp(1, 8);
-    let pool = rayon::ThreadPoolBuilder::new()
-        .num_threads(threads.min(std::thread::available_parallelism().map_or(1, |n| n.get())))
-        .build()
-        .map_err(|err| format!("Could not start the wavelength workers: {err}"))?;
     let incident_kx = s.incident_index * s.incidence_angle_deg.to_radians().sin();
-    let samples: Vec<Sample> = pool.install(|| {
+    let solve_grid = || {
         wavelengths
             .par_iter()
             .map(|&wavelength| {
@@ -1203,8 +1287,18 @@ pub fn solve(project: &Project) -> Result<Spectrum> {
                     phase_reference: None,
                 })
             })
-            .collect::<Result<_>>()
-    })?;
+            .collect::<Result<Vec<Sample>>>()
+    };
+    let samples = if wavelengths.len() == 1 {
+        solve_grid()?
+    } else {
+        let pool = rayon::ThreadPoolBuilder::new()
+            .num_threads(threads.min(std::thread::available_parallelism().map_or(1, |n| n.get())))
+            .build()
+            .map_err(|err| format!("Could not start the wavelength workers: {err}"))?;
+        pool.install(solve_grid)?
+    };
+
     Ok(Spectrum {
         format: "fullmeta-rcwa-spectrum/1",
         orders,

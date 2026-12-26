@@ -8,7 +8,7 @@
       "program": "rcwa-engine",
       "entry": "--operation-study",
       "protocol": "ndjson-stdio",
-      "description": "Run a wavelength, parameter, or incidence angle sweep, or a Fourier convergence check, for the opened RCWA project.",
+      "description": "Run a wavelength, parameter, or incidence angle sweep, or a Fourier convergence check, for the opened RCWA task.",
       "effects": { "readOnly": false, "createsArtifacts": true, "idempotent": false },
       "inputSchema": { "$ref": "#/$defs/studyInput" },
       "eventSchema": { "$ref": "#/$defs/studyEvent" },
@@ -69,8 +69,9 @@
           "type": "array", "minItems": 2, "maxItems": 2,
           "items": { "type": "integer", "minimum": -100, "maximum": 100 }
         },
+        "autoStop": { "type": "boolean" },
         "truncations": {
-          "type": "array", "minItems": 2, "maxItems": 8,
+          "type": "array", "minItems": 2, "maxItems": 16,
           "items": {
             "type": "array", "minItems": 2, "maxItems": 2,
             "items": { "type": "integer", "minimum": 0, "maximum": 100 }

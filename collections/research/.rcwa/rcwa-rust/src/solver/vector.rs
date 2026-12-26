@@ -1,17 +1,26 @@
+mod parity;
+use super::li;
 use super::{
-    diag, finite, homogeneous_root, modal_root, positive, wdl, Convolution, CustomLayer, Efficiencies, Matrix,
-    OrderDirection, OrderDirections, Polarization, Result, Sample, Setup, Spectrum, I,
+    diag, finite, homogeneous_root, modal_root, positive, wdl, Convolution, CustomLayer,
+    Efficiencies, Matrix, OrderDirection, OrderDirections, Polarization, Result, Sample, Setup,
+    Spectrum, I,
 };
 use faer::{c64, prelude::Solve, Mat};
+use parity::Basis;
 use std::f64::consts::{PI, TAU};
 
-pub(super) const MAX_HARMONICS: usize = 225;
+pub(super) const MAX_HARMONICS: usize = 625;
 const MAX_LAYERS: usize = 32;
 const CUTOFF: f64 = 1e-12;
 
 enum Dielectric {
     Uniform(c64),
-    Pattern { epsilon: Matrix, inverse: Matrix },
+    Pattern {
+        epsilon: Matrix,
+        inverse: Matrix,
+        transverse: Option<[Matrix; 2]>,
+        cross: Option<Matrix>,
+    },
 }
 
 struct Layer {
@@ -46,8 +55,11 @@ fn patterned_dielectric(
     orders: &[[i32; 2]],
     inside: c64,
     background: c64,
+    shape: li::Shape,
+    periods: [f64; 2],
+    method: Convolution,
     coefficient: impl Fn(i32, i32) -> f64,
-) -> Dielectric {
+) -> Result<Dielectric> {
     let n = orders.len();
     let contrast = inside - background;
     let epsilon = Mat::from_fn(n, n, |i, j| {
@@ -60,7 +72,25 @@ fn patterned_dielectric(
         }) + contrast * coefficient(mi - mj, ni - nj)
     });
     let inverse = epsilon.partial_piv_lu().solve(Mat::identity(n, n));
-    Dielectric::Pattern { epsilon, inverse }
+    finite(&inverse, "Permittivity matrix inversion")?;
+    let (transverse, cross) = match method {
+        Convolution::Nvf => {
+            let (diagonal, xy) =
+                super::nvf::blocks(orders, shape, periods, &epsilon, inside, background)?;
+            (Some(diagonal), Some(xy))
+        }
+        Convolution::Li => (
+            Some(li::transverse(orders, inside, background, shape)?),
+            None,
+        ),
+        _ => (None, None),
+    };
+    Ok(Dielectric::Pattern {
+        epsilon,
+        inverse,
+        transverse,
+        cross,
+    })
 }
 
 fn permittivity(n: f64, k: f64) -> Result<c64> {
@@ -72,7 +102,12 @@ fn permittivity(n: f64, k: f64) -> Result<c64> {
     Ok(index * index)
 }
 
-fn make_layer(layer: &CustomLayer, orders: &[[i32; 2]], periods: [f64; 2]) -> Result<Layer> {
+fn make_layer(
+    layer: &CustomLayer,
+    orders: &[[i32; 2]],
+    periods: [f64; 2],
+    method: Convolution,
+) -> Result<Layer> {
     let (thickness, dielectric) = match *layer {
         CustomLayer::Uniform {
             thickness_um,
@@ -101,12 +136,13 @@ fn make_layer(layer: &CustomLayer, orders: &[[i32; 2]], periods: [f64; 2]) -> Re
             } else if fill_x == 1.0 && fill_y == 1.0 {
                 Dielectric::Uniform(ridge)
             } else {
-                patterned_dielectric(orders, ridge, background, |m, n| {
+                let shape = li::Shape::Rectangle([fill_x, fill_y]);
+                patterned_dielectric(orders, ridge, background, shape, periods, method, |m, n| {
                     fill_x
                         * fill_y
                         * sinc_pi(f64::from(m) * fill_x)
                         * sinc_pi(f64::from(n) * fill_y)
-                })
+                })?
             };
             (thickness_um, dielectric)
         }
@@ -129,9 +165,16 @@ fn make_layer(layer: &CustomLayer, orders: &[[i32; 2]], periods: [f64; 2]) -> Re
             let dielectric = if radius_um == 0.0 || inside == background {
                 Dielectric::Uniform(background)
             } else {
-                patterned_dielectric(orders, inside, background, |m, n| {
-                    disk_overlap(radius_um, periods, m, n)
-                })
+                let shape = li::Shape::Disk(periods.map(|period| radius_um / period));
+                patterned_dielectric(
+                    orders,
+                    inside,
+                    background,
+                    shape,
+                    periods,
+                    method,
+                    |m, n| disk_overlap(radius_um, periods, m, n),
+                )?
             };
             (thickness_um, dielectric)
         }
@@ -164,21 +207,31 @@ fn uniform_modes(epsilon: c64, k: &[[f64; 2]]) -> Result<(Matrix, Vec<c64>)> {
         let beta = -I * q[order];
         let [x, y] = k[order];
         let transverse = [x, y];
-        let diagonal = if i / n == j / n { beta } else { c64::new(0.0, 0.0) };
+        let diagonal = if i / n == j / n {
+            beta
+        } else {
+            c64::new(0.0, 0.0)
+        };
         diagonal + c64::new(transverse[i / n] * transverse[j / n], 0.0) / beta
     });
     let q = q.iter().copied().chain(q.iter().copied()).collect();
     Ok((admittance, q))
 }
 
-fn layer_modes(layer: &Layer, k: &[[f64; 2]]) -> Result<(Matrix, Matrix, Vec<c64>)> {
+fn layer_modes(layer: &Layer, k: &[[f64; 2]], basis: &Basis) -> Result<(Matrix, Matrix, Vec<c64>)> {
     let n = k.len();
-    let (epsilon, inverse) = match &layer.dielectric {
+    let (epsilon, inverse, transverse, cross) = match &layer.dielectric {
         Dielectric::Uniform(epsilon) => {
             let (v, q) = uniform_modes(*epsilon, k)?;
-            return Ok((Matrix::identity(2 * n, 2 * n), v, q));
+            let q = basis.restrict(q);
+            return Ok((Matrix::identity(q.len(), q.len()), basis.reduce(v), q));
         }
-        Dielectric::Pattern { epsilon, inverse } => (epsilon, inverse),
+        Dielectric::Pattern {
+            epsilon,
+            inverse,
+            transverse,
+            cross,
+        } => (epsilon, inverse, transverse, cross),
     };
 
     // Dimensionless Maxwell blocks for E = (Ex, Ey), U = (Hy, -Hx).
@@ -201,16 +254,26 @@ fn layer_modes(layer: &Layer, k: &[[f64; 2]]) -> Result<(Matrix, Matrix, Vec<c64
             }
         };
         (if same_component {
-            epsilon[(order, j % n)]
+            let block = transverse.as_ref().map_or(epsilon, |blocks| &blocks[i / n]);
+            block[(order, j % n)]
         } else {
-            c64::new(0.0, 0.0)
+            cross.as_ref().map_or(c64::default(), |xy| {
+                if i < n {
+                    xy[(order, j % n)]
+                } else {
+                    xy[(j % n, order)]
+                }
+            })
         }) + coupling
     });
+    let p = basis.reduce(p);
+    let q_block = basis.reduce(q_block);
+    let size = p.nrows();
     let eigen = (&p * &q_block)
         .eigen()
         .map_err(|err| format!("Vector eigensolve failed: {err:?}"))?;
     let w = eigen.U().to_owned();
-    let q: Vec<_> = (0..2 * n)
+    let q: Vec<_> = (0..size)
         .map(|i| modal_root(-eigen.S().column_vector()[i]))
         .collect();
     if q.iter().any(|value| value.norm() <= CUTOFF) {
@@ -220,7 +283,7 @@ fn layer_modes(layer: &Layer, k: &[[f64; 2]]) -> Result<(Matrix, Matrix, Vec<c64
         );
     }
     let v = &q_block * &w;
-    let v = Matrix::from_fn(2 * n, 2 * n, |i, j| v[(i, j)] / (-I * q[j]));
+    let v = Matrix::from_fn(size, size, |i, j| v[(i, j)] / (-I * q[j]));
     Ok((w, v, q))
 }
 
@@ -328,45 +391,34 @@ fn solve_sample(
         .collect();
     let (on, _) = uniform_modes(c64::new(s.incident_index.powi(2), 0.0), &k)?;
     let (out, _) = uniform_modes(c64::new(s.exit_index.powi(2), 0.0), &k)?;
-    let identity = Matrix::identity(n, n);
-    let mut f = identity.clone();
-    let mut g = out.clone();
-    let mut forward_steps = Vec::with_capacity(layers.len());
-    for (index, layer) in layers.iter().enumerate().rev() {
-        let (w, v, q) =
-            layer_modes(layer, &k).map_err(|err| format!("Layer {}: {err}", index + 1))?;
-        let x: Vec<_> = q
-            .iter()
-            .map(|value| (-value * (TAU * layer.thickness / wavelength)).exp())
-            .collect();
-        let u = w.partial_piv_lu().solve(&f);
-        let h = v.partial_piv_lu().solve(&g);
-        let a = Mat::from_fn(n, n, |i, j| (u[(i, j)] + h[(i, j)]) * 0.5);
-        let b = Mat::from_fn(n, n, |i, j| (u[(i, j)] - h[(i, j)]) * 0.5);
-        let forward = a.partial_piv_lu().solve(diag(&x));
-        finite(&forward, "Vector layer transmission")?;
-        let product = &b * &forward;
-        let feedback = Mat::from_fn(n, n, |i, j| x[i] * product[(i, j)]);
-        f = &w * (&identity + &feedback);
-        g = &v * (&identity - &feedback);
-        forward_steps.push(forward);
-    }
     let mut inputs = Matrix::zeros(n, 2);
     let zero = count / 2;
     inputs[(zero, 0)] = c64::new(-sphi, 0.0);
     inputs[(zero + count, 0)] = c64::new(cphi, 0.0);
     inputs[(zero, 1)] = c64::new(theta.cos() * cphi, 0.0);
     inputs[(zero + count, 1)] = c64::new(theta.cos() * sphi, 0.0);
-    let boundary = g + &on * &f;
-    let incident = &on * &inputs;
-    let rhs = Mat::from_fn(n, 2, |i, j| incident[(i, j)] * 2.0);
-    let mut t = boundary.partial_piv_lu().solve(rhs);
-    let r = &f * &t - &inputs;
-    for forward in forward_steps.iter().rev() {
-        t = forward * &t;
-    }
-    finite(&r, "Vector reflection")?;
-    finite(&t, "Vector transmission")?;
+    // All current geometry primitives share both mirror planes.
+    let (r, t) = if theta == 0.0 && count >= 25 {
+        let mut r = Matrix::zeros(n, 2);
+        let mut t = Matrix::zeros(n, 2);
+        for axis in 0..2 {
+            let basis = Basis::new(orders, axis);
+            let (rr, tt) = propagate(
+                layers,
+                &k,
+                wavelength,
+                &basis,
+                basis.reduce(on.clone()),
+                basis.reduce(out.clone()),
+                basis.inputs(&inputs),
+            )?;
+            basis.accumulate(&rr, &mut r);
+            basis.accumulate(&tt, &mut t);
+        }
+        (r, t)
+    } else {
+        propagate(layers, &k, wavelength, &Basis::default(), on, out, inputs)?
+    };
     let directions = OrderDirections::new(k.iter().copied(), s.incident_index, s.exit_index);
     let efficiencies = |column| field_efficiencies(&r, &t, column, selected, s, &directions);
     let te = (!matches!(s.polarization, Polarization::TM))
@@ -386,6 +438,52 @@ fn solve_sample(
     })
 }
 
+fn propagate(
+    layers: &[Layer],
+    k: &[[f64; 2]],
+    wavelength: f64,
+    basis: &Basis,
+    on: Matrix,
+    out: Matrix,
+    inputs: Matrix,
+) -> Result<(Matrix, Matrix)> {
+    let n = inputs.nrows();
+    let identity = Matrix::identity(n, n);
+    let mut f = identity.clone();
+    let mut g = out.clone();
+    let mut forward_steps = Vec::with_capacity(layers.len());
+    for (index, layer) in layers.iter().enumerate().rev() {
+        let (w, v, q) =
+            layer_modes(layer, k, basis).map_err(|err| format!("Layer {}: {err}", index + 1))?;
+        let x: Vec<_> = q
+            .iter()
+            .map(|value| (-value * (TAU * layer.thickness / wavelength)).exp())
+            .collect();
+        let u = w.partial_piv_lu().solve(&f);
+        let h = v.partial_piv_lu().solve(&g);
+        let a = Mat::from_fn(n, n, |i, j| (u[(i, j)] + h[(i, j)]) * 0.5);
+        let b = Mat::from_fn(n, n, |i, j| (u[(i, j)] - h[(i, j)]) * 0.5);
+        let forward = a.partial_piv_lu().solve(diag(&x));
+        finite(&forward, "Vector layer transmission")?;
+        let product = &b * &forward;
+        let feedback = Mat::from_fn(n, n, |i, j| x[i] * product[(i, j)]);
+        f = &w * (&identity + &feedback);
+        g = &v * (&identity - &feedback);
+        forward_steps.push(forward);
+    }
+    let boundary = g + &on * &f;
+    let incident = &on * &inputs;
+    let rhs = Mat::from_fn(n, 2, |i, j| incident[(i, j)] * 2.0);
+    let mut t = boundary.partial_piv_lu().solve(rhs);
+    let r = &f * &t - &inputs;
+    for forward in forward_steps.iter().rev() {
+        t = forward * &t;
+    }
+    finite(&r, "Vector reflection")?;
+    finite(&t, "Vector transmission")?;
+    Ok((r, t))
+}
+
 pub(super) fn solve(
     s: &Setup,
     period_y: f64,
@@ -396,8 +494,8 @@ pub(super) fn solve(
     if !s.azimuth_angle_deg.is_finite() {
         return Err("Azimuth must be finite.".into());
     }
-    if !matches!(s.convolution, Convolution::Full) {
-        return Err("A 2D-periodic stack uses full Fourier convolution.".into());
+    if matches!(s.convolution, Convolution::MatlabLegacy) {
+        return Err("A 2D-periodic stack requires full, li or nvf convolution.".into());
     }
     let m = s.fourier_order;
     let n = s.fourier_order_y;
@@ -422,7 +520,14 @@ pub(super) fn solve(
         .ok_or("The selected vector diffraction order is outside the truncation.")?;
     let layers: Vec<_> = definitions
         .iter()
-        .map(|definition| make_layer(definition, &order_pairs, [s.period_um, period_y]))
+        .map(|definition| {
+            make_layer(
+                definition,
+                &order_pairs,
+                [s.period_um, period_y],
+                s.convolution,
+            )
+        })
         .collect::<Result<_>>()?;
     let field_reference = super::FieldReference {
         incident_index: s.incident_index,
@@ -436,8 +541,15 @@ pub(super) fn solve(
     let samples: Vec<_> = wavelengths
         .iter()
         .map(|&wavelength| {
-            solve_sample(s, field_reference, &layers, &order_pairs, selected, wavelength)
-                .map_err(|err| format!("Vector RCWA at {wavelength:.9} um: {err}"))
+            solve_sample(
+                s,
+                field_reference,
+                &layers,
+                &order_pairs,
+                selected,
+                wavelength,
+            )
+            .map_err(|err| format!("Vector RCWA at {wavelength:.9} um: {err}"))
         })
         .collect::<Result<_>>()?;
     Ok(Spectrum {
@@ -631,7 +743,9 @@ mod tests {
         let scalar = [CustomLayer::Rectangular {
             thickness_um: PILLAR_HEIGHT,
             ridge_index: N_PILLAR,
+            ridge_extinction: 0.0,
             groove_index: 1.0,
+            groove_extinction: 0.0,
             fill: FILL_X,
         }];
         let layers = super::super::make_custom_layers(&input, &scalar).unwrap();
@@ -644,8 +758,14 @@ mod tests {
         let sample = &vector.samples[0];
         for (tm, result) in [(false, &sample.te), (true, &sample.tm)] {
             let one = super::super::solve_polarization(
-                &input, &layers, WAVELENGTH, &kx, &sample.order_directions, tm,
-            ).unwrap();
+                &input,
+                &layers,
+                WAVELENGTH,
+                &kx,
+                &sample.order_directions,
+                tm,
+            )
+            .unwrap();
             let two = result.as_ref().unwrap();
             for (&a, &b) in one
                 .transmitted

@@ -1,0 +1,25 @@
+{
+  "format": "fullmeta-rcwa-scenario-registry/1",
+  "packages": [
+    {
+      "id": "acoustic-1d",
+      "file": "acoustic1d.json",
+      "default": false
+    },
+    {
+      "id": "acoustic-2d",
+      "file": "acoustic2d.json",
+      "default": false
+    },
+    {
+      "id": "optical-1d",
+      "file": "optical1d.json",
+      "default": true
+    },
+    {
+      "id": "optical-2d",
+      "file": "optical2d.json",
+      "default": false
+    }
+  ]
+}

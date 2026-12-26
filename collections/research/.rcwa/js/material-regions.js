@@ -18,14 +18,13 @@ export function materialRegions(model) {
   const bulk = layer => region(regionId(layer, 'bulk'), layer.name, layerIndex(layer), true);
   const layers = custom ? custom.layers.flatMap(layer => {
     if (layer.type === 'uniform') return [bulk(layer)];
-    const vector = layer.type === 'circular2d' || layer.type === 'rectangular2d';
     const [inside, outside] = layer.type === 'circular2d' ? ['Circular region', 'Background']
       : layer.type === 'rectangular2d' ? ['Pillar', 'Background'] : ['Ridge', 'Groove'];
     return [
       region(regionId(layer, 'ridge'), `${layer.name} · ${inside}`,
-        { n: layer.ridgeIndex, k: layer.ridgeExtinction ?? 0 }, vector),
+        { n: layer.ridgeIndex, k: layer.ridgeExtinction ?? 0 }, true),
       region(regionId(layer, 'groove'), `${layer.name} · ${outside}`,
-        { n: layer.grooveIndex, k: layer.grooveExtinction ?? 0 }, vector),
+        { n: layer.grooveIndex, k: layer.grooveExtinction ?? 0 }, true),
     ];
   }) : [
     ...filmIds.map((id, i) => region(id, `Film f${i + 1}`, real(i % 2 ? preset.silicaIndex : preset.titaniaIndex), true)).reverse(),
@@ -115,8 +114,8 @@ export function resolveMaterials(model, strict = false) {
     const [material] = materials;
     if (strict && !material) throw new Error(`Assign a material to ${label} in Materials.`);
     if (strict && materials.length > 1) throw new Error(`Assign only one material to ${label} (${materials.map(item => item.name).join(', ')}).`);
-    if (strict && !allowsLoss && material.refractiveIndexImag !== 0) {
-      throw new Error(`${label} requires a lossless material (k = 0).`);
+    if (strict && !allowsLoss && (material.refractiveIndexImag !== 0 || (material.dispersion ?? 'constant') !== 'constant')) {
+      throw new Error(`${label} requires a constant lossless material (k = 0).`);
     }
     indices.set(id, material ? { n: material.refractiveIndexReal, k: material.refractiveIndexImag } : real(undefined));
   }
@@ -133,9 +132,8 @@ export function resolveMaterials(model, strict = false) {
     customGeometry: { ...numeric.customGeometry, layers: numeric.customGeometry.layers.map(layer => {
       if (layer.type === 'uniform') return withBulk(layer);
       const ridge = index(regionId(layer, 'ridge')), groove = index(regionId(layer, 'groove'));
-      const vector = layer.type === 'circular2d' || layer.type === 'rectangular2d';
       return { ...layer, ridgeIndex: ridge.n, grooveIndex: groove.n,
-        ...(vector ? { ridgeExtinction: ridge.k, grooveExtinction: groove.k } : {}) };
+        ridgeExtinction: ridge.k, grooveExtinction: groove.k };
     }) },
   };
   const substrate = index('substrate');
