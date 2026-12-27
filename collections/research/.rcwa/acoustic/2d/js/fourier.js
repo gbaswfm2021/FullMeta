@@ -48,7 +48,7 @@ function integral({x,dx,lo,hi,dlo,dhi},m,n){
 
 // Circular indicator transform 2 J1(t)/t. Periodic angular quadrature
 // evaluates J1 without a power series at large arguments.
-function diskTransform(t){
+export function diskTransform(t){
   if(t<1e-5)return 1-t*t/8;
   let sum=0;
   const N=2*Math.ceil(t+36);

@@ -1,0 +1,33 @@
+{
+  "period": 0.15,
+  "order": 3,
+  "angleDeg": 20,
+  "frequenciesHz": [
+    3430
+  ],
+  "incident": "ambient",
+  "exit": "ambient",
+  "layers": [
+    {
+      "thickness": 0.04,
+      "fill": 0.45,
+      "ridge": "bar",
+      "groove": "ambient",
+      "shape": "Rectangle",
+      "fillY": 0.6
+    }
+  ],
+  "materials": {
+    "ambient": {
+      "rho": 1.225,
+      "c": 343
+    },
+    "bar": {
+      "rho": 3,
+      "c": 235
+    }
+  },
+  "azimuthDeg": 35,
+  "periodY": 0.123,
+  "orderY": 2
+}

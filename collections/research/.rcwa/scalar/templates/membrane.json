@@ -1,0 +1,62 @@
+{
+  "equation": "scalar-divergence/1",
+  "field": "uy",
+  "A": {
+    "tension": 1
+  },
+  "B": {
+    "mass": 1
+  },
+  "factorization": "direct",
+  "orderSign": 1,
+  "ui": {
+    "name": "Membrane waves",
+    "position": 5,
+    "group": "membrane",
+    "title": "Membrane materials",
+    "fields": {
+      "period": {
+        "type": "number",
+        "title": "Period (m)",
+        "default": 0.15,
+        "minimum": 1e-12
+      },
+      "frequency": {
+        "type": "number",
+        "title": "Frequency (Hz)",
+        "default": 1000,
+        "minimum": 1e-12
+      },
+      "tension": {
+        "type": "number",
+        "title": "Uniform tension (N/m)",
+        "default": 1000,
+        "minimum": 1e-12
+      },
+      "mass0": {
+        "type": "number",
+        "title": "Ambient mass (kg/m2)",
+        "default": 0.1,
+        "minimum": 1e-12
+      },
+      "mass": {
+        "type": "number",
+        "title": "Strip mass (kg/m2)",
+        "default": 0.2,
+        "minimum": 1e-12
+      }
+    },
+    "period": "period",
+    "frequency": "frequency",
+    "materials": {
+      "ambient": {
+        "tension": "tension",
+        "mass": "mass0"
+      },
+      "bar": {
+        "tension": "tension",
+        "mass": "mass"
+      }
+    }
+  }
+}

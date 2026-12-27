@@ -1,3 +1,4 @@
+import {projectScalar} from '../scalar/model.js';
 import {withExpressionFields} from './definition-inputs.js';
 import {migrateMaterials} from './material-regions.js';
 
@@ -11,6 +12,20 @@ export async function loadScenarios(read) {
       throw Error('Invalid RCWA scenario entry: '+entry.id);
     seen.add(entry.id);
     const mode=await read(entry.file);
+    if(mode.physics==='vector'){
+      if(mode.id!==entry.id||mode.id!=='vector-2d'||mode.dimension!==2||mode.branch!==3||mode.engine!=='scalar/worker.js')
+        throw Error('Invalid vector profile');
+      const shared=await read('scalar1d.json');
+      const metadata=structuredClone(shared.metadata);
+      metadata.properties.name.default=mode.name;
+      return {...shared,...mode,metadata,default:entry.default,editor:{...shared.editor,
+        overviewNote:'Choose Maxwell or fluid waves. Set both periods under Geometry. Add patterned layers or uniform films in incident-to-exit order. For Maxwell waves, assign the solid and background in each layer.'}};
+    }
+    if(mode.physics==='scalar'){
+      if(mode.id!==entry.id || mode.id!=='scalar-1d' || mode.dimension!==1 ||
+        mode.branch!==3 || mode.engine!=='scalar/worker.js') throw Error('Invalid scalar profile');
+      return {...mode,default:entry.default};
+    }
     const acoustic=mode.physics==='acoustics';
     if(mode.id!==entry.id || ![1,2].includes(mode.dimension) ||
       mode.id!==(acoustic?'acoustic':'optical')+'-'+mode.dimension+'d' ||
@@ -25,6 +40,16 @@ export function opticalProfile(project) {
     ? {id:'optical-1d',name:'Optical 1D'} : {id:'optical-2d',name:'Optical 2D'};
 }
 export function identifyProfile(value) {
+  if(value?.model?.study?.activeWave && Array.isArray(value.model.layers)){
+    const s=value.scenario;
+    if(Object.hasOwn(value.model.study,'orderY')){
+      if(s&&(s.physics!=='vector'||s.profileId!=='vector-2d'||s.dimension!==2))throw Error('Invalid vector task profile');
+      return 'vector-2d';
+    }
+    if(s && (s.physics!=='scalar'||s.profileId!=='scalar-1d'||s.dimension!==1))
+      throw Error('Invalid scalar task profile');
+    return 'scalar-1d';
+  }
   const cell=value?.model?.cell;
   let id;
   if(!cell) id=opticalProfile(value).id;
@@ -46,6 +71,10 @@ export function selectSchema(declaration,profile) {
     delete schema['x-fullmeta-ui-graphicsInterfaces'];
     delete schema['x-fullmeta-ui-behavior'];
     schema['x-fullmeta-runtime']={schema:'fullmeta-model-runtime/1',storage:schema['x-fullmeta-runtime'].storage,editorApi:{}};
+  }
+  if(profile.branch===3){
+    if(!profile.catalog)throw Error(profile.catalogError||'Missing scalar scenario catalog');
+    projectScalar(schema,profile.catalog,profile.dimension);
   }
   return schema;
 }

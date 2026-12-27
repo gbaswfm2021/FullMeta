@@ -1,0 +1,30 @@
+{
+  "period": 1.5e-06,
+  "order": 8,
+  "angleDeg": 20,
+  "frequenciesHz": [
+    299792458000000
+  ],
+  "incident": "ambient",
+  "exit": "ambient",
+  "layers": [
+    {
+      "thickness": 4e-07,
+      "fill": 0.45,
+      "ridge": "bar",
+      "groove": "ambient"
+    }
+  ],
+  "materials": {
+    "ambient": {
+      "mu": 1.25663706212e-06,
+      "epsilon": 8.854187812800385e-12
+    },
+    "bar": {
+      "mu": 1.25663706212e-06,
+      "epsilon": 1.9921922578800866e-11
+    }
+  },
+  "azimuthDeg": 35,
+  "polarization": "s"
+}

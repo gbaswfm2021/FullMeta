@@ -1,0 +1,9 @@
+{
+  "id": "vector-2d",
+  "name": "Vector Waves 2D",
+  "description": "Doubly periodic rectangular and circular arrays with coupled Maxwell or fluid waves.",
+  "branch": 3,
+  "dimension": 2,
+  "physics": "vector",
+  "engine": "scalar/worker.js"
+}

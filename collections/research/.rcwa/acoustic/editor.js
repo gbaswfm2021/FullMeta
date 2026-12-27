@@ -1,3 +1,4 @@
+import {acousticIncidence} from '../js/geometry-diagram.js';
 import {createSchemaProjectPackage} from '@fullmeta/module';
 export async function acousticEditor({model,modelLocation,sources,schema,profile}) {
   const base=await createSchemaProjectPackage({model,modelLocation,sources});
@@ -14,7 +15,8 @@ export async function acousticEditor({model,modelLocation,sources,schema,profile
   function refresh(){
     if(!preview?.model) return;
     const data={model:preview.model.model,samples,index,status};
-    draw(preview,data);
+    const source=preview.selectedPath?.[1]==='source'?preview.settingsDraft??data.model.source:data.model.source;
+    if(!acousticIncidence(preview,source,two))draw(preview,data);
     panel?.update(data);
   }
   function stop(){worker?.terminate();worker=null;}

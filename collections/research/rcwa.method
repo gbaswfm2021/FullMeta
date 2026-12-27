@@ -2,7 +2,7 @@
   "$id": "https://fullmeta.local/applications/rcwa/rcwa.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
-  "description": "Acoustic and optical diffraction in one- and two-dimensionally periodic structures.",
+  "description": "1D and 2D optical and acoustic diffraction, sweeps and optimization.",
   "properties": {
     "application": {
       "const": "rcwa",
@@ -4840,6 +4840,361 @@
             "study"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "study": {
+              "type": "object",
+              "properties": {
+                "activeWave": {
+                  "title": "Wave model",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "analyzer": {
+                  "title": "Maxwell study output",
+                  "type": "string",
+                  "enum": [
+                    "Both",
+                    "s",
+                    "p"
+                  ],
+                  "default": "Both"
+                },
+                "azimuthDeg": {
+                  "title": "Vector azimuth (deg)",
+                  "type": "number",
+                  "minimum": -360,
+                  "maximum": 360,
+                  "default": 0
+                },
+                "polarization": {
+                  "title": "Maxwell input",
+                  "type": "string",
+                  "enum": [
+                    "s",
+                    "p"
+                  ],
+                  "default": "s"
+                },
+                "angleDeg": {
+                  "type": "number",
+                  "title": "Incidence angle (deg)",
+                  "default": 0,
+                  "minimum": -89.99,
+                  "maximum": 89.99
+                },
+                "order": {
+                  "type": "integer",
+                  "title": "Fourier order M",
+                  "default": 8,
+                  "minimum": 0,
+                  "maximum": 96
+                },
+                "points": {
+                  "type": "integer",
+                  "title": "Frequency points",
+                  "default": 1,
+                  "minimum": 1,
+                  "maximum": 201
+                },
+                "span": {
+                  "type": "number",
+                  "title": "Full frequency span (%)",
+                  "default": 0,
+                  "minimum": 0,
+                  "maximum": 190
+                },
+                "mode": {
+                  "title": "Study type",
+                  "type": "string",
+                  "default": "Spectrum",
+                  "enum": [
+                    "Spectrum",
+                    "Parameter sweep",
+                    "Convergence",
+                    "Optimization",
+                    "Multi-parameter sweep",
+                    "Multi-variable optimization"
+                  ]
+                },
+                "axis": {
+                  "title": "Variable",
+                  "type": "string",
+                  "default": "Fill fraction",
+                  "enum": [
+                    "Fill fraction",
+                    "Y fill",
+                    "Thickness / period",
+                    "Angle (deg)",
+                    "Frequency scale"
+                  ]
+                },
+                "layer": {
+                  "title": "Layer number",
+                  "type": "integer",
+                  "default": 1,
+                  "minimum": 1,
+                  "maximum": 32
+                },
+                "start": {
+                  "title": "Lower bound",
+                  "type": "number",
+                  "default": 0.2
+                },
+                "stop": {
+                  "title": "Upper bound",
+                  "type": "number",
+                  "default": 0.8
+                },
+                "count": {
+                  "title": "Grid points",
+                  "type": "integer",
+                  "default": 7,
+                  "minimum": 3,
+                  "maximum": 101
+                },
+                "metric": {
+                  "title": "Power metric",
+                  "type": "string",
+                  "default": "Total T",
+                  "enum": [
+                    "Total T",
+                    "Total R",
+                    "Order T",
+                    "Order R"
+                  ]
+                },
+                "targetOrder": {
+                  "title": "Diffraction order m",
+                  "type": "integer",
+                  "default": 0,
+                  "minimum": -96,
+                  "maximum": 96
+                },
+                "goal": {
+                  "title": "Optimization goal",
+                  "type": "string",
+                  "default": "Maximize",
+                  "enum": [
+                    "Maximize",
+                    "Minimize"
+                  ]
+                },
+                "rounds": {
+                  "title": "Refinement rounds",
+                  "type": "integer",
+                  "default": 3,
+                  "minimum": 1,
+                  "maximum": 10
+                },
+                "stepM": {
+                  "title": "Convergence step M",
+                  "type": "integer",
+                  "default": 2,
+                  "minimum": 1,
+                  "maximum": 48
+                },
+                "maxM": {
+                  "title": "Convergence limit M",
+                  "type": "integer",
+                  "default": 16,
+                  "minimum": 2,
+                  "maximum": 96
+                },
+                "tolerance": {
+                  "title": "Absolute power tolerance",
+                  "type": "number",
+                  "default": 0.001,
+                  "minimum": 1e-12,
+                  "maximum": 1
+                },
+                "orderY": {
+                  "type": "integer",
+                  "title": "Fourier order My",
+                  "default": 2,
+                  "minimum": 0,
+                  "maximum": 48
+                },
+                "targetY": {
+                  "type": "integer",
+                  "title": "Diffraction order n",
+                  "default": 0,
+                  "minimum": -48,
+                  "maximum": 48
+                }
+              },
+              "required": [
+                "activeWave",
+                "angleDeg",
+                "order",
+                "points",
+                "span"
+              ],
+              "additionalProperties": false
+            },
+            "variables": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "title": "Study variable",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "readOnly": true,
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "default": "Variable"
+                  },
+                  "axis": {
+                    "title": "Variable",
+                    "type": "string",
+                    "default": "Disabled",
+                    "enum": [
+                      "Fill fraction",
+                      "Y fill",
+                      "Thickness / period",
+                      "Angle (deg)",
+                      "Frequency scale",
+                      "Disabled"
+                    ]
+                  },
+                  "layer": {
+                    "title": "Layer number",
+                    "type": "integer",
+                    "default": 1,
+                    "minimum": 1,
+                    "maximum": 32
+                  },
+                  "start": {
+                    "title": "Lower bound",
+                    "type": "number",
+                    "default": 0.2
+                  },
+                  "stop": {
+                    "title": "Upper bound",
+                    "type": "number",
+                    "default": 0.8
+                  },
+                  "count": {
+                    "title": "Grid points",
+                    "type": "integer",
+                    "default": 3,
+                    "minimum": 2,
+                    "maximum": 101
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "axis",
+                  "layer",
+                  "start",
+                  "stop",
+                  "count"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 8,
+              "default": [
+                {
+                  "id": "v1",
+                  "name": "Variable 1",
+                  "axis": "Fill fraction",
+                  "layer": 1,
+                  "start": 0.2,
+                  "stop": 0.8,
+                  "count": 5
+                },
+                {
+                  "id": "v2",
+                  "name": "Variable 2",
+                  "axis": "Thickness / period",
+                  "layer": 1,
+                  "start": 0.1,
+                  "stop": 0.5,
+                  "count": 5
+                }
+              ]
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "readOnly": true,
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "default": "Strip"
+                  },
+                  "ratio": {
+                    "type": "number",
+                    "title": "Thickness / period",
+                    "default": 0.26666666666666666,
+                    "minimum": 1e-12,
+                    "maximum": 1000000000000000.0
+                  },
+                  "fill": {
+                    "type": "number",
+                    "title": "Strip fill fraction",
+                    "default": 0.45,
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "shape": {
+                    "type": "string",
+                    "title": "Pillar shape",
+                    "enum": [
+                      "Rectangle",
+                      "Circle"
+                    ],
+                    "default": "Rectangle"
+                  },
+                  "fillY": {
+                    "type": "number",
+                    "title": "Y fill (rectangles)",
+                    "default": 0.6,
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "ratio",
+                  "fill"
+                ],
+                "additionalProperties": false,
+                "title": "Scalar layer"
+              },
+              "minItems": 1,
+              "maxItems": 32,
+              "default": [
+                {
+                  "id": "s1",
+                  "name": "Strip",
+                  "ratio": 0.26666666666666666,
+                  "fill": 0.45
+                }
+              ]
+            }
+          },
+          "required": [
+            "study",
+            "layers"
+          ],
+          "additionalProperties": {
+            "type": "object"
+          }
         }
       ],
       "properties": {
@@ -6165,7 +6520,9 @@
           "type": "string",
           "enum": [
             "acoustics",
-            "optics"
+            "optics",
+            "scalar",
+            "vector"
           ]
         },
         "dimension": {
@@ -6181,7 +6538,9 @@
             "acoustic-1d",
             "acoustic-2d",
             "optical-1d",
-            "optical-2d"
+            "optical-2d",
+            "scalar-1d",
+            "vector-2d"
           ]
         }
       }

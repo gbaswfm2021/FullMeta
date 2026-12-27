@@ -1,7 +1,7 @@
-import {zeros,identity,solve,mul,add} from '../../matrix.js';
+import {zeros,identity} from '../../matrix.js';
 import {coefficients,operators} from './fourier.js';
 import {parseContours} from './geometry.js';
-import {slab,apply} from './slab.js';
+import {propagate} from './slab.js';
 const rad=Math.PI/180;
 function squareSymmetry({cell,study,source,layers}){
   return source.angle===0&&cell.periodX===cell.periodY&&study.mx===study.my&&layers.every(l=>{
@@ -60,32 +60,14 @@ export function sample(model,hz,maps=model.layers.map(l=>coefficients(l,model)),
     }else parts.push({i,start,end});
     start=end;
   });
-  // Terminate the stack in the outgoing half-space. Retain the load only
-  // at the requested section to reconstruct its total complex pressure.
-  let load=solve(add(I,Y),add(I,Y,-1)),atPlane=null;
-  const exit=add(I,load),forward=[];
-  for(let j=parts.length-1;j>=0;j--){
-    const p=parts[j];
-    const [A,B]=operators(maps[p.i],modes,groups);
-    const {R,T}=slab(A,B,k*(p.end-p.start));
-    const U=solve(add(I,mul(R,load),-1),T);
-    forward[j]=U;
-    load=add(R,mul(T,mul(load,U)));
-    if(Math.abs(z-p.start)<=1e-12*total) atPlane={index:j,pressure:add(I,load)};
-    progress(parts.length-j,parts.length);
-  }
-  const inc=Math.sqrt(modes[center].q),rhs=new Float64Array(2*N);
-  rhs[2*center]=2*inc;
-  let u=solve(add(add(I,load,-1),mul(Y,add(I,load))),rhs);
-  const r=apply(add(I,load),u);
-  r[2*center]-=1;
-  let field;
-  forward.forEach((U,j)=>{
-    if(j===atPlane?.index) field=apply(atPlane.pressure,u);
-    u=apply(U,u);
-  });
-  const t=apply(exit,u);
-  field??=t;
+  // A general contour needs the Hermitian slab convention. Reconstruct
+  // pressure just before the selected part, or at the exit by default.
+  const inc=Math.sqrt(modes[center].q),input=new Float64Array(2*N);
+  input[2*center]=1;
+  const section=parts.findIndex(p=>Math.abs(z-p.start)<=1e-12*total);
+  const stack=parts.map(p=>({...p,thickness:p.end-p.start}));
+  const [{r,t,field}]=propagate(k,stack,p=>operators(maps[p.i],modes,groups),Y,Y,[input],
+    {complexSymmetric:false,section,progress});
   let R=0,T=0;
   const orders=full.map(({m,n,x,y,q,index},j)=>{
     const i=index??j,size=groups?.[i].length??1;

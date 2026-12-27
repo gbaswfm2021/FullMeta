@@ -20,6 +20,16 @@
       "id": "optical-2d",
       "file": "optical2d.json",
       "default": false
+    },
+    {
+      "id": "scalar-1d",
+      "file": "scalar1d.json",
+      "default": false
+    },
+    {
+      "id": "vector-2d",
+      "file": "vector2d.json",
+      "default": false
     }
   ]
 }

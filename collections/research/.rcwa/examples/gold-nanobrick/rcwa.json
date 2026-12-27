@@ -1,0 +1,117 @@
+{
+  "application": "rcwa",
+  "format": "fullmeta-rcwa/1",
+  "metadata": {
+    "id": "gold-nanobrick",
+    "name": "Gold nanobrick at 800 nm",
+    "description": "Experimental metal benchmark. The M = 5 preview checks the setup only. Compare Li and NVF and verify convergence before use."
+  },
+  "model": {
+    "study": {
+      "activeWave": "Vector Maxwell",
+      "analyzer": "Both",
+      "azimuthDeg": 0,
+      "polarization": "s",
+      "angleDeg": 0,
+      "order": 5,
+      "points": 1,
+      "span": 0,
+      "mode": "Spectrum",
+      "axis": "Fill fraction",
+      "layer": 1,
+      "start": 0.2,
+      "stop": 0.8,
+      "count": 7,
+      "metric": "Total R",
+      "targetOrder": 0,
+      "goal": "Maximize",
+      "rounds": 3,
+      "stepM": 1,
+      "maxM": 15,
+      "tolerance": 0.005,
+      "orderY": 5,
+      "targetY": 0
+    },
+    "variables": [
+      {
+        "id": "v1",
+        "name": "Variable 1",
+        "axis": "Fill fraction",
+        "layer": 1,
+        "start": 0.2,
+        "stop": 0.8,
+        "count": 5
+      },
+      {
+        "id": "v2",
+        "name": "Variable 2",
+        "axis": "Y fill",
+        "layer": 1,
+        "start": 0.2,
+        "stop": 0.8,
+        "count": 5
+      }
+    ],
+    "layers": [
+      {
+        "id": "s1",
+        "name": "Au nanobrick",
+        "ratio": 0.20833333333333334,
+        "shape": "Rectangle",
+        "fill": 0.25,
+        "fillY": 0.4166666666666667,
+        "solidMedium": "Au",
+        "gapMedium": "Incident"
+      },
+      {
+        "id": "s2",
+        "name": "SiO2 spacer",
+        "ratio": 0.20833333333333334,
+        "shape": "Uniform",
+        "fill": 1,
+        "fillY": 1,
+        "solidMedium": "Default solid",
+        "gapMedium": "Incident"
+      },
+      {
+        "id": "s3",
+        "name": "Au mirror",
+        "ratio": 0.5,
+        "shape": "Uniform",
+        "fill": 1,
+        "fillY": 1,
+        "solidMedium": "Au",
+        "gapMedium": "Incident"
+      }
+    ],
+    "optics": {
+      "period": 0.24,
+      "wavelength": 0.8,
+      "ambient": 1,
+      "index": 1.45,
+      "loss": 0,
+      "rule": "NVF",
+      "periodY": 0.24,
+      "substrate": 1
+    },
+    "pressure": {
+      "period": 0.15,
+      "frequency": 3430,
+      "rho0": 1.225,
+      "c0": 343,
+      "rho": 3,
+      "c": 235,
+      "periodY": 0.123
+    }
+  },
+  "x-fullmeta-schema": {
+    "name": "rcwa",
+    "id": "https://fullmeta.local/applications/rcwa/rcwa.schema.json",
+    "version": 1
+  },
+  "scenario": {
+    "physics": "vector",
+    "dimension": 2,
+    "profileId": "vector-2d"
+  }
+}
