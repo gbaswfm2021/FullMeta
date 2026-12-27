@@ -13,6 +13,7 @@ import { drawParameterMap, mapCellText } from './js/phase-map.js';
 import { angleSweepView, defaultAngleSweep, emptySweep, sweepConfiguration, sweepView } from './js/parameter-sweep.js';
 import { convergenceResult, convergenceView, validConvergence } from './js/convergence.js';
 import { validFieldReference } from './js/vector-phase.js';
+import { drawFieldMap, fieldMapResult, fieldMapView } from './js/field-map.js';
 
 const workspace = new URL('../../', import.meta.url);
 const documentInputs = { model: 'document.model', folder: 'document.folder', file: 'document.file' };
@@ -20,11 +21,13 @@ const wavelengthStudy = { id: 'rcwa-spectrum', name: 'RCWA spectrum' };
 const parameterStudy = { id: 'rcwa-parameter-sweep', name: 'RCWA parameter sweep' };
 const combinedStudy = { id: 'rcwa-parameter-wavelength-sweep', name: 'RCWA parameter × wavelength sweep' };
 const convergenceStudy = 'rcwa-convergence';
+const fieldMapStudy = 'rcwa-field-map';
 const studyLabels = {
   [wavelengthStudy.id]: 'Wavelength sweep',
   [parameterStudy.id]: 'Fixed-wavelength parameter sweep',
   [combinedStudy.id]: 'Parameter × wavelength sweep',
   [convergenceStudy]: 'Fourier convergence',
+  [fieldMapStudy]: 'Field map',
   'rcwa-two-parameter-sweep': 'Two-parameter sweep',
   'rcwa-angle-sweep': 'Incidence angle sweep',
 };
@@ -40,8 +43,12 @@ const resultQuantities = new Map([
   ['jonesMatrix', 'jonesMatrix'],
   ['highTransmissionCount', 'highTransmissionCount'],
   ['powerBalance', 'balance'],
+  ['layerAbsorption', 'absorption'],
 ]);
 const convergencePath = path => path?.[0] === 'model' && path[1] === 'results' && path[2] === 'fourierConvergence';
+const fieldMapPath = path => path?.[0] === 'model' && path[1] === 'results' && path[2] === 'fieldMap';
+// The run a results page shows when it is opened: its own study type, when one has been run.
+const pageStudy = path => convergencePath(path) ? convergenceStudy : fieldMapPath(path) ? fieldMapStudy : null;
 import { opticalProfile as projectProfile } from './js/profiles.js';
 
 function profileSettings(node, path, profile) {
@@ -211,6 +218,7 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
   }
   let services, latest, preview, panelMount, studyViews = {}, convergence, resultDraft = {};
   let convergenceDraft = {};
+  let fieldMapDraft = {}, fieldMapSettings;
   let angleDraft = { ...defaultAngleSweep }, angleSettings;
   const sweepDrafts = Object.fromEntries(studySections.map(section => [section, { ...emptySweep }]));
   const resultRuns = new Map();
@@ -264,6 +272,7 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
     const showIllumination = preview?.selectedPath?.[0] === 'model' && preview.selectedPath[1] === 'excitation';
     const showResults = preview?.selectedPath?.[0] === 'model' && preview.selectedPath[1] === 'results';
     const showConvergence = convergencePath(preview?.selectedPath);
+    const showFieldMap = fieldMapPath(preview?.selectedPath);
     const quantity = resultQuantities.get(preview?.selectedPath?.[2]) ?? 'transmission';
     if (showResults && !showConvergence && latest && !latest.diffraction) void loadDiffraction(latest);
     const diffraction = latest?.diffraction;
@@ -275,6 +284,7 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
     const profile = projectProfile(preview?.model);
     const vector = profile.id === 'optical-2d';
     convergence = convergenceView(setup, vector, convergenceDraft, disabled);
+    fieldMapSettings = fieldMapView(setup, vector, fieldMapDraft, disabled);
     angleSettings = angleSweepView(setup, angleDraft, disabled);
     const selectedOrder = vector ? `(m, n) = (${setup.transmittedOrder}, ${setup.transmittedOrderY})` : `m = ${setup.transmittedOrder}`;
     const harmonics = (2 * setup.fourierOrder + 1) * (vector ? 2 * setup.fourierOrderY + 1 : 1);
@@ -308,7 +318,14 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
     }
     const note = pendingResultRun ? 'Loading study results…' : historyError
       || (diffraction?.pending ? 'Loading individual diffraction orders…' : diffraction?.error);
-    const results = showResults && !showConvergence
+    const fieldMap = showFieldMap ? fieldMapResult(diffraction?.data, resultDraft) : undefined;
+    if (showFieldMap) {
+      summary = pendingResultRun ? 'Loading the field map…' : historyError || (fieldMap
+        ? simulationSnapshot(preview.model) === latest.modelSnapshot ? '' : 'Task inputs have changed since this field map.'
+        : diffraction?.pending ? 'Loading the field map…' : busy ? studyMessage
+          : 'Use Study → Field map to record E through the stack, then open this page.');
+    }
+    const results = showResults && !showConvergence && !showFieldMap
       ? resultExplorerView(latest?.spectrum, diffraction?.data, { ...resultDraft, quantity }, note, latest?.phaseReferenceAt,
         preview?.model?.model)
       : undefined;
@@ -322,11 +339,13 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
       illumination: { incidenceAngleDeg: setup.incidenceAngleDeg, azimuthAngleDeg: setup.azimuthAngleDeg,
         incidentIndex: setup.incidentIndex, polarization: setup.polarization, vector },
       films: filmStack(setup), definitionError, studies: studyViews, convergence, studyDisabled: disabled, studySummary,
+      fieldMapStudy: fieldMapSettings, fieldMap,
       angle: angleSettings,
       studyStatus: busy ? studyMessage : latest?.spectrum.convergence ? 'Open Results → Fourier convergence.'
+        : latest?.spectrum.fieldMap ? 'Open Results → Field map.'
         : latest ? 'Open Results to view the completed spectrum.' : '',
       results, comparison, summary, runs: [...resultRuns.values()], runId: pendingResultRun || latest?.runId,
-      librarySource: !showConvergence && !pendingResultRun && diffraction?.data
+      librarySource: !showConvergence && !showFieldMap && !pendingResultRun && diffraction?.data
         ? { spectrum: latest.spectrum, result: diffraction.data, referenceAt: latest.phaseReferenceAt } : undefined,
       href: latest ? artifactUrl(services, latest.folder, latest.runId, 'result.json').href : undefined,
     });
@@ -374,6 +393,23 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
       if (label) label.textContent = '14-layer coating and tapered grating';
       canvas.setAttribute('aria-label', 'From the incident side: 14 films from f14 to f1, finite substrate, and one period of the tapered grating');
       if (context) drawGrating({ canvas, context, setup });
+      return;
+    }
+    if (showFieldMap) {
+      if (fieldMap) {
+        if (label) label.textContent = fieldMap.plot.title;
+        canvas.setAttribute('aria-label', `${fieldMap.plot.title}. Horizontal axis x in micrometres, vertical axis z into the stack.`);
+        drawFieldMap(canvas, context, fieldMap.plot);
+      } else {
+        if (label) label.textContent = 'Field map';
+        canvas.setAttribute('aria-label', 'No field map');
+        if (context) {
+          context.clearRect(0, 0, canvas.width, canvas.height);
+          context.fillStyle = '#a9b6c8';
+          setCanvasFont(context, '13px system-ui');
+          context.fillText(summary || 'No field map.', 20, 34);
+        }
+      }
       return;
     }
     if (results?.parameterMap) {
@@ -471,7 +507,8 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
         if (!resultRuns.has(kind)) resultRuns.set(kind, { ...run, label: studyLabels[kind] });
       }
       if (completed.length && !latest && !pendingResultRun) {
-        const preferred = convergencePath(preview?.selectedPath) ? resultRuns.get(convergenceStudy) : null;
+        const page = pageStudy(preview?.selectedPath);
+        const preferred = page ? resultRuns.get(page) : null;
         await selectResultRun((preferred || completed[0]).runId);
       }
     } catch (error) {
@@ -513,6 +550,7 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
     const isParameterAction = binding.id === 'rcwa.runParameterSweep';
     const isConvergenceAction = binding.id === 'rcwa.runConvergence';
     const isAngleAction = binding.id === 'rcwa.runAngleSweep';
+    const isFieldMapAction = binding.id === 'rcwa.runFieldMap';
     if (isParameterAction && invocation?.input && !invocation.input.parameterSweep) {
       throw new Error('The parameter sweep needs a parameterSweep configuration.');
     }
@@ -523,9 +561,14 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
     if (isConvergenceAction && !check) throw new Error(convergence?.issue || 'Provide a convergence configuration.');
     const angleSweep = invocation?.input?.angleSweep ?? (isAngleAction && !invocation?.input ? angleSettings?.configuration : undefined);
     if (isAngleAction && !angleSweep) throw new Error(angleSettings?.issue || 'Provide an incidence angle sweep configuration.');
-    if ([check, parameterSweep, angleSweep].filter(Boolean).length > 1) throw new Error('Choose one sweep or convergence check.');
+    const fieldMapRequest = invocation?.input?.fieldMap
+      ?? (isFieldMapAction && !invocation?.input ? fieldMapSettings?.configuration : undefined);
+    if (isFieldMapAction && !fieldMapRequest) throw new Error(fieldMapSettings?.issue || 'Provide a field map configuration.');
+    if ([check, parameterSweep, angleSweep, fieldMapRequest].filter(Boolean).length > 1) {
+      throw new Error('Choose one sweep, convergence check or field map.');
+    }
     runRequested = busy = true;
-    studyMessage = check ? 'Comparing Fourier truncations…'
+    studyMessage = fieldMapRequest ? 'Calculating the field map…' : check ? 'Comparing Fourier truncations…'
       : angleSweep ? 'Calculating the RCWA incidence angle sweep…'
         : parameterSweep ? 'Calculating the RCWA parameter sweep…' : 'Calculating the RCWA wavelength sweep…';
     display();
@@ -539,6 +582,7 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
         const errors = validateStudy(inputs.model);
         if (errors.length) throw new Error(errors[0]);
         if (check) return { ...inputs, convergence: check };
+        if (fieldMapRequest) return { ...inputs, fieldMap: fieldMapRequest };
         if (angleSweep) return { ...inputs, angleSweep };
         return parameterSweep ? { ...inputs, parameterSweep } : inputs;
       }, invocation);
@@ -636,9 +680,10 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
     },
     rootLabel: project => project?.metadata?.name || 'RCWA',
     renderPreview(args) {
-      const entered = convergencePath(args.selectedPath) && !convergencePath(preview?.selectedPath);
+      const page = pageStudy(args.selectedPath);
+      const entered = page && page !== pageStudy(preview?.selectedPath);
       preview = args;
-      const run = entered && resultRuns.get(convergenceStudy);
+      const run = entered && resultRuns.get(page);
       if (run && !pendingResultRun && latest?.runId !== run.runId) void selectResultRun(run.runId);
       else display();
       void loadLatest();
@@ -649,6 +694,7 @@ export async function opticalEditor({ model, modelLocation, schema, url, sources
       const mount = mountRcwaPanels(settingsView, headings, {
         onSweepChange(section, changes) { sweepDrafts[section] = { ...sweepDrafts[section], ...changes }; display(); },
         onConvergenceChange(changes) { convergenceDraft = { ...convergenceDraft, ...changes }; display(); },
+        onFieldMapChange(changes) { fieldMapDraft = { ...fieldMapDraft, ...changes }; display(); },
         onAngleChange(changes) { angleDraft = { ...angleDraft, ...changes }; display(); },
         onResultChange(changes) { resultDraft = { ...resultDraft, ...changes }; display(); },
         onSelectRun: selectResultRun,

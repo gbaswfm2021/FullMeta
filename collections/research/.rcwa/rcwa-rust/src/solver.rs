@@ -6,11 +6,14 @@ use serde_json::{json, Value};
 use std::f64::consts::{PI, TAU};
 
 pub(crate) mod convergence;
+mod fields;
 mod li;
 mod nvf;
 #[cfg(test)]
 mod metal_tests;
 mod vector;
+
+pub(crate) use fields::FieldRequest;
 
 type Matrix = Mat<c64>;
 type Result<T> = std::result::Result<T, String>;
@@ -310,6 +313,13 @@ struct Layer {
     material: Permittivity,
 }
 
+/// A named part of the stack (a film, the substrate, one custom layer) made of consecutive solver slices from
+/// `start`. Absorption is reported per group.
+struct Group {
+    name: String,
+    start: usize,
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Spectrum {
@@ -329,6 +339,11 @@ pub struct Spectrum {
     parameter_sweep: Option<ParameterAxis>,
     #[serde(skip_serializing_if = "Option::is_none")]
     convergence: Option<convergence::Comparison>,
+    /// Names of the layers in each sample's layerAbsorption, from the incident side.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    absorption_layers: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    field_map: Option<fields::FieldMap>,
     samples: Vec<Sample>,
 }
 
@@ -524,6 +539,10 @@ struct Efficiencies {
     reflected_propagating: Vec<bool>,
     transmitted_propagating: Vec<bool>,
     selected_transmittance: f64,
+    /// Fraction of the incident power absorbed in each layer (Spectrum.absorptionLayers), from the power
+    /// flowing through its top and bottom.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    layer_absorption: Vec<f64>,
 }
 
 impl Spectrum {
@@ -557,6 +576,13 @@ impl Spectrum {
         self.layer_count = self.layer_count.max(case.layer_count);
         self.samples.append(&mut case.samples);
         Ok(())
+    }
+
+    /// Uses the project's layer names for the absorption report (custom stacks report "Layer N" until named).
+    pub(crate) fn name_layers(&mut self, names: &[String]) {
+        if names.len() == self.absorption_layers.len() {
+            self.absorption_layers = names.to_vec();
+        }
     }
 
     pub(crate) fn with_parameter_axis(mut self, axis: ParameterAxis) -> Self {
@@ -598,6 +624,14 @@ impl Spectrum {
         }
         if let Some(order_y) = self.transmitted_order_y {
             summary["transmittedOrderY"] = json!(order_y);
+        }
+        if !self.absorption_layers.is_empty() {
+            summary["absorptionLayers"] = json!(self.absorption_layers);
+        }
+        if let Some(map) = &self.field_map {
+            summary["fieldMap"] = json!({
+                "wavelengthUm": map.wavelength_um, "xPoints": map.x_um.len(), "zPoints": map.z_um.len()
+            });
         }
         summary
     }
@@ -663,7 +697,7 @@ fn make_preset_layers(
     common: &Setup,
     s: &PresetSetup,
     exit_layers: &[HomogeneousLayer],
-) -> Result<Vec<Layer>> {
+) -> Result<(Vec<Layer>, Vec<Group>)> {
     for (value, label) in [
         (s.air_index, "Groove index"),
         (s.silica_index, "Silica index"),
@@ -704,8 +738,10 @@ fn make_preset_layers(
         positive(height, "Grating region height")?;
     }
     let mut layers = Vec::new();
+    let mut groups = Vec::new();
     let materials = s.preset_material_regions.as_ref();
     for (i, &thickness) in s.spacer_thicknesses_um.iter().enumerate().rev() {
+        groups.push(Group { name: format!("Film f{}", i + 1), start: layers.len() });
         let legacy_n = if i % 2 == 0 {
             s.titania_index
         } else {
@@ -719,6 +755,7 @@ fn make_preset_layers(
     let (substrate_n, substrate_k) = materials
         .map(|regions| (regions.substrate.n, regions.substrate.k))
         .unwrap_or((s.silica_index, 0.0));
+    groups.push(Group { name: "Substrate".into(), start: layers.len() });
     layers.push(uniform_layer(
         s.substrate_thickness_um,
         substrate_n,
@@ -761,6 +798,8 @@ fn make_preset_layers(
         let thickness = physical_heights[region]
             .map(|height| height / counts[region] as f64)
             .unwrap_or(s.slice_thickness_um);
+        let band = ["bottom", "middle", "top"][region];
+        groups.push(Group { name: format!("Grating ({band})"), start: layers.len() });
         for i in 0..counts[region] {
             let center = z + (i as f64 + 0.5) * thickness;
             let fill = (s.bottom_length_um - slope * center) / common.period_um;
@@ -776,14 +815,15 @@ fn make_preset_layers(
         }
         z += heights[region];
     }
-    for layer in exit_layers {
+    for (i, layer) in exit_layers.iter().enumerate() {
+        groups.push(Group { name: format!("Exit layer {}", i + 1), start: layers.len() });
         layers.push(uniform_layer(
             layer.thickness_nm / 1000.0,
             layer.refractive_index_real,
             layer.refractive_index_imag,
         )?);
     }
-    Ok(layers)
+    Ok((layers, groups))
 }
 
 fn check_stack_memory(common: &Setup, count: usize) -> Result<()> {
@@ -880,7 +920,7 @@ fn grating_slice(
     })
 }
 
-fn make_custom_layers(common: &Setup, definitions: &[CustomLayer]) -> Result<Vec<Layer>> {
+fn make_custom_layers(common: &Setup, definitions: &[CustomLayer]) -> Result<(Vec<Layer>, Vec<Group>)> {
     let mut count = 0;
     for definition in definitions {
         let slices = match definition {
@@ -894,8 +934,10 @@ fn make_custom_layers(common: &Setup, definitions: &[CustomLayer]) -> Result<Vec
     }
     check_stack_memory(common, count)?;
     let mut layers = Vec::with_capacity(count);
+    let mut groups = Vec::with_capacity(definitions.len());
     for (i, definition) in definitions.iter().enumerate() {
         let layer_number = i + 1;
+        groups.push(Group { name: format!("Layer {layer_number}"), start: layers.len() });
         let mut append_patterned =
             |thickness, ridge_index: c64, groove_index: c64, first_fill, last_fill, slices| -> Result<()> {
                 positive(thickness, "Layer thickness")?;
@@ -960,7 +1002,7 @@ fn make_custom_layers(common: &Setup, definitions: &[CustomLayer]) -> Result<Vec
         };
         result.map_err(|err| format!("Custom layer {layer_number}: {err}"))?;
     }
-    Ok(layers)
+    Ok((layers, groups))
 }
 
 fn diag(values: &[c64]) -> Matrix {
@@ -1077,14 +1119,20 @@ fn port_admittance(index: f64, kx: &[f64], tm: bool) -> Vec<c64> {
         .collect()
 }
 
+/// What one polarization's solve keeps for a field map: every region's modes and amplitudes.
+type Captured = Option<Vec<fields::Slab>>;
+
+#[allow(clippy::too_many_arguments)]
 fn solve_polarization(
     s: &Setup,
     layers: &[Layer],
+    groups: &[Group],
     wavelength: f64,
     kx: &[f64],
     directions: &OrderDirections,
     tm: bool,
-) -> Result<Efficiencies> {
+    monitor: Option<&FieldRequest>,
+) -> Result<(Efficiencies, Captured)> {
     let n = kx.len();
     let incident = s.fourier_order;
     let yc = port_admittance(s.incident_index, kx, tm);
@@ -1098,6 +1146,9 @@ fn solve_polarization(
     let mut f = identity.clone();
     let mut g = diag(&ys.iter().map(|&y| I * y).collect::<Vec<_>>());
     let mut forward_steps = Vec::with_capacity(layers.len());
+    // f, g at the top of every group but the first, for the power flowing into it.
+    let mut boundaries: Vec<Option<(Matrix, Matrix)>> = (0..groups.len()).map(|_| None).collect();
+    let mut kept = Vec::with_capacity(if monitor.is_some() { layers.len() } else { 0 });
     for (index, layer) in layers.iter().enumerate().rev() {
         let step = || -> Result<_> {
             let (w, v, q) = modes(layer, kx, tm)?;
@@ -1124,13 +1175,19 @@ fn solve_polarization(
             let g_new = &v * (&identity - &feedback);
             finite(&f_new, "Layer electric/magnetic mode recursion")?;
             finite(&g_new, "Layer electric/magnetic mode recursion")?;
-            Ok((f_new, g_new, forward))
+            Ok((f_new, g_new, forward, (w, v, q, b)))
         };
-        let (next_f, next_g, forward) =
+        let (next_f, next_g, forward, layer_modes) =
             step().map_err(|err| format!("Layer {}: {err}", index + 1))?;
         f = next_f;
         g = next_g;
+        if let Some(group) = groups.iter().position(|group| group.start == index).filter(|&i| i > 0) {
+            boundaries[group] = Some((f.clone(), g.clone()));
+        }
         forward_steps.push(forward);
+        if monitor.is_some() {
+            kept.push(layer_modes);
+        }
     }
 
     // Eliminate R from the two entrance equations before solving for T1.
@@ -1140,7 +1197,16 @@ fn solve_polarization(
     let mut t = boundary.partial_piv_lu().solve(rhs);
     let mut r = &f * &t;
     r[(incident, 0)] -= c64::new(1.0, 0.0);
-    for forward in forward_steps.iter().rev() {
+    // Forward amplitudes at the top of each layer, and the power into each group.
+    let mut tops = Vec::with_capacity(if monitor.is_some() { layers.len() + 1 } else { 0 });
+    let mut inner = Vec::with_capacity(groups.len().saturating_sub(1));
+    for (index, forward) in forward_steps.iter().rev().enumerate() {
+        if let Some((f, g)) = groups.iter().position(|group| group.start == index).and_then(|i| boundaries[i].as_ref()) {
+            inner.push(fields::flux(&(f * &t), &(g * &t), -I, incident_flux)[0]);
+        }
+        if monitor.is_some() {
+            tops.push(t.clone());
+        }
         t = forward * &t;
     }
     finite(&r, "Reflected amplitudes")?;
@@ -1168,7 +1234,63 @@ fn solve_polarization(
     let propagating = |orders: &[OrderDirection]| {
         orders.iter().map(|order| order.state == OrderState::Propagating).collect()
     };
-    Ok(Efficiencies {
+    let layer_absorption = if groups.is_empty() {
+        Vec::new()
+    } else {
+        fields::absorption(reflectance, &inner, transmittance)
+    };
+    let captured = monitor.map(|request| {
+        let k0 = TAU / wavelength;
+        let roots = |index: f64| -> Vec<c64> {
+            kx.iter().map(|x| homogeneous_root(c64::new(index * index, 0.0), x * x)).collect()
+        };
+        let normal = |epsilon: c64| if tm { fields::Normal::Uniform(epsilon) } else { fields::Normal::None };
+        let mut incident_field = Matrix::zeros(n, 1);
+        incident_field[(incident, 0)] = c64::new(1.0, 0.0);
+        let mut slabs = vec![fields::incident_slab(
+            request.z_start_um.min(0.0),
+            diag(&yc.iter().map(|&y| I * y).collect::<Vec<_>>()),
+            roots(s.incident_index),
+            k0,
+            &incident_field,
+            r.clone(),
+            normal(c64::new(s.incident_index.powi(2), 0.0)),
+        )];
+        let mut top = 0.0;
+        for (index, (w, v, q, b)) in kept.into_iter().rev().enumerate() {
+            let layer = &layers[index];
+            let below = tops.get(index + 1).unwrap_or(&t);
+            let material = match &layer.material {
+                Permittivity::Homogeneous(epsilon) => normal(*epsilon),
+                Permittivity::Grating { inverse: Some(inverse), .. } if tm => fields::Normal::Pattern(
+                    Matrix::from_fn(n, n, |i, j| c64::new(inverse[(i, j)], 0.0)),
+                ),
+                Permittivity::ComplexGrating { inverse, .. } if tm => fields::Normal::Pattern(inverse.clone()),
+                Permittivity::Grating { .. } | Permittivity::ComplexGrating { .. } => fields::Normal::None,
+            };
+            slabs.push(fields::Slab {
+                top,
+                thickness: layer.thickness,
+                w,
+                v,
+                q,
+                plus: tops[index].clone(),
+                minus: &b * below,
+                normal: material,
+            });
+            top += layer.thickness;
+        }
+        slabs.push(fields::exit_slab(
+            top,
+            request.z_end_um,
+            diag(&ys.iter().map(|&y| I * y).collect::<Vec<_>>()),
+            roots(s.exit_index),
+            t.clone(),
+            normal(c64::new(s.exit_index.powi(2), 0.0)),
+        ));
+        slabs
+    });
+    Ok((Efficiencies {
         reflected,
         transmitted,
         reflected_amplitudes: amplitudes(&r),
@@ -1183,7 +1305,8 @@ fn solve_polarization(
         transmittance,
         power_balance,
         selected_transmittance,
-    })
+        layer_absorption,
+    }, captured))
 }
 
 fn log_ratio_db(a: f64, b: f64) -> Option<f64> {
@@ -1201,12 +1324,33 @@ fn wdl(samples: &[Sample], select: impl Fn(&Sample) -> Option<&Efficiencies>) ->
 }
 
 pub fn solve(project: &Project) -> Result<Spectrum> {
+    solve_monitored(project, None)
+}
+
+/// Solves one wavelength and records E on an x-z monitor plane.
+pub(crate) fn field_map(project: &Project, request: &FieldRequest) -> Result<Spectrum> {
+    request.validate()?;
+    solve_monitored(project, Some(request))
+}
+
+fn check_monitor_memory(slices: usize, size: usize) -> Result<()> {
+    // Each slice keeps its W, V and backward coupling matrix for the field map.
+    if 3 * slices * size * size * size_of::<c64>() > 1536 * 1024 * 1024 {
+        return Err("The field map needs too much memory for this stack. Reduce the Fourier order or the number of slices.".into());
+    }
+    Ok(())
+}
+
+fn solve_monitored(project: &Project, monitor: Option<&FieldRequest>) -> Result<Spectrum> {
     if project.application != "rcwa" || project.format != "fullmeta-rcwa/1" {
         return Err("Expected a FullMeta RCWA task document.".into());
     }
     let s = &project.model.setup;
     s.validate()?;
-    let wavelengths = s.wavelengths()?;
+    let wavelengths = match monitor {
+        Some(request) => vec![request.wavelength_um],
+        None => s.wavelengths()?,
+    };
     if let Some(dispersion) = &project.dispersion {
         // The setup belongs to the active operation (including convergence overrides).
         // Only the optical properties of the structure vary across this grid.
@@ -1216,7 +1360,7 @@ pub fn solve(project: &Project) -> Result<Spectrum> {
         let mut cases = wavelengths.iter().map(|&wavelength| {
             let resolved: Project = serde_json::from_value(dispersion.at(wavelength)?)
                 .map_err(|e| e.to_string())?;
-            solve_fixed(s, &resolved.model.structure, &[wavelength])
+            solve_fixed(s, &resolved.model.structure, &[wavelength], monitor)
         });
         let mut spectrum = cases.next().ok_or("Empty wavelength sweep.")??;
         for case in cases { spectrum.append_parameter_case(case?)?; }
@@ -1224,15 +1368,20 @@ pub fn solve(project: &Project) -> Result<Spectrum> {
         spectrum.wdl_tm_db = wdl(&spectrum.samples, |sample| sample.tm.as_ref());
         return Ok(spectrum);
     }
-    solve_fixed(s, &project.model.structure, &wavelengths)
+    solve_fixed(s, &project.model.structure, &wavelengths, monitor)
 }
 
-fn solve_fixed(s: &Setup, structure: &Structure, wavelengths: &[f64]) -> Result<Spectrum> {
-    let layers = match structure {
+fn solve_fixed(
+    s: &Setup,
+    structure: &Structure,
+    wavelengths: &[f64],
+    monitor: Option<&FieldRequest>,
+) -> Result<Spectrum> {
+    let (layers, groups) = match structure {
         Structure::Preset(preset, exit_layers) => make_preset_layers(s, preset, exit_layers)?,
         Structure::Custom(definitions) => make_custom_layers(s, definitions)?,
         Structure::Vector(period_y, definitions) => {
-            return vector::solve(s, *period_y, definitions, wavelengths)
+            return vector::solve(s, *period_y, definitions, wavelengths, monitor)
         }
     };
     if s.fourier_order_y != 0 || s.transmitted_order_y != 0 || s.azimuth_angle_deg != 0.0 {
@@ -1240,29 +1389,33 @@ fn solve_fixed(s: &Setup, structure: &Structure, wavelengths: &[f64]) -> Result<
     }
     let order = s.fourier_order as i32;
     let orders: Vec<_> = (-order..=order).collect();
+    if monitor.is_some() {
+        check_monitor_memory(layers.len(), orders.len())?;
+    }
     // Each wavelength reuses the same layer matrices and has an independent solve.
-    // Limit concurrency because each recursion stores a dense forward matrix per layer.
-    let bytes_per_wavelength = layers.len() * orders.len().pow(2) * size_of::<c64>();
+    // Limit concurrency because each recursion stores a dense forward matrix per layer (and f, g per group).
+    let bytes_per_wavelength = (layers.len() + 2 * groups.len()) * orders.len().pow(2) * size_of::<c64>();
     let threads = (256 * 1024 * 1024 / bytes_per_wavelength.max(1)).clamp(1, 8);
     let incident_kx = s.incident_index * s.incidence_angle_deg.to_radians().sin();
+    let kx_at = |wavelength: f64| -> Vec<f64> {
+        orders.iter().map(|&m| incident_kx - m as f64 * wavelength / s.period_um).collect()
+    };
     let solve_grid = || {
         wavelengths
             .par_iter()
             .map(|&wavelength| {
-                let kx: Vec<_> = orders
-                    .iter()
-                    .map(|&m| incident_kx - m as f64 * wavelength / s.period_um)
-                    .collect();
+                let kx = kx_at(wavelength);
                 let order_directions = OrderDirections::new(
                     kx.iter().map(|&x| [x, 0.0]), s.incident_index, s.exit_index,
                 );
                 let calculate = |tm| {
-                    solve_polarization(s, &layers, wavelength, &kx, &order_directions, tm).map_err(|err| {
-                        format!(
-                            "{} at {wavelength:.9} um: {err}",
-                            if tm { "TM" } else { "TE" }
-                        )
-                    })
+                    solve_polarization(s, &layers, &groups, wavelength, &kx, &order_directions, tm, monitor)
+                        .map_err(|err| {
+                            format!(
+                                "{} at {wavelength:.9} um: {err}",
+                                if tm { "TM" } else { "TE" }
+                            )
+                        })
                 };
                 let te = (!matches!(s.polarization, Polarization::TM))
                     .then(|| calculate(false))
@@ -1270,6 +1423,8 @@ fn solve_fixed(s: &Setup, structure: &Structure, wavelengths: &[f64]) -> Result<
                 let tm = (!matches!(s.polarization, Polarization::TE))
                     .then(|| calculate(true))
                     .transpose()?;
+                let (te, te_slabs) = te.map_or((None, None), |(e, c)| (Some(e), c));
+                let (tm, tm_slabs) = tm.map_or((None, None), |(e, c)| (Some(e), c));
                 let pdl_db = te
                     .as_ref()
                     .zip(tm.as_ref())
@@ -1277,7 +1432,7 @@ fn solve_fixed(s: &Setup, structure: &Structure, wavelengths: &[f64]) -> Result<
                         log_ratio_db(te.selected_transmittance, tm.selected_transmittance)
                     })
                     .map(f64::abs);
-                Ok(Sample {
+                Ok((Sample {
                     wavelength_um: wavelength,
                     te,
                     tm,
@@ -1285,11 +1440,11 @@ fn solve_fixed(s: &Setup, structure: &Structure, wavelengths: &[f64]) -> Result<
                     order_directions,
                     field_reference: None,
                     phase_reference: None,
-                })
+                }, [te_slabs, tm_slabs]))
             })
-            .collect::<Result<Vec<Sample>>>()
+            .collect::<Result<Vec<(Sample, [Captured; 2])>>>()
     };
-    let samples = if wavelengths.len() == 1 {
+    let solved = if wavelengths.len() == 1 {
         solve_grid()?
     } else {
         let pool = rayon::ThreadPoolBuilder::new()
@@ -1298,6 +1453,30 @@ fn solve_fixed(s: &Setup, structure: &Structure, wavelengths: &[f64]) -> Result<
             .map_err(|err| format!("Could not start the wavelength workers: {err}"))?;
         pool.install(solve_grid)?
     };
+    let mut field_map = None;
+    let mut samples = Vec::with_capacity(solved.len());
+    for (sample, [te_slabs, tm_slabs]) in solved {
+        if let Some(request) = monitor {
+            let kx = kx_at(sample.wavelength_um);
+            let ky = vec![0.0; kx.len()];
+            let grid = |slabs: Captured, kind, scale| {
+                slabs.map(|slabs| {
+                    let basis = fields::Basis { kx: &kx, ky: &ky, kind, scale };
+                    fields::grid(request, s.period_um, sample.wavelength_um, &basis, &slabs, 0)
+                })
+            };
+            field_map = Some(fields::FieldMap {
+                wavelength_um: sample.wavelength_um,
+                y_um: None,
+                x_um: request.x(s.period_um),
+                z_um: request.z(),
+                interfaces_um: group_interfaces(&layers, &groups),
+                te: grid(te_slabs, fields::Kind::Te, 1.0),
+                tm: grid(tm_slabs, fields::Kind::Tm, s.incident_index),
+            });
+        }
+        samples.push(sample);
+    }
 
     Ok(Spectrum {
         format: "fullmeta-rcwa-spectrum/1",
@@ -1311,6 +1490,145 @@ fn solve_fixed(s: &Setup, structure: &Structure, wavelengths: &[f64]) -> Result<
         wdl_tm_db: wdl(&samples, |sample| sample.tm.as_ref()),
         parameter_sweep: None,
         convergence: None,
+        absorption_layers: groups.into_iter().map(|group| group.name).collect(),
+        field_map,
         samples,
     })
+}
+
+/// z of the top of every group and the bottom of the stack.
+fn group_interfaces(layers: &[Layer], groups: &[Group]) -> Vec<f64> {
+    let mut depth = 0.0;
+    let mut tops = Vec::with_capacity(groups.len() + 1);
+    for (index, layer) in layers.iter().enumerate() {
+        if groups.iter().any(|group| group.start == index) {
+            tops.push(depth);
+        }
+        depth += layer.thickness;
+    }
+    tops.push(depth);
+    tops
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const WAVELENGTH: f64 = 0.6;
+    const THETA: f64 = 15.0;
+    const FILM: (f64, f64, f64) = (0.05, 1.8, 0.2);
+
+    fn project(layers: Value, polarization: &str, two_dimensional: bool) -> Project {
+        let mut geometry = json!({"periodUm": 0.7, "layers": layers});
+        let mut study = json!({"wavelengthStartUm": WAVELENGTH, "wavelengthEndUm": WAVELENGTH,
+            "wavelengthStepUm": 0.01, "fourierOrder": 6, "transmittedOrder": 0, "convolution": "full"});
+        let mut excitation = json!({"incidenceAngleDeg": THETA, "polarization": polarization});
+        if two_dimensional {
+            geometry["periodYUm"] = json!(0.5);
+            study["fourierOrderY"] = json!(0);
+            study["transmittedOrderY"] = json!(0);
+            excitation["azimuthAngleDeg"] = json!(0.0);
+        }
+        serde_json::from_value(json!({"application": "rcwa", "format": "fullmeta-rcwa/1", "model": {
+            "customGeometry": geometry, "ports": {"incidentIndex": 1.0, "exitIndex": 1.45},
+            "excitation": excitation, "customStudy": study}}))
+        .unwrap()
+    }
+
+    /// A lossless grating on an absorbing film, as a 1D stack or as y-invariant stripes in a 2D cell.
+    fn grating_on_film(two_dimensional: bool) -> Value {
+        let grating = if two_dimensional {
+            json!({"type": "rectangular2d", "thicknessUm": 0.3, "ridgeIndex": 1.9, "grooveIndex": 1.0, "fillX": 0.5, "fillY": 1.0})
+        } else {
+            json!({"type": "rectangular", "thicknessUm": 0.3, "ridgeIndex": 1.9, "grooveIndex": 1.0, "fill": 0.5})
+        };
+        json!([grating, {"type": "uniform", "thicknessUm": FILM.0, "refractiveIndexReal": FILM.1, "refractiveIndexImag": FILM.2}])
+    }
+
+    fn monitor(x_points: usize, z_points: usize, z_start_um: f64, z_end_um: f64) -> FieldRequest {
+        FieldRequest { wavelength_um: WAVELENGTH, x_points, z_points, z_start_um, z_end_um, y_um: 0.0 }
+    }
+
+    fn modes(spectrum: &Spectrum) -> [(&Efficiencies, &fields::FieldGrid); 2] {
+        let sample = &spectrum.samples[0];
+        let map = spectrum.field_map.as_ref().unwrap();
+        [
+            (sample.te.as_ref().unwrap(), map.te.as_ref().unwrap()),
+            (sample.tm.as_ref().unwrap(), map.tm.as_ref().unwrap()),
+        ]
+    }
+
+    #[test]
+    fn layer_absorption_adds_up_and_lossless_layers_absorb_nothing() {
+        let spectrum = solve(&project(grating_on_film(false), "TE+TM", false)).unwrap();
+        assert_eq!(spectrum.absorption_layers, ["Layer 1", "Layer 2"]);
+        for mode in [&spectrum.samples[0].te, &spectrum.samples[0].tm] {
+            let mode = mode.as_ref().unwrap();
+            let total: f64 = mode.layer_absorption.iter().sum();
+            assert!((total - (1.0 - mode.power_balance)).abs() < 1e-12, "{total} vs {}", 1.0 - mode.power_balance);
+            assert!(mode.layer_absorption[0].abs() < 1e-12, "grating absorbs {}", mode.layer_absorption[0]);
+            assert!(mode.layer_absorption[1] > 0.1);
+        }
+    }
+
+    /// Poynting's theorem in the film: the power lost between its top and bottom equals the volume integral of
+    /// k0 |Im eps| |E|^2 over the field map (per unit incident power n_in cos(theta) |E_inc|^2).
+    #[test]
+    fn film_absorption_equals_the_field_map_volume_integral() {
+        let (d, n, k) = FILM;
+        let request = monitor(129, 801, 0.3, 0.3 + d - 1e-12);
+        let spectrum = field_map(&project(grating_on_film(false), "TE+TM", false), &request).unwrap();
+        let loss = 2.0 * n * k;
+        let dz = d / 800.0;
+        for (mode, grid) in modes(&spectrum) {
+            // The mean over one period (128 distinct x samples resolve every harmonic of |E|^2 exactly).
+            let mean = |row: usize| (0..128).map(|col| fields::intensity_at(grid, row * 129 + col)).sum::<f64>() / 128.0;
+            let integral: f64 = (0..801).map(|row| mean(row) * if row == 0 || row == 800 { 0.5 } else { 1.0 }).sum::<f64>() * dz;
+            let volume = TAU / WAVELENGTH * loss * integral / THETA.to_radians().cos();
+            let flux = mode.layer_absorption[1];
+            assert!((volume - flux).abs() < 1e-6 * flux, "volume {volume} vs flux {flux}");
+        }
+    }
+
+    #[test]
+    fn incident_field_far_above_a_bare_interface_is_the_fresnel_standing_wave() {
+        let request = monitor(3, 41, -1.0, -0.01);
+        let spectrum = field_map(&project(json!([]), "TE+TM", false), &request).unwrap();
+        let map = spectrum.field_map.as_ref().unwrap();
+        let theta = THETA.to_radians();
+        let (n, cos_in) = (1.45_f64, theta.cos());
+        let cos_out = (1.0 - (theta.sin() / n).powi(2)).sqrt();
+        let rs = (cos_in - n * cos_out) / (cos_in + n * cos_out);
+        let kz = TAU / WAVELENGTH * cos_in;
+        let grid = map.te.as_ref().unwrap();
+        for (row, &z) in map.z_um.iter().enumerate() {
+            // |exp(-i kz z) + r exp(i kz z)|^2 for TE.
+            let expected = 1.0 + rs * rs + 2.0 * rs * (2.0 * kz * z).cos();
+            let got = fields::intensity_at(grid, row * 3 + 1);
+            assert!((got - expected).abs() < 1e-12, "z {z}: {got} vs {expected}");
+        }
+    }
+
+    #[test]
+    fn stripes_in_a_2d_cell_give_the_1d_field_map_and_absorption() {
+        let request = monitor(21, 61, -0.2, 0.6);
+        let one = field_map(&project(grating_on_film(false), "TE+TM", false), &request).unwrap();
+        let two = field_map(&project(grating_on_film(true), "TE+TM", true), &request).unwrap();
+        assert_eq!(two.field_map.as_ref().unwrap().interfaces_um.len(), 3);
+        for ((a, grid_a), (b, grid_b)) in modes(&one).into_iter().zip(modes(&two)) {
+            for (x, y) in a.layer_absorption.iter().zip(&b.layer_absorption) {
+                assert!((x - y).abs() < 1e-9, "absorption {x} vs {y}");
+            }
+            for index in 0..21 * 61 {
+                let (x, y) = (fields::intensity_at(grid_a, index), fields::intensity_at(grid_b, index));
+                assert!((x - y).abs() < 1e-8 * (1.0 + x), "point {index}: 1D {x} vs 2D {y}");
+            }
+        }
+    }
+
+    #[test]
+    fn field_map_rejects_oversized_grids() {
+        let error = field_map(&project(json!([]), "TE", false), &monitor(401, 801, -1.0, 1.0)).err().expect("an error");
+        assert!(error.contains("at most"), "{error}");
+    }
 }

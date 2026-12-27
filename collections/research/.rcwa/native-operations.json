@@ -39,14 +39,29 @@
         },
         "parameterSweep": { "$ref": "#/$defs/parameterSweep" },
         "angleSweep": { "$ref": "#/$defs/angleSweep" },
-        "convergence": { "$ref": "#/$defs/convergence" }
+        "convergence": { "$ref": "#/$defs/convergence" },
+        "fieldMap": { "$ref": "#/$defs/fieldMap" }
       },
       "oneOf": [
-        { "properties": { "parameterSweep": false, "angleSweep": false, "convergence": false } },
+        { "properties": { "parameterSweep": false, "angleSweep": false, "convergence": false, "fieldMap": false } },
         { "required": ["parameterSweep"] },
         { "required": ["angleSweep"] },
-        { "required": ["convergence"] }
+        { "required": ["convergence"] },
+        { "required": ["fieldMap"] }
       ],
+      "additionalProperties": false
+    },
+    "fieldMap": {
+      "type": "object",
+      "required": ["wavelengthUm", "xPoints", "zPoints", "zStartUm", "zEndUm"],
+      "properties": {
+        "wavelengthUm": { "type": "number", "exclusiveMinimum": 0 },
+        "xPoints": { "type": "integer", "minimum": 2, "maximum": 401 },
+        "zPoints": { "type": "integer", "minimum": 2, "maximum": 801 },
+        "zStartUm": { "type": "number" },
+        "zEndUm": { "type": "number" },
+        "yUm": { "type": "number" }
+      },
       "additionalProperties": false
     },
     "angleSweep": {
@@ -138,7 +153,7 @@
           "type": "object",
           "required": ["id", "name"],
           "properties": {
-            "id": { "enum": ["rcwa-spectrum", "rcwa-parameter-sweep", "rcwa-parameter-wavelength-sweep", "rcwa-two-parameter-sweep", "rcwa-angle-sweep", "rcwa-convergence"] },
+            "id": { "enum": ["rcwa-spectrum", "rcwa-parameter-sweep", "rcwa-parameter-wavelength-sweep", "rcwa-two-parameter-sweep", "rcwa-angle-sweep", "rcwa-convergence", "rcwa-field-map"] },
             "name": { "type": "string", "minLength": 1 }
           }
         },

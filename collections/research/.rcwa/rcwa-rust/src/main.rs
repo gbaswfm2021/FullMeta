@@ -103,10 +103,21 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn solve_request(input: &Value) -> Result<Spectrum, Box<dyn std::error::Error>> {
-    if ["parameterSweep", "angleSweep", "convergence"].iter()
+    let mut spectrum = solve_operation(input)?;
+    spectrum.name_layers(&layer_names(input));
+    Ok(spectrum)
+}
+
+fn solve_operation(input: &Value) -> Result<Spectrum, Box<dyn std::error::Error>> {
+    if ["parameterSweep", "angleSweep", "convergence", "fieldMap"].iter()
         .filter(|key| input.get(**key).is_some()).count() > 1
     {
-        return Err("Choose one of parameter sweep, incidence angle sweep or Fourier convergence.".into());
+        return Err("Choose one of parameter sweep, incidence angle sweep, Fourier convergence or field map.".into());
+    }
+    if let Some(configuration) = input.get("fieldMap") {
+        let request: solver::FieldRequest = serde_json::from_value(configuration.clone())?;
+        let project = numerical_project(input.clone())?;
+        return Ok(solver::field_map(&project, &request)?);
     }
     if let Some(configuration) = input.get("convergence") {
         let project = numerical_project(input.clone())?;
@@ -122,6 +133,24 @@ fn solve_request(input: &Value) -> Result<Spectrum, Box<dyn std::error::Error>> 
     let mut spectrum = solve(&project)?;
     parameter_sweep::attach_no_column_reference(input, &mut spectrum)?;
     Ok(spectrum)
+}
+
+/// The custom stack's layer names, from the incident side (empty for the preset stack).
+fn layer_names(input: &Value) -> Vec<String> {
+    input
+        .pointer("/model/customGeometry/layers")
+        .and_then(Value::as_array)
+        .map(|layers| {
+            layers
+                .iter()
+                .enumerate()
+                .map(|(i, layer)| {
+                    layer.get("name").and_then(Value::as_str).filter(|name| !name.trim().is_empty())
+                        .map_or_else(|| format!("Layer {}", i + 1), str::to_owned)
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 fn numerical_project(mut input: Value) -> Result<Project, Box<dyn std::error::Error>> {

@@ -3862,6 +3862,12 @@
                   "title": "Power balance",
                   "default": {}
                 },
+                "layerAbsorption": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "title": "Absorption per layer",
+                  "default": {}
+                },
                 "fourierConvergence": {
                   "type": "object",
                   "additionalProperties": false,
@@ -3879,6 +3885,12 @@
                   "additionalProperties": false,
                   "title": "T ≥ 90% cell count",
                   "default": {}
+                },
+                "fieldMap": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "title": "Field map",
+                  "default": {}
                 }
               },
               "required": [
@@ -3891,9 +3903,11 @@
                 "transmissionPhase": {},
                 "vectorPhase": {},
                 "powerBalance": {},
+                "layerAbsorption": {},
                 "fourierConvergence": {},
                 "jonesMatrix": {},
-                "highTransmissionCount": {}
+                "highTransmissionCount": {},
+                "fieldMap": {}
               }
             },
             "parameters": {
@@ -6839,10 +6853,28 @@
             "path": [
               "model",
               "results",
+              "layerAbsorption"
+            ],
+            "role": "objectRoot",
+            "title": "Absorption per layer"
+          },
+          {
+            "path": [
+              "model",
+              "results",
               "fourierConvergence"
             ],
             "role": "objectRoot",
             "title": "Fourier convergence"
+          },
+          {
+            "path": [
+              "model",
+              "results",
+              "fieldMap"
+            ],
+            "role": "objectRoot",
+            "title": "Field map"
           },
           {
             "path": [
@@ -7359,6 +7391,28 @@
         },
         "ui": {
           "selector": "[data-model-editor-panel]:not([hidden]) [data-rcwa-run-convergence]"
+        }
+      },
+      "rcwa.runFieldMap": {
+        "label": "Run Field Map",
+        "execution": {
+          "operation": "rcwa.studyRun",
+          "inputs": {
+            "model": "document.model"
+          },
+          "api": {
+            "run": "studyRun"
+          },
+          "workflow": {
+            "kind": "nativeOperation",
+            "apiRole": "run",
+            "progress": {
+              "message": "/message"
+            }
+          }
+        },
+        "ui": {
+          "selector": "[data-model-editor-panel]:not([hidden]) [data-rcwa-run-field-map]"
         }
       }
     }

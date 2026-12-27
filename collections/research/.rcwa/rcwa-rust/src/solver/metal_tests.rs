@@ -192,3 +192,68 @@ fn nvf_mirror_sectors_match_unreduced_oblique_limit() {
         }
     }
 }
+
+fn with_field_map(request: &Value) -> Spectrum {
+    let mut request = request.clone();
+    request["fieldMap"] = json!({"wavelengthUm":0.756,"xPoints":17,"zPoints":25,"zStartUm":-0.1,"zEndUm":0.15});
+    solve_request(&request).unwrap()
+}
+
+fn same_absorption(a: &Option<Efficiencies>, b: &Option<Efficiencies>) {
+    let (a, b) = (a.as_ref().unwrap(), b.as_ref().unwrap());
+    assert_eq!(a.layer_absorption.len(), b.layer_absorption.len());
+    for (x, y) in a.layer_absorption.iter().zip(&b.layer_absorption) {
+        near(*x, *y);
+    }
+}
+
+// The study uses mirror sectors here and the field map the full basis. Both take the metal at 0.756 um.
+#[test]
+fn layer_absorption_in_mirror_sectors_matches_the_full_basis() {
+    for method in ["li", "nvf"] {
+        let mut request = bars("Au");
+        request["model"]["customStudy"]["convolution"] = json!(method);
+        request["model"]["customStudy"]["fourierOrder"] = json!(2);
+        request["model"]["customStudy"]["fourierOrderY"] = json!(2);
+        request["model"]["excitation"]["azimuthAngleDeg"] = json!(23.0);
+        let film = json!({"id":"film","name":"Gold film","type":"uniform","thicknessUm":0.02});
+        request["model"]["customGeometry"]["layers"].as_array_mut().unwrap().push(film);
+        request["model"]["materialLibrary"][2]["regions"] = json!(["layer/bar/ridge", "layer/film/bulk"]);
+        let study = solve_request(&request).unwrap();
+        let map = with_field_map(&request);
+        assert_eq!(study.absorption_layers, ["Layer 1", "Gold film"]);
+        assert_eq!(map.samples.len(), 1);
+        same_absorption(&study.samples[0].te, &map.samples[0].te);
+        same_absorption(&study.samples[0].tm, &map.samples[0].tm);
+        for sample in &study.samples {
+            for mode in [&sample.te, &sample.tm] {
+                let mode = mode.as_ref().unwrap();
+                near(mode.layer_absorption.iter().sum(), 1.0 - mode.power_balance);
+                assert!(mode.layer_absorption.iter().all(|&value| value > 0.0));
+            }
+        }
+    }
+}
+
+#[test]
+fn metal_stripes_give_the_same_field_map_in_1d_and_2d() {
+    let mut request = bars("Au");
+    request["model"]["customStudy"]["fourierOrder"] = json!(3);
+    request["model"]["customStudy"]["fourierOrderY"] = json!(0);
+    request["model"]["customGeometry"]["layers"][0]["fillY"] = json!(1);
+    let two = with_field_map(&request);
+    let geometry = &mut request["model"]["customGeometry"];
+    geometry.as_object_mut().unwrap().remove("periodYUm");
+    geometry["layers"][0] = json!({"id":"bar","type":"rectangular","thicknessUm":0.035,"fill":0.42});
+    let one = with_field_map(&request);
+    same_absorption(&one.samples[0].te, &two.samples[0].te);
+    same_absorption(&one.samples[0].tm, &two.samples[0].tm);
+    let (one, two) = (one.field_map.unwrap(), two.field_map.unwrap());
+    for (a, b) in [(one.te, two.te), (one.tm, two.tm)] {
+        let (a, b) = (a.unwrap(), b.unwrap());
+        for index in 0..17 * 25 {
+            let (x, y) = (fields::intensity_at(&a, index), fields::intensity_at(&b, index));
+            assert!((x - y).abs() < 1e-7 * (1.0 + x), "point {index}: 1D {x}, 2D {y}");
+        }
+    }
+}

@@ -4,6 +4,7 @@ import {incidentVectors} from './geometry-preview.js';
 import {orderLabel} from '../js/result-explorer.js';
 import {mapCellText} from '../js/phase-map.js';
 import {unitLibraryData, unitLibraryFile} from '../js/unit-library.js';
+import {FieldMapResults, FieldMapStudy, LayerAbsorption} from './field-panels.js';
 
 /** @typedef {ReturnType<import('../js/parameter-sweep.js').sweepView>} SweepView */
 /** @typedef {ReturnType<import('../js/parameter-sweep.js').angleSweepView>} AngleSweepView */
@@ -11,8 +12,8 @@ import {unitLibraryData, unitLibraryFile} from '../js/unit-library.js';
 /** @typedef {ReturnType<import('../js/result-explorer.js').resultExplorerView>} ResultView */
 /** @typedef {ReturnType<import('../js/convergence.js').convergenceView>} ConvergenceView */
 /** @typedef {ReturnType<import('../js/convergence.js').convergenceResult>} Comparison */
-/** @typedef {{illumination?: {incidenceAngleDeg:number, azimuthAngleDeg?:number, incidentIndex:number, polarization:string, vector?:boolean}, films?: ReturnType<import('./geometry-preview.js').filmStack>, definitionError?: string, studies?: Record<string, SweepView>, studyDisabled?: boolean, studySummary?: string, studyStatus?: string, angle?: AngleSweepView, convergence?: ConvergenceView, comparison?: Comparison, results?: ResultView, librarySource?: LibrarySource, summary?: string, href?: string, runs?: {runId:string,label:string}[], runId?: string}} PanelView */
-/** @typedef {{onSweepChange:(section:string, changes:Record<string,string|boolean>)=>void, onConvergenceChange:(changes:Record<string,string|boolean>)=>void, onAngleChange:(changes:Record<string,string>)=>void, onResultChange:(changes:Record<string,string|number|undefined>)=>void, onSelectRun:(runId:string)=>void}} PanelHandlers */
+/** @typedef {{illumination?: {incidenceAngleDeg:number, azimuthAngleDeg?:number, incidentIndex:number, polarization:string, vector?:boolean}, films?: ReturnType<import('./geometry-preview.js').filmStack>, definitionError?: string, studies?: Record<string, SweepView>, studyDisabled?: boolean, studySummary?: string, studyStatus?: string, angle?: AngleSweepView, convergence?: ConvergenceView, fieldMapStudy?: ReturnType<import('../js/field-map.js').fieldMapView>, fieldMap?: ReturnType<import('../js/field-map.js').fieldMapResult>, comparison?: Comparison, results?: ResultView, librarySource?: LibrarySource, summary?: string, href?: string, runs?: {runId:string,label:string}[], runId?: string}} PanelView */
+/** @typedef {{onSweepChange:(section:string, changes:Record<string,string|boolean>)=>void, onConvergenceChange:(changes:Record<string,string|boolean>)=>void, onFieldMapChange:(changes:Record<string,string>)=>void, onAngleChange:(changes:Record<string,string>)=>void, onResultChange:(changes:Record<string,string|number|undefined>)=>void, onSelectRun:(runId:string)=>void}} PanelHandlers */
 
 function Section({ name, headings, children }) {
   const id = `rcwa-${name}-panel`;
@@ -88,13 +89,14 @@ function FilmStack({ films }) {
   </>;
 }
 
-function Study({ view, convergence, disabled, summary, status, onChange, onConvergenceChange }) {
+function Study({ view, convergence, fieldMap, disabled, summary, status, onChange, onConvergenceChange, onFieldMapChange }) {
   return <>
     <p data-sweep="">{summary}</p>
     <button className="button primary" type="button" data-rcwa-run-study="" disabled={disabled}>Run Study</button>
     <p role="status">{status}</p>
     {view && <ParameterSweep view={view} onChange={onChange} />}
     {convergence && <ConvergenceCheck view={convergence} onChange={onConvergenceChange} />}
+    {fieldMap && <FieldMapStudy view={fieldMap} onChange={onFieldMapChange} />}
   </>;
 }
 
@@ -392,8 +394,8 @@ function MapDetails({ view }) {
   </p>;
 }
 
-/** @param {{view?:ResultView, comparison?:Comparison, summary?:string, href?:string, runs?:PanelView['runs'], runId?:string, librarySource?:LibrarySource, onChange:PanelHandlers['onResultChange'], onSelectRun:PanelHandlers['onSelectRun']}} props */
-function Results({ view, comparison, summary, href, runs = [], runId, librarySource, onChange, onSelectRun }) {
+/** @param {{view?:ResultView, comparison?:Comparison, fieldMap?:PanelView['fieldMap'], summary?:string, href?:string, runs?:PanelView['runs'], runId?:string, librarySource?:LibrarySource, onChange:PanelHandlers['onResultChange'], onSelectRun:PanelHandlers['onSelectRun']}} props */
+function Results({ view, comparison, fieldMap, summary, href, runs = [], runId, librarySource, onChange, onSelectRun }) {
   const state = view?.selection;
   const quantity = state?.quantity;
   const column = orderColumns[quantity];
@@ -414,10 +416,11 @@ function Results({ view, comparison, summary, href, runs = [], runId, librarySou
       <span role="status" data-spectrum-summary="">{summary}</span>
     </div>
     {comparison && <ConvergenceResults comparison={comparison} onChange={onChange} />}
+    {fieldMap && <FieldMapResults view={fieldMap} onChange={onChange} />}
     {view?.available && state && <>
       <div className="rcwa-controls">
         {(view.grid?.canSwitchView || view.canChangeScope) && <GridControls view={view} onChange={onChange} />}
-        {quantity !== 'balance' && (state.scope !== 'total' || quantity === 'highTransmissionCount') && <label>Order <select data-order="" value={state.order}
+        {!['balance', 'absorption'].includes(quantity) && (state.scope !== 'total' || quantity === 'highTransmissionCount') && <label>Order <select data-order="" value={state.order}
           onChange={event => onChange?.({ order: view.vector ? event.currentTarget.value : Number(event.currentTarget.value) })}>
           {view.orders.map(order => <option key={order} value={order}>{orderLabel(order)}</option>)}
         </select></label>}
@@ -494,6 +497,7 @@ function Results({ view, comparison, summary, href, runs = [], runId, librarySou
         </tr>)}</tbody></table>
       </details>}
       {quantity === 'balance' && <p>{view.balance}</p>}
+      {quantity === 'absorption' && <LayerAbsorption rows={view.absorption.rows} total={view.absorption.total} />}
     </>}
     {quantity === 'jonesMatrix' && view?.vector && <JonesMatrix data={view.jonesMatrix} />}
     {quantity === 'highTransmissionCount' && <HighTransmissionCount data={view?.highTransmissionCount} />}
@@ -515,12 +519,12 @@ function EditorPanels({ headings, view, handlers }) {
       <p>Right-click Layers in the task tree to add layers. Drag layers to change their order from the incident side.</p>
     </Section>
     {Object.entries(view.studies ?? {}).map(([name, study]) => <Section key={name} name={name} headings={headings}>
-      <Study view={study} convergence={view.convergence} disabled={view.studyDisabled} summary={view.studySummary}
-        status={view.studyStatus} onChange={changes => handlers.onSweepChange(name, changes)}
-        onConvergenceChange={handlers.onConvergenceChange} />
+      <Study view={study} convergence={view.convergence} fieldMap={view.fieldMapStudy} disabled={view.studyDisabled}
+        summary={view.studySummary} status={view.studyStatus} onChange={changes => handlers.onSweepChange(name, changes)}
+        onConvergenceChange={handlers.onConvergenceChange} onFieldMapChange={handlers.onFieldMapChange} />
     </Section>)}
     <Section name="results" headings={headings}>
-      <Results view={view.results} comparison={view.comparison} summary={view.summary} href={view.href} runs={view.runs} runId={view.runId}
+      <Results view={view.results} comparison={view.comparison} fieldMap={view.fieldMap} summary={view.summary} href={view.href} runs={view.runs} runId={view.runId}
         librarySource={view.librarySource} onChange={handlers.onResultChange} onSelectRun={handlers.onSelectRun} />
     </Section>
   </>;

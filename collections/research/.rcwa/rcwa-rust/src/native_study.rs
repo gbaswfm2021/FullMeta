@@ -154,6 +154,9 @@ fn execute(contracts: &Contracts, identity: &ContractIdentity, input: Value) -> 
         } else {
             json!({"id":"rcwa-parameter-sweep","name":"RCWA parameter sweep"})
         }
+    } else if let Some(configuration) = input.get("fieldMap") {
+        request["fieldMap"] = configuration.clone();
+        json!({"id":"rcwa-field-map","name":"RCWA field map"})
     } else if let Some(configuration) = input.get("convergence") {
         request["convergence"] = configuration.clone();
         json!({"id":"rcwa-convergence","name":"RCWA convergence check"})

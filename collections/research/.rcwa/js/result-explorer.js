@@ -1,4 +1,5 @@
 import { directionState, validFieldReference, vectorPhaseAt } from './vector-phase.js';
+import { absorbedPercent } from './field-map.js';
 
 const modes = [
   { key: 'te', label: 'TE', color: '#f07876' },
@@ -13,7 +14,9 @@ const quantities = {
   jonesMatrix: 'Jones matrix',
   highTransmissionCount: 'Cells with T ≥ 90%',
   balance: '100 × (1 − R − T)',
+  absorption: 'Absorption (%)',
 };
+const layerColors = ['#f07876', '#66b9f4', '#d6aa66', '#8fd18a', '#c79bf2', '#f2a65a', '#5fd3c6', '#e889c0'];
 const phaseFloor = 1e-12;
 const transmissionThreshold = 0.9;
 const wavelengthLabel = 'Wavelength (µm)';
@@ -498,6 +501,22 @@ function anglePlot(slice, result, index, order) {
   };
 }
 
+function absorptionPlot(slice, result, polarization) {
+  const names = result?.absorptionLayers || [];
+  const key = modes.some(mode => mode.key === polarization) ? polarization
+    : modes.find(mode => result?.samples?.some(sample => sample?.[mode.key]))?.key ?? 'te';
+  const series = names.map((label, layer) => ({
+    label, color: layerColors[layer % layerColors.length], style: layer >= layerColors.length ? 'dashed' : undefined,
+    points: slice.samples.map(({ x, index: i }) => {
+      const value = result?.samples[i]?.[key]?.layerAbsorption?.[layer];
+      return [x, Number.isFinite(value) ? 100 * value : null];
+    }).filter(point => Number.isFinite(point[1])),
+  })).filter(item => item.points.length);
+  const title = `Absorption per layer · ${key.toUpperCase()}`;
+  return { title: slice.exact ? `${title} · ${slice.exact}` : title, series,
+    xAxis: { label: slice.label }, yAxes: { left: { label: quantities.absorption } } };
+}
+
 export function resultPlot(spectrum, result, { order, quantity, ...selection } = {}, referenceAt = undefined) {
   const slice = spectrumSlice(spectrum, selection);
   const xAxis = sweepAxis(slice);
@@ -508,6 +527,7 @@ export function resultPlot(spectrum, result, { order, quantity, ...selection } =
     return { title: quantities[quantity], series: [], xAxis };
   }
   const index = resultOrders(result)?.indexOf(order);
+  if (quantity === 'absorption') return absorptionPlot(slice, result, selection.polarization);
   if (quantity === 'angle') return anglePlot(slice, result, index, order);
   if (quantity === 'vectorPhase') return vectorPhasePlot(slice, result, index, order, selection, referenceAt);
   const scale = value => Number.isFinite(value) ? 100 * value : null;
@@ -677,9 +697,12 @@ export function resultExplorerView(spectrum, result, draft = {}, message = '', r
   if (!note && phasePlot && phaseMode === 'relative' && sample && !sample.phaseReference?.[polarization]) {
     note = 'The background reference is missing. Re-run Study with a custom patterned layer and its background material assigned.';
   }
-  if (!note && ['li','nvf'].includes(spectrum.convolution) && ['transmission', 'reflection'].includes(quantity)) {
+  if (!note && ['li','nvf'].includes(spectrum?.convolution) && ['transmission', 'reflection'].includes(quantity)) {
     note = 'Check Fourier convergence near metal resonances. Compare the power at successive truncation orders.';
   }
+  if (!note && quantity === 'absorption') note = !result ? ''
+    : result.absorptionLayers?.length ? 'The power absorbed in each layer, from the power entering its top minus the power leaving its bottom, per unit incident power.'
+      : 'Run Study to calculate the absorption in each layer.';
   if (!note && quantity === 'balance') note = 'R and T sum over all orders. The difference from one is absorption in a lossy stack and numerical residual in a lossless stack.';
 
   return {
@@ -704,6 +727,11 @@ export function resultExplorerView(spectrum, result, draft = {}, message = '', r
     points: slice.samples.map(({ x }) => displayNumber(x)),
     fixedLabel: slice.fixedLabel,
     fixedPoints: slice.fixed?.map(displayNumber),
+    absorption: {
+      rows: (result?.absorptionLayers || []).flatMap((layer, i) => Number.isFinite(data?.layerAbsorption?.[i])
+        ? [{ layer, percent: absorbedPercent(data.layerAbsorption[i]) }] : []),
+      total: data ? percentage(1 - data.powerBalance) : '',
+    },
     balance: data ? `Total R ${percentage(data.reflectance)}% · Total T ${percentage(data.transmittance)}% · 1 − R − T = ${(1 - data.powerBalance).toExponential(3)}` : '',
     directions: orderDirections(sample, polarization, orderIndex, vector),
   };

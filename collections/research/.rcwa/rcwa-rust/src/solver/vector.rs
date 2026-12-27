@@ -1,9 +1,9 @@
 mod parity;
 use super::li;
 use super::{
-    diag, finite, homogeneous_root, modal_root, positive, wdl, Convolution, CustomLayer,
-    Efficiencies, Matrix, OrderDirection, OrderDirections, Polarization, Result, Sample, Setup,
-    Spectrum, I,
+    diag, fields, finite, homogeneous_root, modal_root, positive, wdl, Convolution, CustomLayer,
+    Efficiencies, FieldRequest, Matrix, OrderDirection, OrderDirections, Polarization, Result,
+    Sample, Setup, Spectrum, I,
 };
 use faer::{c64, prelude::Solve, Mat};
 use parity::Basis;
@@ -294,6 +294,8 @@ fn field_efficiencies(
     selected: usize,
     setup: &Setup,
     directions: &OrderDirections,
+    inner_fluxes: &[Vec<f64>],
+    layered: bool,
 ) -> Result<Efficiencies> {
     let count = directions.reflected.len();
     let incident_flux = setup.incident_index * setup.incidence_angle_deg.to_radians().cos();
@@ -349,7 +351,13 @@ fn field_efficiencies(
             })
             .collect()
     };
+    let inner: Vec<f64> = inner_fluxes.iter().map(|fluxes| fluxes[column]).collect();
     Ok(Efficiencies {
+        layer_absorption: if layered {
+            fields::absorption(reflectance, &inner, transmittance)
+        } else {
+            Vec::new()
+        },
         reflectance,
         transmittance,
         power_balance,
@@ -374,7 +382,8 @@ fn solve_sample(
     orders: &[[i32; 2]],
     selected: usize,
     wavelength: f64,
-) -> Result<Sample> {
+    monitor: Option<&FieldRequest>,
+) -> Result<(Sample, Option<fields::FieldMap>)> {
     let count = orders.len();
     let n = 2 * count;
     let theta = s.incidence_angle_deg.to_radians();
@@ -389,21 +398,25 @@ fn solve_sample(
             ]
         })
         .collect();
-    let (on, _) = uniform_modes(c64::new(s.incident_index.powi(2), 0.0), &k)?;
-    let (out, _) = uniform_modes(c64::new(s.exit_index.powi(2), 0.0), &k)?;
+    let (on, q_in) = uniform_modes(c64::new(s.incident_index.powi(2), 0.0), &k)?;
+    let (out, q_out) = uniform_modes(c64::new(s.exit_index.powi(2), 0.0), &k)?;
     let mut inputs = Matrix::zeros(n, 2);
     let zero = count / 2;
     inputs[(zero, 0)] = c64::new(-sphi, 0.0);
     inputs[(zero + count, 0)] = c64::new(cphi, 0.0);
     inputs[(zero, 1)] = c64::new(theta.cos() * cphi, 0.0);
     inputs[(zero + count, 1)] = c64::new(theta.cos() * sphi, 0.0);
-    // All current geometry primitives share both mirror planes.
-    let (r, t) = if theta == 0.0 && count >= 25 {
-        let mut r = Matrix::zeros(n, 2);
-        let mut t = Matrix::zeros(n, 2);
+    // All current geometry primitives share both mirror planes. A field map keeps every order.
+    let Propagated { r, t, interfaces, layers: amplitudes } = if theta == 0.0 && count >= 25 && monitor.is_none() {
+        let mut total = Propagated {
+            r: Matrix::zeros(n, 2),
+            t: Matrix::zeros(n, 2),
+            interfaces: (1..layers.len()).map(|_| [Matrix::zeros(n, 2), Matrix::zeros(n, 2)]).collect(),
+            layers: Vec::new(),
+        };
         for axis in 0..2 {
             let basis = Basis::new(orders, axis);
-            let (rr, tt) = propagate(
+            let sector = propagate(
                 layers,
                 &k,
                 wavelength,
@@ -411,23 +424,75 @@ fn solve_sample(
                 basis.reduce(on.clone()),
                 basis.reduce(out.clone()),
                 basis.inputs(&inputs),
+                false,
             )?;
-            basis.accumulate(&rr, &mut r);
-            basis.accumulate(&tt, &mut t);
+            basis.accumulate(&sector.r, &mut total.r);
+            basis.accumulate(&sector.t, &mut total.t);
+            for (part, full) in sector.interfaces.iter().zip(&mut total.interfaces) {
+                for (part, full) in part.iter().zip(full) {
+                    basis.accumulate(part, full);
+                }
+            }
         }
-        (r, t)
+        total
     } else {
-        propagate(layers, &k, wavelength, &Basis::default(), on, out, inputs)?
+        propagate(
+            layers, &k, wavelength, &Basis::default(), on.clone(), out.clone(), inputs.clone(), monitor.is_some(),
+        )?
     };
+    let incident_flux = s.incident_index * theta.cos();
+    let inner: Vec<_> = interfaces
+        .iter()
+        .map(|[f, g]| fields::flux(f, g, c64::new(1.0, 0.0), incident_flux))
+        .collect();
     let directions = OrderDirections::new(k.iter().copied(), s.incident_index, s.exit_index);
-    let efficiencies = |column| field_efficiencies(&r, &t, column, selected, s, &directions);
+    let efficiencies = |column| {
+        field_efficiencies(&r, &t, column, selected, s, &directions, &inner, !layers.is_empty())
+    };
     let te = (!matches!(s.polarization, Polarization::TM))
         .then(|| efficiencies(0))
         .transpose()?;
     let tm = (!matches!(s.polarization, Polarization::TE))
         .then(|| efficiencies(1))
         .transpose()?;
-    Ok(Sample {
+    let field_map = monitor.map(|request| {
+        let uniform = |index: f64| fields::Normal::Uniform(c64::new(index * index, 0.0));
+        let mut slabs = vec![fields::incident_slab(
+            request.z_start_um.min(0.0),
+            on,
+            q_in,
+            TAU / wavelength,
+            &inputs,
+            r.clone(),
+            uniform(s.incident_index),
+        )];
+        let mut interfaces_um = vec![0.0];
+        let mut top = 0.0;
+        for (layer, amplitudes) in layers.iter().zip(amplitudes) {
+            let normal = match &layer.dielectric {
+                Dielectric::Uniform(epsilon) => fields::Normal::Uniform(*epsilon),
+                Dielectric::Pattern { inverse, .. } => fields::Normal::Pattern(inverse.clone()),
+            };
+            slabs.push(amplitudes.slab(top, layer.thickness, normal));
+            top += layer.thickness;
+            interfaces_um.push(top);
+        }
+        slabs.push(fields::exit_slab(top, request.z_end_um, out, q_out, t.clone(), uniform(s.exit_index)));
+        let kx: Vec<_> = k.iter().map(|value| value[0]).collect();
+        let ky: Vec<_> = k.iter().map(|value| value[1]).collect();
+        let basis = fields::Basis { kx: &kx, ky: &ky, kind: fields::Kind::Vector, scale: 1.0 };
+        let grid = |column| fields::grid(request, s.period_um, wavelength, &basis, &slabs, column);
+        fields::FieldMap {
+            wavelength_um: wavelength,
+            y_um: Some(request.y_um),
+            x_um: request.x(s.period_um),
+            z_um: request.z(),
+            interfaces_um,
+            te: te.as_ref().map(|_| grid(0)),
+            tm: tm.as_ref().map(|_| grid(1)),
+        }
+    });
+    Ok((Sample {
         wavelength_um: wavelength,
         te,
         tm,
@@ -435,9 +500,19 @@ fn solve_sample(
         order_directions: directions,
         field_reference: Some(field_reference),
         phase_reference: None,
-    })
+    }, field_map))
 }
 
+struct Propagated {
+    r: Matrix,
+    t: Matrix,
+    /// Tangential E and H harmonics at the top of every layer but the first, one column per input.
+    interfaces: Vec<[Matrix; 2]>,
+    /// Modes and amplitudes of every layer, kept only for a field map.
+    layers: Vec<fields::Amplitudes>,
+}
+
+#[allow(clippy::too_many_arguments)]
 fn propagate(
     layers: &[Layer],
     k: &[[f64; 2]],
@@ -446,12 +521,16 @@ fn propagate(
     on: Matrix,
     out: Matrix,
     inputs: Matrix,
-) -> Result<(Matrix, Matrix)> {
+    keep: bool,
+) -> Result<Propagated> {
     let n = inputs.nrows();
     let identity = Matrix::identity(n, n);
     let mut f = identity.clone();
     let mut g = out.clone();
     let mut forward_steps = Vec::with_capacity(layers.len());
+    let mut kept = Vec::new();
+    // f and g at the top of every layer but the first, from the bottom up.
+    let mut boundaries = Vec::with_capacity(layers.len().saturating_sub(1));
     for (index, layer) in layers.iter().enumerate().rev() {
         let (w, v, q) =
             layer_modes(layer, k, basis).map_err(|err| format!("Layer {}: {err}", index + 1))?;
@@ -469,19 +548,34 @@ fn propagate(
         let feedback = Mat::from_fn(n, n, |i, j| x[i] * product[(i, j)]);
         f = &w * (&identity + &feedback);
         g = &v * (&identity - &feedback);
+        if index > 0 {
+            boundaries.push((f.clone(), g.clone()));
+        }
         forward_steps.push(forward);
+        if keep {
+            kept.push((w, v, q, b));
+        }
     }
     let boundary = g + &on * &f;
     let incident = &on * &inputs;
     let rhs = Mat::from_fn(n, 2, |i, j| incident[(i, j)] * 2.0);
     let mut t = boundary.partial_piv_lu().solve(rhs);
     let r = &f * &t - &inputs;
+    let mut interfaces = Vec::with_capacity(boundaries.len());
+    let mut amplitudes = Vec::with_capacity(kept.len());
     for forward in forward_steps.iter().rev() {
-        t = forward * &t;
+        let below = forward * &t;
+        if let Some((w, v, q, b)) = kept.pop() {
+            amplitudes.push(fields::Amplitudes { w, v, q, minus: &b * &below, plus: t });
+        }
+        t = below;
+        if let Some((f, g)) = boundaries.pop() {
+            interfaces.push([f * &t, g * &t]);
+        }
     }
     finite(&r, "Vector reflection")?;
     finite(&t, "Vector transmission")?;
-    Ok((r, t))
+    Ok(Propagated { r, t, interfaces, layers: amplitudes })
 }
 
 pub(super) fn solve(
@@ -489,6 +583,7 @@ pub(super) fn solve(
     period_y: f64,
     definitions: &[CustomLayer],
     wavelengths: &[f64],
+    monitor: Option<&FieldRequest>,
 ) -> Result<Spectrum> {
     positive(period_y, "Y period")?;
     if !s.azimuth_angle_deg.is_finite() {
@@ -529,6 +624,9 @@ pub(super) fn solve(
             )
         })
         .collect::<Result<_>>()?;
+    if monitor.is_some() {
+        super::check_monitor_memory(layers.len(), 2 * order_pairs.len())?;
+    }
     let field_reference = super::FieldReference {
         incident_index: s.incident_index,
         exit_index: s.exit_index,
@@ -538,18 +636,22 @@ pub(super) fn solve(
         period_y_um: period_y,
         exit_z_um: layers.iter().map(|layer| layer.thickness).sum(),
     };
+    let mut field_map = None;
     let samples: Vec<_> = wavelengths
         .iter()
         .map(|&wavelength| {
-            solve_sample(
+            let (sample, map) = solve_sample(
                 s,
                 field_reference,
                 &layers,
                 &order_pairs,
                 selected,
                 wavelength,
+                monitor,
             )
-            .map_err(|err| format!("Vector RCWA at {wavelength:.9} um: {err}"))
+            .map_err(|err| format!("Vector RCWA at {wavelength:.9} um: {err}"))?;
+            field_map = map;
+            Ok(sample)
         })
         .collect::<Result<_>>()?;
     Ok(Spectrum {
@@ -564,6 +666,8 @@ pub(super) fn solve(
         wdl_tm_db: wdl(&samples, |sample| sample.tm.as_ref()),
         parameter_sweep: None,
         convergence: None,
+        absorption_layers: (1..=layers.len()).map(|i| format!("Layer {i}")).collect(),
+        field_map,
         samples,
     })
 }
@@ -616,7 +720,7 @@ mod tests {
     #[test]
     fn oblique_interface_matches_fresnel() {
         let input = setup();
-        let output = solve(&input, 0.7, &[], &[WAVELENGTH]).unwrap();
+        let output = solve(&input, 0.7, &[], &[WAVELENGTH], None).unwrap();
         let plane = &output.samples[0];
         let theta = input.incidence_angle_deg.to_radians();
         let n = input.exit_index;
@@ -630,7 +734,7 @@ mod tests {
 
     #[test]
     fn dielectric_pillar_diffracts_into_y_and_conserves_power() {
-        let output = solve(&setup(), 0.7, &[pillar(0.4)], &[WAVELENGTH]).unwrap();
+        let output = solve(&setup(), 0.7, &[pillar(0.4)], &[WAVELENGTH], None).unwrap();
         let i = output
             .order_pairs
             .iter()
@@ -658,7 +762,7 @@ mod tests {
             groove_extinction: 0.0,
             radius_um: 0.18,
         };
-        let output = solve(&input, 0.7, &[membrane], &[0.65, 0.7, 0.75]).unwrap();
+        let output = solve(&input, 0.7, &[membrane], &[0.65, 0.7, 0.75], None).unwrap();
         let order = |key| {
             output
                 .order_pairs
@@ -723,7 +827,7 @@ mod tests {
             groove_extinction: 0.04,
             radius_um: 0.18,
         };
-        let output = solve(&setup(), 0.7, &[membrane], &[WAVELENGTH]).unwrap();
+        let output = solve(&setup(), 0.7, &[membrane], &[WAVELENGTH], None).unwrap();
         let sample = &output.samples[0];
         for pol in [sample.te.as_ref().unwrap(), sample.tm.as_ref().unwrap()] {
             assert!(
@@ -739,7 +843,7 @@ mod tests {
         let mut input = setup();
         input.azimuth_angle_deg = 0.0;
         input.fourier_order_y = 0;
-        let vector = solve(&input, 0.7, &[pillar(1.0)], &[WAVELENGTH]).unwrap();
+        let vector = solve(&input, 0.7, &[pillar(1.0)], &[WAVELENGTH], None).unwrap();
         let scalar = [CustomLayer::Rectangular {
             thickness_um: PILLAR_HEIGHT,
             ridge_index: N_PILLAR,
@@ -748,7 +852,7 @@ mod tests {
             groove_extinction: 0.0,
             fill: FILL_X,
         }];
-        let layers = super::super::make_custom_layers(&input, &scalar).unwrap();
+        let (layers, groups) = super::super::make_custom_layers(&input, &scalar).unwrap();
         let kx: Vec<_> = (-2..=2)
             .map(|m| {
                 input.incidence_angle_deg.to_radians().sin()
@@ -757,13 +861,15 @@ mod tests {
             .collect();
         let sample = &vector.samples[0];
         for (tm, result) in [(false, &sample.te), (true, &sample.tm)] {
-            let one = super::super::solve_polarization(
+            let (one, _) = super::super::solve_polarization(
                 &input,
                 &layers,
+                &groups,
                 WAVELENGTH,
                 &kx,
                 &sample.order_directions,
                 tm,
+                None,
             )
             .unwrap();
             let two = result.as_ref().unwrap();
