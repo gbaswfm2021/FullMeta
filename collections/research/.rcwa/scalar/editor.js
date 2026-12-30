@@ -66,7 +66,7 @@ export async function scalarEditor({model,modelLocation,sources,schema,profile})
         if(group&&!Object.hasOwn(model.model,group))
           model.model[group]=structuredClone(schema.properties.model.properties[group].default);
       }
-      return {redrawPreview:true};
+      return {refreshSettings:['criterion','mode','metric'].includes(path.at(-1)),redrawPreview:true};
     },
     renderPreview(args){
       const {selectedPath:path,settingsDraft}=args;

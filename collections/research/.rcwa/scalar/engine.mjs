@@ -1,9 +1,12 @@
 // Scalar and coupled vector waves. z is the stacking direction.
 // exp(+i omega t), exp(-i kx x). Complex numbers are [real, imaginary].
+import {vectorSpectrum} from './vector-plugin.mjs';
+import {external,vector} from './operators.mjs';
 import {zeros,identity,solve} from '../acoustic/matrix.js';
 import {lattice,materialMatrix,validateLattice} from './lattice.mjs';
 import {propagate,reciprocal} from './propagation.mjs';
 import {resolveMedia} from './dispersion.mjs';
+import {mappedPoint} from './mapped.mjs';
 import {maxwellPoint} from './maxwell.mjs';
 
 function check(ok,message){if(!ok) throw new Error(message)}
@@ -27,21 +30,23 @@ function coefficient(rule,material){
   return v;
 }
 
-function prepare(s,t){
+function prepare(s,t,frequencyHz){
   const maxwell=s.equation==='maxwell/1',acoustic=s.equation==='fluid/1';
-  check((maxwell||acoustic||s.equation==='scalar-divergence/1') && typeof s.field==='string' && s.field.length,'Invalid scenario');
+  const custom=external(s);
+  if(custom)check(typeof s.physics?.coefficients==='function','Bind the installed physics operator before solving');
+  check((custom||maxwell||acoustic||s.equation==='scalar-divergence/1') && typeof s.field==='string' && s.field.length,'Invalid scenario');
   check([1,-1].includes(s.orderSign),'Choose an order sign of +1 or -1');
-  check(['direct','inverse','mixed'].includes(s.factorization)||(maxwell&&t.periodY!==undefined&&s.factorization==='nvf'),'Unsupported factorization');
+  check(['direct','inverse','mixed'].includes(s.factorization)||(maxwell&&t.periodY!==undefined&&['nvf','mapped'].includes(s.factorization)),'Unsupported factorization');
   check(positive(t.period)&&Number.isInteger(t.order)&&t.order>=0&&t.order<=96,'Invalid period or order');
   check(Number.isFinite(t.angleDeg)&&Math.abs(t.angleDeg)<90,'Invalid incidence angle');
   check(Array.isArray(t.layers)&&t.layers.length<=128,'Invalid stack');
-  if(maxwell||acoustic){
+  if(maxwell||acoustic||t.periodY!==undefined){
     const az=t.azimuthDeg??0;
     check(Number.isFinite(az)&&Math.abs(az)<=360,'Invalid azimuth');
   }
   if(maxwell){
     check(['s','p'].includes(t.polarization??'s'),'Select s or p polarization');
-    check(['inverse','mixed','nvf'].includes(s.factorization),'Use Full, Li or planar NVF factorization for Maxwell');
+    check(['inverse','mixed','nvf','mapped'].includes(s.factorization),'Choose a supported Maxwell factorization');
     check(t.order<=48,'Maxwell supports Fourier order M up to 48');
   }
   if(maxwell||acoustic){
@@ -51,17 +56,19 @@ function prepare(s,t){
       :matches(s.A,{rho:-1})&&matches(s.B,{rho:-1,c:-2}),'Inconsistent vector material mapping');
   }
   if(t.periodY!==undefined||t.orderY!==undefined){
-    check(maxwell||acoustic,'2D requires a vector or fluid scenario');
+    if(!maxwell&&!acoustic)check(s.planar&&s.factorization==='direct','Scalar 2D requires a planar definition and direct factorization');
     if(acoustic)check(s.factorization==='direct','Use direct fluid factorization in 2D');
-    validateLattice(t,maxwell);
+    validateLattice(t,maxwell,s.factorization);
   }
   const mat=id=>{
     check(typeof id==='string'&&Object.hasOwn(t.materials,id),'Unknown material '+id);
     const m=t.materials[id];
     if(maxwell)check(positive(m.mu)&&m.mu===t.materials[t.incident].mu,'Maxwell requires uniform real positive permeability');
     if(acoustic)check(positive(m.rho)&&positive(m.c),'Fluid density and speed must be positive');
-    const A=coefficient(s.A,m),B=coefficient(s.B,m);
-    check((real(A)||A[1]>0)&&(real(B)||B[1]<0),'Expected passive coefficients, exp(+i omega t)');
+    const {A,B}=custom?s.physics.coefficients(m,frequencyHz):{A:coefficient(s.A,m),B:coefficient(s.B,m)};
+    check([A,B].every(z=>Array.isArray(z)&&z.length===2&&z.every(Number.isFinite)),'Invalid complex operator coefficients');
+    // A negative real interior B permits evanescent barriers. Ports stay positive.
+    check((real(A)||A[1]>0)&&(real(B)||B[1]<0||(custom&&B[1]===0)),'Expected passive coefficients, exp(+i omega t)');
     return {A,B};
   };
   const entry=mat(t.incident),exit=mat(t.exit);
@@ -106,17 +113,26 @@ function port(a,b,X,ky){
   return {Y,orders};
 }
 
-function pressureOrders(s,t,{layers,out,impedance,acoustic},grid,k){
+function scalarOrders(s,t,{layers,out,impedance,acoustic},grid,k,frequencyHz){
   const {X,Y,labels}=grid,n=X.length,M=(n-1)/2;
   const left=port(1,1,X,Y),right=port(out.a[0],out.b[0],X,Y);
   const inc=left.orders[M],input=new Float64Array(2*n);
   input[2*M]=1;
-  const [{r,t:tr}]=propagate(k,layers,l=>operators(l,grid,s.factorization),left.Y,right.Y,[input]);
+  function assemble(layer){
+    const standard=()=>operators(layer,grid,s.factorization);
+    if(!external(s)||!s.physics.assemble)return standard();
+    const pair=s.physics.assemble({layer,grid,k,frequencyHz,standard,materialMatrix});
+    check(Array.isArray(pair)&&pair.length===2&&pair.every(a=>
+      a instanceof Float64Array&&a.length===2*n*n&&a.every(Number.isFinite)),'Invalid layer operator matrices');
+    return pair;
+  }
+  const [{r,t:tr}]=propagate(k,layers,assemble,left.Y,right.Y,[input]);
   return X.map((x,i)=>{
     const pair=v=>[v[2*i],v[2*i+1]];
     const power=(v,p)=>p.orders[i]/inc*(v[2*i]**2+v[2*i+1]**2);
     const y=Y[i],o={...labels[i],kx:k*x,r:pair(r),t:pair(tr),R:power(r,left),T:power(tr,right),
       reflectedOpen:left.orders[i]>0,transmittedOpen:right.orders[i]>0};
+    if(grid.two)o.ky=k*y;
     if(acoustic){
       // Velocity in m/s per Pa incident pressure, including evanescent fields.
       function velocity(p,a,port,sign){
@@ -134,20 +150,20 @@ function point(s,t,setup,frequencyHz){
   check(positive(frequencyHz),'Invalid frequency');
   const {layers,out,speed,maxwell,acoustic}=setup;
   const k=2*Math.PI*frequencyHz/speed;
-  const phi=(maxwell||acoustic)?(t.azimuthDeg??0)*Math.PI/180:0;
+  const phi=(maxwell||acoustic||t.periodY!==undefined)?(t.azimuthDeg??0)*Math.PI/180:0;
   const tilt=Math.sin(t.angleDeg*Math.PI/180),x0=tilt*Math.cos(phi),y=tilt*Math.sin(phi);
   const grid=lattice(t,k,s.orderSign,x0,y,Math.sqrt(Math.max(1,out.b[0]/out.a[0])));
-  const orders=maxwell?maxwellPoint(setup,grid,k,phi,s.factorization,t.polarization??'s')
-    :pressureOrders(s,t,setup,grid,k);
+  const orders=s.factorization==='mapped'?mappedPoint(setup,grid,k,phi,t.polarization??'s',s.mappedCache):maxwell?maxwellPoint(setup,grid,k,phi,s.factorization,t.polarization??'s')
+    :scalarOrders(s,t,setup,grid,k,frequencyHz);
   let R=0,T=0;
   for(const o of orders){R+=o.R;T+=o.T;}
   const absorption=1-R-T;
-  const lossless=layers.every(l=>[l.r,l.g].every(m=>real(m.a)&&real(m.b)));
+  const lossless=layers.every(l=>[l.r,l.g].every(m=>m.a[1]===0&&m.b[1]===0));
   check(Number.isFinite(absorption)&&absorption>=-1e-6&&(!lossless||Math.abs(absorption)<1e-6),
     'Power balance failed. Check materials and truncation.');
   // Port wave numbers retain the medium normalization used to build the lattice.
-  return {frequencyHz,R,T,absorption,orders,kIn:k,kOut:k*Math.sqrt(out.b[0]/out.a[0]),
-    angleDeg:t.angleDeg,azimuthDeg:(maxwell||acoustic)?t.azimuthDeg??0:0,
+  return {frequencyHz,R,T,absorption,orders,...(s.factorization==='mapped'?{truncation:{m:grid.mx,n:grid.my}}:{}),kIn:k,kOut:k*Math.sqrt(out.b[0]/out.a[0]),
+    angleDeg:t.angleDeg,azimuthDeg:(maxwell||acoustic||grid.two)?t.azimuthDeg??0:0,
     optical:maxwell||s.ui?.group==='optics',...(maxwell?{polarization:t.polarization??'s'}:{})};
 }
 
@@ -160,6 +176,13 @@ export function solveWave(scenario,task){
     return {format:'vector-spectrum/1',field:scenario.field,samples:f.map(hz=>{
       const {task:t,indices}=resolveMedia(task,hz);
       return {...point(scenario,t,prepare(scenario,t),hz),indices};
+    })};
+  }
+  if(vector(scenario))return vectorSpectrum(scenario,task);
+  if(external(scenario)){
+    return {format:'scalar-spectrum/1',field:scenario.field,samples:f.map(hz=>{
+      check(positive(hz),'Invalid frequency');
+      return point(scenario,task,prepare(scenario,task,hz),hz);
     })};
   }
   const setup=prepare(scenario,task);

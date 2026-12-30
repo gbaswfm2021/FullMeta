@@ -1,6 +1,7 @@
 import {evaluateModelInputs} from './definition-inputs.js';
 
-export const units={nm:1e-9,'µm':1e-6,mm:1e-3,m:1};
+import {periodScale,units} from './period.js';
+export {units} from './period.js';
 const round=x=>Number(x.toPrecision(13));
 const scalar=v=>typeof v==='number'?v:Number(v?.expression);
 export function dimensions(profile,m,path,d,section){
@@ -15,7 +16,7 @@ export function dimensions(profile,m,path,d,section){
     const wave=profile.catalog.find(s=>s.ui.name===m.study.activeWave);
     const medium=m[wave?.ui.group];
     if(!medium)return [];
-    const scale=wave.ui.period==='period'?1:wave.ui.period?.[0]==='mul'&&wave.ui.period[1]==='period'?wave.ui.period[2]:null;
+    const scale=periodScale(wave);
     if(!Number.isFinite(scale))return [];
     if(section==='Periodicity'){
       add('period',medium.periodY?'X period':'Period',scale);
@@ -116,7 +117,8 @@ export function dimensionPanel({settingsView,settingsTable},profile){
     const next=JSON.stringify([system,path,fields.map(f=>[f.key,f.label])]);
     if(next!==signature){
       signature=next;
-      unit.value=preferences.get(system)??(profile.branch===0||profile.catalog?.find(s=>s.ui.name===system)?.ui.group==='optics'?'nm':'mm');
+      const wave=profile.catalog?.find(s=>s.ui.name===system);
+      unit.value=preferences.get(system)??(profile.branch===0||wave?.ui.group==='optics'||periodScale(wave)===1e-9?'nm':'mm');
       grid.replaceChildren();
       inputs=fields.map((f,i)=>{
         const label=make('label',grid,f.label);

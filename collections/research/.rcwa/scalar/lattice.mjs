@@ -2,10 +2,22 @@ import {identity,solve,zeros} from '../acoustic/matrix.js';
 import {diskTransform} from '../acoustic/2d/js/fourier.js';
 import {convolution,interval,reciprocal as inv} from './propagation.mjs';
 
-export function validateLattice(t,maxwell=false){
+export function harmonicLimit(maxwell,rule,angleDeg){
+  if(!maxwell)return 121;
+  return rule==='mapped'?2401:angleDeg===0?1225:289;
+}
+
+export function validateLattice(t,maxwell=false,rule=null){
   if(!(Number.isFinite(t.periodY)&&t.periodY>0&&Number.isInteger(t.orderY)&&t.orderY>=0))
     throw Error('Provide positive Py and nonnegative integer My');
-  const limit=maxwell?(t.angleDeg===0?961:225):121;
+  const mapped=maxwell&&rule==='mapped';
+  if(mapped){
+    if(t.angleDeg!==0||(t.azimuthDeg??0)!==0)throw Error('Mapped Fourier requires normal incidence and zero azimuth');
+    if(!Number.isInteger(t.order)||t.order<2||t.orderY<2||t.order>48||t.orderY>48)
+      throw Error('Mapped Fourier requires integer Mx and My between 2 and 48');
+    if(t.layers.some(l=>l.shape!=='Rectangle'))throw Error('Mapped Fourier requires rectangles and uniform films');
+  }
+  const limit=harmonicLimit(maxwell,rule,t.angleDeg);
   if((2*t.order+1)*(2*t.orderY+1)>limit)throw Error('Use at most '+limit+' spatial harmonics (2Mx+1)(2My+1) at this incidence');
   for(const l of t.layers){
     if(!['Rectangle','Circle'].includes(l.shape))throw Error('Choose Rectangle or Circle');

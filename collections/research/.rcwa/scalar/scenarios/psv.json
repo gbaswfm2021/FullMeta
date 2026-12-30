@@ -1,0 +1,104 @@
+{
+  "equation": "vector-operator/1",
+  "operator": "psv",
+  "channels": [
+    "P",
+    "SV"
+  ],
+  "field": "displacement",
+  "orderSign": 1,
+  "factorization": "direct",
+  "ui": {
+    "name": "Elastic P-SV",
+    "launcher": {
+      "family": "Elasticity",
+      "label": "Elastic P-SV",
+      "hint": "Plane strain. Order values use the analyzed mode. Total power includes both modes."
+    },
+    "position": 21,
+    "group": "elasticPSV",
+    "title": "Elastic materials and modes",
+    "fields": {
+      "inputMode": {
+        "title": "Incident mode",
+        "type": "string",
+        "enum": [
+          "P",
+          "SV"
+        ],
+        "default": "P"
+      },
+      "outputMode": {
+        "title": "Analyzed order mode",
+        "type": "string",
+        "enum": [
+          "P",
+          "SV"
+        ],
+        "default": "P"
+      },
+      "period": {
+        "title": "Period (m)",
+        "type": "number",
+        "default": 0.002,
+        "minimum": 1e-10
+      },
+      "frequency": {
+        "title": "Frequency (Hz)",
+        "type": "number",
+        "default": 1000000,
+        "minimum": 1e-10
+      },
+      "ambient_rho": {
+        "type": "number",
+        "title": "Host density (kg/m3)",
+        "default": 2700,
+        "minimum": 1e-8
+      },
+      "ambient_cp": {
+        "type": "number",
+        "title": "Host P speed (m/s)",
+        "default": 6300,
+        "minimum": 1e-8
+      },
+      "ambient_cs": {
+        "type": "number",
+        "title": "Host SV speed (m/s)",
+        "default": 3100,
+        "minimum": 1e-8
+      },
+      "bar_rho": {
+        "type": "number",
+        "title": "Strip density (kg/m3)",
+        "default": 7800,
+        "minimum": 1e-8
+      },
+      "bar_cp": {
+        "type": "number",
+        "title": "Strip P speed (m/s)",
+        "default": 5900,
+        "minimum": 1e-8
+      },
+      "bar_cs": {
+        "type": "number",
+        "title": "Strip SV speed (m/s)",
+        "default": 3200,
+        "minimum": 1e-8
+      }
+    },
+    "period": "period",
+    "frequency": "frequency",
+    "materials": {
+      "ambient": {
+        "rho": "ambient_rho",
+        "cp": "ambient_cp",
+        "cs": "ambient_cs"
+      },
+      "bar": {
+        "rho": "bar_rho",
+        "cp": "bar_cp",
+        "cs": "bar_cs"
+      }
+    }
+  }
+}

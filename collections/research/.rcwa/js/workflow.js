@@ -23,7 +23,7 @@ export function workflowTree(doc,profile,tree){
     const wave=profile.catalog.find(s=>s.ui.name===m.study.activeWave);
     const ui=wave?.ui;
     const maxwell=wave?.equation==='maxwell/1';
-    const angles=maxwell?incidence:wave?.equation==='fluid/1'?incidence.slice(0,2):['angleDeg'];
+    const angles=maxwell?incidence:(wave?.equation==='fluid/1'||m.study.orderY!==undefined)?incidence.slice(0,2):['angleDeg'];
     const available=ui&&m[ui.group];
     const hasPeriod=available&&periods.some(k=>Object.hasOwn(available,k));
     const hasSource=available&&sample.some(k=>Object.hasOwn(available,k));
@@ -32,7 +32,7 @@ export function workflowTree(doc,profile,tree){
       [view('Wave model','study',['activeWave'])],
       [hasPeriod&&view('Periodicity',ui.group,periods),node('layers','Layers','collection')],
       [available&&view(ui.title,ui.group,[...periods,...sample,'rule'],true)],
-      [hasSource&&view(m[ui.group].wavelength!==undefined?'Wavelength':'Frequency',ui.group,sample),
+      [hasSource&&view(m[ui.group].wavelength!==undefined?'Wavelength':(ui.sourceLabel??'Frequency'),ui.group,sample),
         view('Incident wave','study',angles)],
       [view('Fourier orders','study',numerical),hasRule&&view('Factorization',ui.group,['rule'])],
       [view('Study settings','study',['activeWave',...numerical,...incidence,...(maxwell?[]:['analyzer'])],true),needsVariables(m)&&node('variables','Study variables','collection')],

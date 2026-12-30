@@ -1,3 +1,4 @@
+import {periodScale} from './period.js';
 import {resizeCanvasForDisplay} from '@fullmeta/module/shared/canvas-size.js';
 
 const rad=Math.PI/180,ink='#e6f1fa',aqua='#67e4cf',blue='#92b9f2',muted='#a2bbd1',line='#30475e',gold='#ffc172';
@@ -90,12 +91,12 @@ export function geometryPreview(preview,model,catalog){
   if(!canvas||!c||!(path?.[1]==='layers'||['Periodicity','Incident wave','Frequency','Wavelength'].includes(selection?.label)))return false;
   const study=model.study,wave=catalog.find(s=>s.ui.name===study.activeWave),medium=model[wave?.ui.group];
   if(!medium||!model.layers?.length)return false;
-  const scale=wave.ui.period==='period'?1:wave.ui.period?.[0]==='mul'&&wave.ui.period[1]==='period'?wave.ui.period[2]:NaN;
+  const scale=periodScale(wave);
   const px=medium.period*scale,py=medium.periodY*scale,planar=study.orderY!==undefined;
   const layers=model.layers.map(l=>layerSize(l,px,py));
   const i=path?.[1]==='layers'?path[2]:0,l=layers[i];
   if(!l||!(px>0)||planar&&!(py>0)||layers.some(d=>!(d.z>0&&d.x>=0)||planar&&!(d.y>=0)))return false;
-  const vector=wave.equation==='maxwell/1'||wave.equation==='fluid/1';
+  const vector=planar||wave.equation==='maxwell/1'||wave.equation==='fluid/1';
   const theta=study.angleDeg,phi=vector?study.azimuthDeg??0:0;
   if(!Number.isFinite(theta)||!Number.isFinite(phi)||Math.abs(theta)>=90)return false;
   const {width:w,height:h}=resizeCanvasForDisplay(canvas,c);

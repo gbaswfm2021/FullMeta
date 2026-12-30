@@ -32,8 +32,8 @@ export function compress(A,basis){
 
 // Fourier coefficients of the normal projector, integrated on a quadrant.
 // Match the native solver's midpoint grid and odd cross-component parity.
-function projector(l,{mx,my,period:px,periodY:py,labels}){
-  const nx=2*mx+1,ny=2*my+1,n=labels.length,g=Math.max(128,4*Math.max(nx,ny));
+export function projector(l,{mx,my,period:px,periodY:py,labels},basis,minGrid=128){
+  const nx=2*mx+1,ny=2*my+1,n=labels.length,g=Math.max(minGrid,4*Math.max(nx,ny));
   const xx=new Float64Array(n),xy=new Float64Array(n);
   const trig=f=>Array.from({length:g},(_,i)=>Float64Array.from({length:Math.max(nx,ny)},(_,h)=>f(Math.PI*(i+.5)*h/g)));
   const c=trig(Math.cos),s=trig(Math.sin);
@@ -61,14 +61,26 @@ function projector(l,{mx,my,period:px,periodY:py,labels}){
       xy[h*ny+k]+=b[h]*s[j][k]/(g*g);
     }
   }
-  const P=zeros(2*n);
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
-    const m=labels[i].m-labels[j].m,k=labels[i].n-labels[j].n;
-    const h=Math.abs(m)*ny+Math.abs(k),p=2*(i*2*n+j);
-    P[p]=xx[h];P[p+2*n+4*n*n]=Number(i===j)-xx[h];
-    P[p+2*n]=P[p+4*n*n]=xy[h]*Math.sign(m*k);
+  return projectReal(n,basis,(u,v)=>{
+    const i=u%n,j=v%n,m=labels[i].m-labels[j].m,k=labels[i].n-labels[j].n;
+    const h=Math.abs(m)*ny+Math.abs(k);
+    if((u<n)!==(v<n))return xy[h]*Math.sign(m*k);
+    return u<n?xx[h]:Number(i===j)-xx[h];
+  });
+}
+
+// Project real symmetric operators directly into each mirror sector.
+// No full (2N)^2 complex projector or duplicated indicator is materialized.
+function projectReal(n,basis,entry){
+  const N=basis?.length??2*n,A=zeros(N);
+  for(let i=0;i<N;i++)for(let j=0;j<=i;j++){
+    let value=0;
+    if(basis){
+      for(const [u,x] of basis[i])for(const [v,y] of basis[j])value+=x*y*entry(u,v);
+    }else value=entry(i,j);
+    A[2*(i*N+j)]=A[2*(j*N+i)]=value;
   }
-  return P;
+  return A;
 }
 
 // Real symmetric cyclic Jacobi eigensolve for W = sqrt(X - X^2).
@@ -115,10 +127,9 @@ function weight(X,n){
 // without conjugation, for the return coupling.
 export function correction(l,grid,basis){
   const n=grid.X.length,N=basis?.length??2*n;
-  const D=zeros(2*n),indicator=materialMatrix(l,grid,[1,0],[0,0]);
-  for(let i=0;i<n;i++)for(let j=0;j<n;j++)
-    D[2*(i*2*n+j)]=D[2*((i+n)*2*n+j+n)]=indicator[2*(i*n+j)];
-  const X=compress(D,basis),P=compress(projector(l,grid),basis);
+  const indicator=materialMatrix(l,grid,[1,0],[0,0]);
+  const X=projectReal(n,basis,(u,v)=>(u<n)===(v<n)?indicator[2*((u%n)*n+v%n)]:0);
+  const P=projector(l,grid,basis);
   const H=mul(P,mul(add(identity(N),X,-1),P)),C=mul(weight(X,N),P),Ct=zeros(N);
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){
     const p=2*(i*N+j),q=2*(j*N+i),h=H[p],w=C[p];

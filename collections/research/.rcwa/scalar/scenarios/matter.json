@@ -1,0 +1,90 @@
+{
+  "equation": "scalar-operator/1",
+  "operator": "matter",
+  "field": "psi",
+  "orderSign": 1,
+  "factorization": "direct",
+  "ui": {
+    "name": "Electron matter waves",
+    "launcher": {
+      "family": "Quantum",
+      "label": "Electron matter waves",
+      "hint": "Solve stationary effective-mass scattering. R and T are probability-current fractions."
+    },
+    "position": 20,
+    "sourceLabel": "Incident energy",
+    "group": "electron",
+    "title": "Effective mass and potential",
+    "fields": {
+      "period": {
+        "type": "number",
+        "title": "Period (nm)",
+        "default": 4,
+        "minimum": 0.000001
+      },
+      "frequency": {
+        "type": "number",
+        "title": "Incident energy (meV)",
+        "default": 50,
+        "minimum": 0.000001
+      },
+      "ambientMass": {
+        "type": "number",
+        "title": "Lead mass / electron mass",
+        "default": 1,
+        "minimum": 0.000001
+      },
+      "barMass": {
+        "type": "number",
+        "title": "Strip mass / electron mass",
+        "default": 0.8,
+        "minimum": 0.000001
+      },
+      "potential": {
+        "type": "number",
+        "title": "Strip potential (meV)",
+        "default": 30,
+        "minimum": -1000000
+      }
+    },
+    "period": [
+      "mul",
+      "period",
+      1e-9
+    ],
+    "frequency": [
+      "div",
+      [
+        "mul",
+        "frequency",
+        1.602176634e-22
+      ],
+      6.62607015e-34
+    ],
+    "materials": {
+      "ambient": {
+        "mass": "ambientMass",
+        "potential": 0
+      },
+      "bar": {
+        "mass": "barMass",
+        "potential": "potential"
+      }
+    }
+  },
+  "planar": {
+    "fields": {
+      "periodY": {
+        "type": "number",
+        "title": "Y period (nm)",
+        "default": 4.5,
+        "minimum": 0.000001
+      }
+    },
+    "periodY": [
+      "mul",
+      "periodY",
+      1e-9
+    ]
+  }
+}

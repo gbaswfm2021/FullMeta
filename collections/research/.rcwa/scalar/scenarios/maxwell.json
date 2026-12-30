@@ -126,7 +126,7 @@
   },
   "planar": {
     "dispersion": ["Au", "Ag", "Cu"],
-    "factorizations": {"NVF": "nvf"},
+    "factorizations": {"NVF": "nvf", "Mapped Fourier": "mapped", "Auto": "auto"},
     "layerMedia": {
       "Default solid": "bar",
       "Incident": "ambient",

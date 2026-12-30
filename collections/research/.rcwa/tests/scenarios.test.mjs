@@ -92,12 +92,15 @@ test('shared worker routes both profiles and rejects unknown modes',async()=>{
 import {creationChoices,createFromChoice} from '../js/launcher.js';
 test('Launcher presents optical and acoustic studies and retains six storage profiles',()=>{
   const choices=creationChoices(modes);
-  assert.equal(new Set(choices.map(c=>c.id)).size,11);
-  assert.equal(new Set(choices.map(c=>c.name)).size,11);
+  assert.equal(new Set(choices.map(c=>c.id)).size,choices.length);
+  assert.equal(new Set(choices.map(c=>c.name)).size,choices.length);
+  const originals=['Pressure acoustics','Optical TE','Optical TM','Vector Maxwell','Acoustic pressure and velocity'];
+    const original=choices.filter(c=>!c.wave||originals.includes(c.wave));
+  assert.equal(original.length,11);
   assert.deepEqual(new Set(choices.map(c=>c.profileId)),new Set(modes.map(m=>m.id)));
   assert.doesNotMatch(schema.description,/shallow water|elastic SH/i);
   for(const c of choices){
-    assert.match(c.name,/^(Optics|Acoustics) · [12]D · /);
+    if(original.includes(c))assert.match(c.name,/^(Optics|Acoustics) · [12]D · /);
     assert.ok(c.description.length>20);
     assert.doesNotMatch(c.name+c.description,/shallow water|elastic SH/i);
     const doc=createFromChoice(choices,schema,modes,createSchemaBasedProject,{profileId:c.id,projectId:'launch'});

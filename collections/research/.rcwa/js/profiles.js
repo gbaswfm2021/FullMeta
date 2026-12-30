@@ -19,7 +19,7 @@ export async function loadScenarios(read) {
       const metadata=structuredClone(shared.metadata);
       metadata.properties.name.default=mode.name;
       return {...shared,...mode,metadata,default:entry.default,editor:{...shared.editor,
-        overviewNote:'Choose Maxwell or fluid waves. Set both periods under Geometry. Add patterned layers or uniform films in incident-to-exit order. For Maxwell waves, assign the solid and background in each layer.'}};
+        overviewNote:'Choose an installed wave model. Set both periods under Geometry. Add patterned layers or uniform films in incident-to-exit order. For Maxwell waves, assign the solid and background in each layer.'}};
     }
     if(mode.physics==='scalar'){
       if(mode.id!==entry.id || mode.id!=='scalar-1d' || mode.dimension!==1 ||

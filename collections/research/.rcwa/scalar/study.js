@@ -1,3 +1,5 @@
+import {vector,checkModalCapacity} from './operators.mjs';
+import {policy,compareSteps} from './joint.js';
 import {validateLattice} from './lattice.mjs';
 import {settings,solveSettings} from './model.js';
 
@@ -19,27 +21,32 @@ export function planStudy(model,catalog){
     check(task.order<=48&&(mode!=='Convergence'||s.maxM<=48),'Maxwell supports M up to 48');
   }
   const planar=task.periodY!==undefined;
-  if(planar)validateLattice(task,maxwell);
+  if(planar)validateLattice(task,maxwell,scenario.factorization);
+  checkModalCapacity(scenario,task);
   const plan={scenario,task,mode,analyzer};
   if(mode==='Spectrum')return plan;
   const convergence=mode==='Convergence',optimize=mode==='Optimization'||mode==='Multi-variable optimization';
   const multi=mode==='Multi-parameter sweep'||mode==='Multi-variable optimization';
   check(multi||convergence||optimize||mode==='Parameter sweep','Unknown study type');
   check(['Total T','Total R','Order T','Order R'].includes(s.metric),'Choose a power metric');
-  if(s.metric.startsWith('Order'))
+  const joint=convergence?policy(s):null;
+  if(scenario.factorization==='mapped'&&(joint||s.metric.startsWith('Order')))
+    check(s.targetOrder===0&&s.targetY===0,'Mapped Fourier reports only order (0,0)');
+  if(joint||s.metric.startsWith('Order'))
     check(integer(s.targetOrder,-task.order,task.order),'Include the requested diffraction order in M');
-  if(planar&&s.metric.startsWith('Order'))
+  if(planar&&(joint||s.metric.startsWith('Order')))
     check(integer(s.targetY,-task.orderY,task.orderY),'Include the requested diffraction order n in My');
   let budget;
   if(convergence){
+    if(joint)check(s.maxM>=task.order+joint.steps*s.stepM,'Joint convergence requires at least three increments');
     check(integer(s.stepM,1,48)&&integer(s.maxM,task.order+2*s.stepM,96),
       'Set the convergence limit at least two steps above the starting Fourier order M (maximum 96).');
-    check(Number.isFinite(s.tolerance)&&s.tolerance>0&&s.tolerance<=1,'Use a power tolerance in (0, 1].');
+    if(!joint)check(Number.isFinite(s.tolerance)&&s.tolerance>0&&s.tolerance<=1,'Use a power tolerance in (0, 1].');
     budget=1+Math.floor((s.maxM-task.order)/s.stepM);
-    if(planar){
-      const delta=(budget-1)*s.stepM;
-      validateLattice({...task,order:task.order+delta,orderY:task.orderY+delta},maxwell);
-    }
+    const delta=(budget-1)*s.stepM;
+    const last={...task,order:task.order+delta,...(planar?{orderY:task.orderY+delta}:{})};
+    if(planar)validateLattice(last,maxwell,scenario.factorization);
+    checkModalCapacity(scenario,last);
   }else{
     const variables=multi?model.variables:[s];
     check(Array.isArray(variables)&&variables.length<=8,'Supply up to eight study variables');
@@ -58,7 +65,7 @@ export function planStudy(model,catalog){
           axis!=='Thickness / period'?'Fill bounds must lie in [0, 1]':'Thickness ratios must be positive and at most 1e15');
       }else if(axis==='Angle (deg)')check(start>-90&&stop<90,'Use angles strictly between -90 and 90 degrees');
       else check(axis==='Frequency scale'&&start>0,'Choose a valid variable and positive frequency scale');
-      if(planar&&axis==='Angle (deg)')validateLattice({...task,angleDeg:1},maxwell);
+      if(planar&&axis==='Angle (deg)')validateLattice({...task,angleDeg:1},maxwell,scenario.factorization);
       const target=axisName(v);
       check(!targets.has(target),'Duplicate study variable: '+target);
       targets.add(target);
@@ -70,7 +77,7 @@ export function planStudy(model,catalog){
     budget=axes.reduce((n,v)=>n*v.count,1)+(optimize?2*axes.length*s.rounds:0);
   }
   check(budget*task.frequenciesHz.length<=2048,'Reduce the grid or frequency count to at most 2048 solves');
-  return {...plan,budget,optimize,multi,axis:convergence?'Fourier M':plan.axes[0].axis,
+  return {...plan,joint,budget,optimize,multi,axis:convergence?'Fourier M':plan.axes[0].axis,
     metric:s.metric+(s.metric.startsWith('Order')?(planar?' m='+s.targetOrder+' n='+s.targetY:' m='+s.targetOrder):'')+(analyzer==='Both'?'':' ('+analyzer+')')};
 }
 
@@ -125,9 +132,12 @@ export function searchGrid(s,evaluate){
 }
 
 export function runStudy(model,catalog,progress=()=>{}){
-  const {scenario,task,mode,budget,axis,metric,axes,multi,optimize,analyzer}=planStudy(model,catalog);
+  const {scenario,task,mode,budget,axis,metric,axes,multi,optimize,analyzer,joint}=planStudy(model,catalog);
   const s=model.study;
-  const solve=task=>solveSettings({scenario,task});
+  const reuse=scenario.factorization==='mapped'&&task.frequenciesHz.length===1&&
+    axes?.some(v=>v.axis==='Thickness / period'&&v.layer>1);
+  const execution=reuse?{...scenario,mappedCache:new Map()}:scenario;
+  const solve=task=>solveSettings({scenario:execution,task});
   if(mode==='Spectrum')return solve(task);
   const runs=[];
   function evaluate(point){
@@ -153,7 +163,8 @@ export function runStudy(model,catalog,progress=()=>{}){
     const previous=runs.at(-1);
     const delta=previous&&mode==='Convergence'
       ?Math.max(...values.map((v,i)=>Math.abs(v-previous.values[i]))):null;
-    runs.push({x,orderY:t.orderY,point,score,delta,values,samples:result.samples});
+    const errors=joint&&previous?compareSteps(previous.samples,result.samples,delta,s,joint,analyzer):{};
+    runs.push({...errors,x,orderY:t.orderY,point,score,delta,values,samples:result.samples});
     progress(runs.length,budget);
     return score;
   }
@@ -161,7 +172,8 @@ export function runStudy(model,catalog,progress=()=>{}){
   if(mode==='Convergence'){
     for(let m=task.order;m<=s.maxM;m+=s.stepM){
       evaluate([m]);
-      if(runs.length>=3&&runs.slice(-2).every(r=>r.delta<=s.tolerance)){
+      if(joint ? runs.length>joint.steps&&runs.slice(-joint.steps).every(r=>r.passed)
+        : runs.length>=3&&runs.slice(-2).every(r=>r.delta<=s.tolerance)){
         converged=true;break;
       }
     }
@@ -171,7 +183,11 @@ export function runStudy(model,catalog,progress=()=>{}){
     if(!multi)runs.sort((a,b)=>a.x-b.x);
     selected=optimize?runs.findIndex(r=>r.point===best):0;
   }
-  return {format:scenario.equation==='scalar-divergence/1'?'scalar-study/1':'vector-study/1',field:scenario.field,orderSign:scenario.orderSign,
+  return {format:(vector(scenario)||['maxwell/1','fluid/1'].includes(scenario.equation))?'vector-study/1':'scalar-study/1',field:scenario.field,orderSign:scenario.orderSign,
     rule:scenario.factorization,period:task.period,periodY:task.periodY,mode,axis,metric,axes,multi,optimize,runs,selected,converged,
+    ...(joint?{joint:{...joint,m:s.targetOrder,n:task.periodY===undefined?undefined:s.targetY,
+      output:scenario.equation==='maxwell/1'?(analyzer==='Both'?task.polarization:analyzer):(task.outputMode??'scalar'),
+      side:s.metric.at(-1),status:converged?'Converged':runs.at(-1).closedCount?'Closed order':
+        runs.at(-1).undefinedCount?'Phase undefined':'Not converged'}}:{}),
     goal:s.goal,layer:s.layer,samples:runs[selected].samples};
 }

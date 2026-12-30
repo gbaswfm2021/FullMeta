@@ -1,3 +1,4 @@
+import {units,periodScale} from './period.js';
 const globalAxis=axis=>axis==='Angle (deg)'||axis==='Frequency scale';
 const multi=mode=>mode==='Multi-parameter sweep'||mode==='Multi-variable optimization';
 
@@ -7,8 +8,12 @@ export function studyVisibility(s){
   const hide=[];
   if(s.points===1)hide.push('span');
   if(mode==='Spectrum')hide.push('metric','analyzer');
-  if(mode==='Spectrum'||!s.metric?.startsWith('Order'))hide.push('targetOrder','targetY');
-  if(mode!=='Convergence')hide.push('stepM','maxM','tolerance');
+  const joint=mode==='Convergence'&&(s.criterion??'Power only')!=='Power only';
+  if(!joint&&(mode==='Spectrum'||!s.metric?.startsWith('Order')))hide.push('targetOrder','targetY');
+  if(mode!=='Convergence')hide.push('stepM','maxM','tolerance','criterion');
+  if(!joint)hide.push('phaseFloor');
+  if(!joint||s.criterion!=='Custom')hide.push('phaseTolerance','fieldTolerance');
+  if(joint&&s.criterion!=='Custom')hide.push('tolerance');
   if(mode!=='Optimization'&&mode!=='Multi-variable optimization')hide.push('goal','rounds');
   if(mode!=='Optimization'&&mode!=='Parameter sweep')hide.push('axis','layer','start','stop','count');
   else if(globalAxis(s.axis))hide.push('layer');
@@ -57,7 +62,7 @@ export function conditionalFields(profile,m,path,draft,section){
 export function parameterHint(profile,m,path,draft,section){
   if(profile.branch!==3||!draft||path?.[0]!=='model')return '';
   if(section==='Fourier orders'&&m.study?.orderY!==undefined&&profile.catalog?.find(s=>s.ui.name===m.study.activeWave)?.equation==='maxwell/1')
-    return 'Spatial harmonics = (2Mx + 1)(2My + 1). Maximum 961 at normal incidence or 225 at oblique incidence. High orders can take tens of seconds per frequency.';
+    return 'Spatial harmonics = (2Mx + 1)(2My + 1). Full, Li and NVF allow 1225 at normal incidence or 289 at oblique incidence. Mapped Fourier allows 2401 at normal incidence.';
   if(section==='Optical materials'&&m.study?.orderY!==undefined)
     return 'Set both exterior media and the shared solid here. Assign materials per layer under Geometry. Choose Au, Ag or Cu in Layers for Johnson-Christy dispersion. Custom n and k stay fixed.';
   if(path[1]==='layers'&&draft.shape==='Uniform')return 'Continuous film across the unit cell. Only thickness and solid material are used.';
@@ -65,8 +70,9 @@ export function parameterHint(profile,m,path,draft,section){
     const wave=profile.catalog.find(s=>s.ui.name===m.study.activeWave);
     const medium=m[wave?.ui.group];
     const diameter=draft.fill*Math.min(medium?.period,medium?.periodY);
-    const unit=wave?.equation==='maxwell/1'?'µm':'m';
-    const size=Number.isFinite(diameter)?' Diameter = '+Number(diameter.toPrecision(7))+' '+unit+'.':'';
+    const unit=wave?.ui.period===undefined?(wave?.equation==='maxwell/1'?'µm':'m'):
+      Object.keys(units).find(key=>units[key]===periodScale(wave));
+    const size=unit&&Number.isFinite(diameter)?' Diameter = '+Number(diameter.toPrecision(7))+' '+unit+'.':'';
     return 'Relative diameter uses the smaller period.'+size;
   }
   if(path[1]==='layers'&&m.study?.orderY!==undefined)

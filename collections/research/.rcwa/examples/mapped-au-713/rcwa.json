@@ -1,0 +1,117 @@
+{
+  "application": "rcwa",
+  "format": "fullmeta-rcwa/1",
+  "metadata": {
+    "id": "mapped-au-713",
+    "name": "Mapped Fourier - Au brick at 713 nm",
+    "description": "60 x 100 nm Au on 30 nm silica. Mx = My = 18. High orders can take several minutes. The reference plane is the top of the brick."
+  },
+  "model": {
+    "study": {
+      "activeWave": "Vector Maxwell",
+      "analyzer": "Both",
+      "azimuthDeg": 0,
+      "polarization": "s",
+      "angleDeg": 0,
+      "order": 18,
+      "points": 1,
+      "span": 0,
+      "mode": "Spectrum",
+      "axis": "Fill fraction",
+      "layer": 1,
+      "start": 0.2,
+      "stop": 0.8,
+      "count": 7,
+      "metric": "Total R",
+      "targetOrder": 0,
+      "goal": "Maximize",
+      "rounds": 3,
+      "stepM": 1,
+      "maxM": 24,
+      "tolerance": 0.005,
+      "orderY": 18,
+      "targetY": 0
+    },
+    "variables": [
+      {
+        "id": "v1",
+        "name": "Variable 1",
+        "axis": "Fill fraction",
+        "layer": 1,
+        "start": 0.2,
+        "stop": 0.8,
+        "count": 5
+      },
+      {
+        "id": "v2",
+        "name": "Variable 2",
+        "axis": "Y fill",
+        "layer": 1,
+        "start": 0.2,
+        "stop": 0.8,
+        "count": 5
+      }
+    ],
+    "layers": [
+      {
+        "id": "s1",
+        "name": "Au nanobrick",
+        "ratio": 0.20833333333333334,
+        "shape": "Rectangle",
+        "fill": 0.25,
+        "fillY": 0.4166666666666667,
+        "solidMedium": "Au",
+        "gapMedium": "Incident"
+      },
+      {
+        "id": "s2",
+        "name": "SiO2 spacer",
+        "ratio": 0.125,
+        "shape": "Uniform",
+        "fill": 1,
+        "fillY": 1,
+        "solidMedium": "Default solid",
+        "gapMedium": "Incident"
+      },
+      {
+        "id": "s3",
+        "name": "Au mirror",
+        "ratio": 0.5,
+        "shape": "Uniform",
+        "fill": 1,
+        "fillY": 1,
+        "solidMedium": "Au",
+        "gapMedium": "Incident"
+      }
+    ],
+    "optics": {
+      "period": 0.24,
+      "wavelength": 0.713,
+      "ambient": 1,
+      "index": 1.45,
+      "loss": 0,
+      "rule": "Mapped Fourier",
+      "periodY": 0.24,
+      "substrate": 1
+    },
+    "pressure": {
+      "period": 0.15,
+      "frequency": 3430,
+      "rho0": 1.225,
+      "c0": 343,
+      "rho": 3,
+      "c": 235,
+      "periodY": 0.123
+    }
+  },
+  "x-fullmeta-schema": {
+    "name": "rcwa",
+    "id": "https://fullmeta.local/applications/rcwa/rcwa.schema.json",
+    "version": 1
+  },
+  "scenario": {
+    "physics": "vector",
+    "dimension": 2,
+    "profileId": "vector-2d"
+  }
+}

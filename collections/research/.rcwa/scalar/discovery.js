@@ -1,28 +1,35 @@
+import {operatorFile} from './operators.mjs';
 import {catalogOf} from './model.js';
 
-export async function discoverScenarios(){
+export async function discoverScenarios(request=fetch){
   const folder=new URL('./scenarios/',import.meta.url);
   const query=new URL('/api/workspace/files',folder);
   query.searchParams.set('folder',decodeURIComponent(folder.pathname.slice(1,-1)).replace(/^applications\/rcwa\//,'collections/research/.rcwa/'));
   query.searchParams.set('extensions','*');
   query.searchParams.set('showHidden','1');
-  const files=[];
+  const files=[],operators=new Set();
   let offset=0;
   do{
     query.searchParams.set('offset',offset);
-    const response=await fetch(query,{cache:'no-store'});
+    const response=await request(query,{cache:'no-store'});
     if(!response.ok)throw Error('Cannot list scalar scenarios: HTTP '+response.status);
     const page=await response.json();
-    files.push(...page.files.map(f=>f.name).filter(n=>/^[a-zA-Z0-9_-]+\.json$/.test(n)));
+    for(const {name} of page.files){
+      if(/^[a-zA-Z0-9_-]+\.json$/.test(name))files.push(name);
+      if(name.endsWith('.operator.mjs'))operators.add(name);
+    }
     if(page.nextOffset==null)break;
     if(!(page.nextOffset>offset))throw Error('Invalid scenario listing');
     offset=page.nextOffset;
   }while(true);
   const candidates=await Promise.all(files.sort().map(async name=>{
     try{
-      const response=await fetch(new URL(name,folder),{cache:'no-store'});
+      const response=await request(new URL(name,folder),{cache:'no-store'});
       if(!response.ok)throw Error('HTTP '+response.status);
-      return {name,entry:await response.json()};
+      const entry=await response.json(),file=operatorFile(entry);
+      if(file&&(name!==entry.operator+'.json'||!operators.has(file)))
+        throw Error('Missing or mismatched companion '+file);
+      return {name,entry};
     }catch(e){return {name,error:e.message};}
   }));
   const warnings=[],filesByEntry=new Map();

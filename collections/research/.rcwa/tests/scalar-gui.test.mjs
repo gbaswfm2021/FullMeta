@@ -14,6 +14,15 @@ modes.find(p=>p.physics==='scalar').catalog=catalog;
 const fresh=()=>createDraft(read('../../rcwa.method'),modes,createSchemaBasedProject,
   {profileId:'scalar-1d',projectId:'scalar_test'});
 const run=m=>solveModel(m,catalog);
+test('Phase 7.1 settings survive shared scalar task roundtrip',()=>{
+  const {model}=fresh();
+  assert.equal(model.study.criterion,'Power only');
+  Object.assign(model.study,{criterion:'Custom',mode:'Convergence',metric:'Total T',targetOrder:0,
+    activeWave:'Optical TE',points:1,order:2,stepM:1,maxM:6});
+  const result=runStudy(JSON.parse(JSON.stringify(model)),catalog);
+  assert.equal(result.joint.output,'scalar');
+  assert.ok(Number.isFinite(result.runs.at(-1).phaseDelta));
+});
 
 test('All four UI choices produce the scalar reference cases and survive serialization',async()=>{
   const doc=fresh();

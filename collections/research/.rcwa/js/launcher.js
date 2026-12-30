@@ -1,3 +1,4 @@
+import {defaultWave} from '../scalar/model.js';
 import {createDraft} from './profiles.js';
 
 const dedicated={
@@ -21,12 +22,13 @@ export function creationChoices(modes){
       add(...(dedicated[id]??['RCWA',mode.name,mode.description]));
       continue;
     }
-    mode.catalog?.forEach(({ui},i)=>{
+    const preferred=mode.catalog?.length&&defaultWave(mode.catalog,dimension);
+    mode.catalog?.forEach(({ui})=>{
       const meta=ui.launcher;
       if(meta?.demoOnly) return;
       const geometry=dimension===1?'One period along x.':'Two periods with rectangular or circular pillars.';
       const hint=meta?.hint||'Set material properties under '+ui.title+'.';
-      add(meta?.family||'Waves',meta?.label||ui.name,geometry+' '+hint+' Choose Study settings under Study.',ui.name,i===0);
+      add(meta?.family||'Waves',meta?.label||ui.name,geometry+' '+hint+' Choose Study settings under Study.',ui.name,ui.name===preferred);
     });
   }
   const rank=family=>family==='Optics'?0:family==='Acoustics'?1:2;

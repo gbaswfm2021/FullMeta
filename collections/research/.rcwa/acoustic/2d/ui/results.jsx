@@ -35,7 +35,7 @@ function Results({data,select,toggle}){
       {samples.length>1 && <select aria-label="View frequency" value={index} onChange={e=>select(Number(e.target.value))}>
         {samples.map((v,i)=><option key={i} value={i}>{Number(v.hz.toPrecision(7))} Hz</option>)}
       </select>}
-      {s && <><span>R {percent(s.R)}　T {percent(s.T)}</span><span> |1 − R − T| = {s.error.toExponential(2)}</span>
+      {s && <><span>R {percent(s.R)} T {percent(s.T)}</span><span> |1 − R − T| = {s.error.toExponential(2)}</span>
         <button type="button" onClick={()=>download(samples)}>Export CSV</button><button type="button" onClick={()=>field(s,model.cell)}>Export slice CSV</button></>}
       <button type="button" onClick={toggle}>{status?.startsWith('Computing')?'Stop':'Recalculate'}</button>
     </div>
@@ -45,8 +45,8 @@ function Results({data,select,toggle}){
       <p className="field-info">M × N = {model.study.mx} × {model.study.my} · {s.orders.length} harmonics · z = {Number(s.z.toPrecision(7))} m · The slice CSV contains 64 × 64 complex pressure samples at the selected frequency.</p>
       {model.layers.map(l=>
         <div key={l.id} className="field-info">
-          <strong>{l.name}</strong>　{Array.from(parseContours(l,model.cell).materials.values()).filter(Boolean).map(m=>
-            <span key={m.name} style={{marginRight:14}}><span style={{color:materialColor(m.name)}}>■</span> {m.name}　{m.density} kg/m³ · {m.speed} m/s</span>)}
+          <strong>{l.name}</strong> {Array.from(parseContours(l,model.cell).materials.values()).filter(Boolean).map(m=>
+            <span key={m.name} style={{marginRight:14}}><span style={{color:materialColor(m.name)}}>■</span> {m.name} {m.density} kg/m³ · {m.speed} m/s</span>)}
           <div>Enter “material density speed” or “material x,y x,y x,y …” on each line. For an isolated cylinder, use “material circle x y radius”. Coordinates are in metres from the lower left of the cell. Later shapes override earlier ones. Use air for holes.</div>
         </div>)}
       <div style={{overflowX:'auto'}}><table className="settings-table" style={{minWidth:380,textAlign:'right'}}>

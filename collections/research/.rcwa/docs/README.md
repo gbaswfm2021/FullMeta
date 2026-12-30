@@ -1,5 +1,7 @@
 # Native optical RCWA
 
+FullMeta RCWA 3.0.3
+
 For the shared profiles see the [wave guide](../scalar/README.md). For acoustic cells see the [1D](../acoustic/1d/docs/README.md) and [2D](../acoustic/2d/docs/README.md) guides. The harmonic budgets and controls below refer to the native optical solver.
 
 The model tree groups **Physics**, **Geometry**, **Materials**, **Excitation**, **Solver**, **Study** and **Results**. Parameter definitions depend on the selected profile.

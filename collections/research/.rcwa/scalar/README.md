@@ -1,5 +1,7 @@
 # Shared scalar and vector waves
 
+[Vector operator interface and P-SV benchmark](../docs/VECTOR_PLUGINS.md)
+
 ## Results and export
 
 Open **Results > Power and diffraction** in a shared wave task. **Study overview** retains the study plot and the total R and T readouts. Select a propagating order from the table or the order menu. For Maxwell, select output s or p. The incident polarization comes from **Excitation > Incident wave**. Changing the inspected output does not change the study objective.
@@ -18,11 +20,11 @@ The same module solves pressure acoustics, optical TE and TM, anti-plane shear (
 
 Choose **RCWA → Create Task → Optics → 2D → Vector Maxwell**. This profile has ID `vector-2d`. It uses the same propagation, worker, Jones analysis and study code as the 1D vector models. Switch between **Vector Maxwell** and **Acoustic pressure and velocity** in **Physics**. Material settings are independent for each wave. Both models share the geometry ratios and use the active model's physical units.
 
-- Set Px and Py in **Geometry > Periodicity** and vacuum wavelength in **Excitation > Wavelength**. In **Materials > Optical materials**, set real incident and exit indices and a shared solid index n and extinction k. Select Full, Li or NVF under **Solver > Factorization**.
+- Set Px and Py in **Geometry > Periodicity** and vacuum wavelength in **Excitation > Wavelength**. In **Materials > Optical materials**, set real incident and exit indices and a shared solid index n and extinction k. Select Full, Li, NVF, Mapped Fourier or Auto under **Solver > Factorization**.
 - For Vector Maxwell, assign **Solid material** and **Background material** independently on each layer. Choose **Default solid**, **Incident**, **Exit**, or **Custom** with local n > 0 and k >= 0. Old layers default to the shared solid in the incident medium. Select Au, Ag or Cu for measured Johnson-Christy dispersion. Custom values and the default solid remain fixed during frequency scans.
 - Right-click **Layers** to add layers. Select **Uniform** for a continuous film and specify thickness and solid material. Width, background and fill scans do not apply. Drag layers to reorder them.
 - For patterned layers use one centred pillar per rectangular cell. The top views follow entrance-to-exit order. Thickness is a fraction of Px. For Rectangle, Fill fraction and Y fill specify width/Px and length/Py. For Circle, Fill fraction specifies diameter/min(Px,Py). Y fill is ignored for circles and cannot be scanned for them. Add a second layer to change shape or section with depth.
-- Mx and My are independent half widths. The planar worker accepts up to 961 spatial harmonics at normal incidence and 225 at oblique incidence for Maxwell. The fluid limit is 121. Count each (m,n) pair once, giving (2Mx+1)(2My+1). Include every open order and avoid exact cutoffs. During convergence the same increment is added to both half widths until the Mx limit. Reduce the limit if the final grid exceeds the applicable budget. Two successive changes must meet the absolute tolerance. Check the specific order and phase of interest separately.
+- Mx and My are independent half widths. Full, Li and NVF allow 1225 spatial harmonics at normal incidence and 289 at oblique incidence. Mapped Fourier allows 2401 at normal incidence only. The fluid limit is 121. Count each (m,n) pair once, giving (2Mx+1)(2My+1). Include every open order and avoid exact cutoffs. During convergence the same increment is added to both half widths until the Mx limit. Reduce the limit if the final grid exceeds the applicable budget. Power only uses two increments. Joint criteria require three consecutive increments for power, phase and complex coefficient at every frequency. See [joint criteria](../docs/SOLVERS.md#joint-convergence).
 - Set **Power metric** to Order T or Order R and specify both m and n. The Maxwell output selector also supports s or p. Apply pending edits before exporting. CSV includes m, n, Mx, My, kx and ky for every harmonic and evaluation. The Jones or velocity selector lists propagating channels. Optical orders subtract the reciprocal-lattice vector and fluid orders add it.
 - The single-variable and multi-variable studies support independent rectangle fill fractions. The default two-variable search scans the x and y fills of layer 1. For a disk, choose thickness or another independent variable in place of Y fill.
 
@@ -68,7 +70,7 @@ node run.mjs scenarios/maxwell.json examples/conical-optics.json
 node run.mjs scenarios/fluid.json examples/conical-fluid.json
 ~~~
 
-Use solveWave from engine.mjs for all six scenarios. The solveScalar alias remains available. New equation families need a physics adapter. JSON selects an implemented family and maps its parameters. See [vector tests](../tests/vector.test.mjs) for native vector RCWA comparisons, zero-azimuth TE and TM limits, Brewster incidence, the acoustic contour comparison and velocity checks. These comparisons check the same harmonic truncation. Increase M before interpreting a particular design.
+Use solveWave from engine.mjs for built-in scenarios. For [external physics operators](../docs/SCALAR_PLUGINS.md), await bindOperator after dimension selection and before solving. The solveScalar alias remains available. New equation families need a physics adapter. JSON selects an implemented family and maps its parameters. See [vector tests](../tests/vector.test.mjs) for native vector RCWA comparisons, zero-azimuth TE and TM limits, Brewster incidence, the acoustic contour comparison and velocity checks. These comparisons check the same harmonic truncation. Increase M before interpreting a particular design.
 
 ## Shared study manager
 
@@ -124,7 +126,7 @@ node run.mjs scenarios/sh.json examples/sh.json
 node --test ../tests/scalar.test.mjs
 ~~~
 
-The CLI prints JSON on success and reports errors on stderr. To save an output in PowerShell, append `| Set-Content -Encoding utf8 result.json`. JavaScript callers import `solveScalar(scenario, task)` from [engine.mjs](engine.mjs). Both arguments are plain JSON objects. A new compatible wave uses a new scenario and material data. Only the optional demo needs an entry in [examples/index.json](examples/index.json).
+The CLI prints JSON on success and reports errors on stderr. To save an output in PowerShell, append `| Set-Content -Encoding utf8 result.json`. JavaScript callers import `solveScalar(scenario, task)` from [engine.mjs](engine.mjs). JSON-only scenarios and their tasks are plain data. A new compatible wave uses a new scenario and material data. Only the optional demo needs an entry in [examples/index.json](examples/index.json).
 
 ## Scalar scenario contract
 
@@ -143,7 +145,7 @@ A and B are products of material properties raised to integer powers from -4 to 
 
 See [optics.json](examples/optics.json). Use metres for period and layer thickness, degrees for angleDeg and Hz for frequenciesHz. Choose 0 to 96 for order M. Include every propagating order in both ports. Avoid exact port cutoffs. Supply up to 128 layers in entrance-to-exit order. Each contains a centred strip of width fill × period and a surrounding groove. Both material names are required even for uniform layers (fill 0 or 1). Use an empty stack for a single interface. Material parameters remain fixed across a sweep. For dispersion, evaluate material values separately at each frequency.
 
-kx(m) = k0 sin(theta) + orderSign × 2πm/period, with k0 = omega sqrt(B_in/A_in). FullMeta 3.0.2 uses +1 in acoustic 1D and -1 in optical 1D. Match kx, not the integer label alone, across conventions.
+kx(m) = k0 sin(theta) + orderSign × 2πm/period, with k0 = omega sqrt(B_in/A_in). RCWA 3.0.3 uses +1 in acoustic 1D and -1 in optical 1D. Match kx, not the integer label alone, across conventions.
 
 ## Numerical method
 
@@ -180,6 +182,16 @@ These fixed-order checks exercise the same model and study paths as the editor. 
 Choose Vector Waves 2D and Vector Maxwell. Under Geometry > Layers choose Au, Ag or Cu for either patterned region or the solid in a uniform film. The data come from [Johnson and Christy](../data/README.md). At each sampled vacuum wavelength the worker interpolates n and k linearly between rows from 187.9 to 1937 nm. Outside this interval the solve stops. Real exterior indices remain constant. Results show the evaluated indices at the selected frequency.
 
 Choose Solver > Factorization > NVF. The passive auxiliary-field correction uses a Fourier representation of the normal projector and a Schur complement. At exactly normal incidence, centred isotropic layers preserve two mirror sectors for the x and y inputs. The solver reconstructs the full Jones response from both sectors. Oblique incidence uses the full matrices. Start at low order before running a dense spectrum. Mx = My = 15 requires 961 harmonics and can take tens of seconds per frequency.
+
+### Automatic recommendation
+
+The results panel suggests a method and explains why. Select **Auto** to use the recommendation throughout one Vector Maxwell 2D study. Manual settings and default Full remain unchanged. Check the suggested harmonic budget before running and use joint convergence near resonances. See [Auto selection](../docs/SOLVERS.md#using-auto).
+
+### Mapped Fourier
+
+Use **Vector Maxwell** in Vector Waves 2D. Choose **Solver > Factorization > Mapped Fourier** for centred rectangles with matching footprints, normal incidence and zero azimuth. Uniform films are allowed. Both periods must be subwavelength in both ports. Use only order (0,0) for joint convergence and order objectives. Only that channel is exported. See [solver limits](../docs/SOLVERS.md#mapped-fourier).
+
+For equal orders use 2 through 24. For unequal orders each axis must be between 2 and 48 and the product (2Mx+1)(2My+1) must not exceed 2401. The limit also applies to the last convergence evaluation. Start low for previews. High-order runs use dense matrices and can take minutes per sample. Use Stop to cancel. The [713 nm example](../examples/mapped-au-713/rcwa.json) uses M = 18 and leaves room for a Standard convergence study through M = 24.
 
 ### Experimental metal benchmark
 

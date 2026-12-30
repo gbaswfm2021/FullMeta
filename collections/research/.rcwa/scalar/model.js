@@ -1,3 +1,5 @@
+import {external,operatorFile,vector} from './operators.mjs';
+import {recommend} from './recommend.mjs';
 import {opticalIndex} from './dispersion.mjs';
 import {solveWave} from './engine.mjs';
 
@@ -5,7 +7,9 @@ const own=(obj,key)=>Object.hasOwn(obj,key);
 const positive=x=>Number.isFinite(x)&&x>0;
 const identifier=k=>typeof k==='string' && /^[A-Za-z][A-Za-z0-9_]{0,47}$/.test(k)
   && !own(Object.prototype,k);
-const validRule=r=>['direct','inverse','mixed','nvf'].includes(r);
+const validRule=r=>['direct','inverse','mixed','nvf','mapped'].includes(r);
+const validChoice=(s,r)=>validRule(r)||(r==='auto'&&s.equation==='maxwell/1'&&
+  s.ui.name==='Vector Maxwell'&&s.ui.periodY!==undefined&&!!s.planar?.layerMedia);
 function assert(ok,message){if(!ok)throw Error(message);}
 
 // Small arithmetic trees, never executable input or arbitrary property paths.
@@ -50,12 +54,12 @@ function mapInputs(s,params){
       assert(identifier(k),'Invalid material key');
       return [k,evaluate(expr,params)];
     }));
-    for(const key of [...Object.keys(s.A),...Object.keys(s.B)])
+    for(const key of external(s)?[]:[...Object.keys(s.A),...Object.keys(s.B)])
       assert(own(material,key),'Missing material property '+key);
     materials[region]=material;
   }
   const rule=ui.rules?ui.rules.choices[params[ui.rules.field]]:s.factorization;
-  assert(validRule(rule),'Invalid factorization');
+  assert(validChoice(s,rule),'Invalid factorization');
   const periodY=ui.periodY===undefined?undefined:evaluate(ui.periodY,params);
   assert(periodY===undefined||positive(periodY),'Invalid Y period');
   return {period,periodY,frequency,materials,rule};
@@ -64,11 +68,23 @@ function mapInputs(s,params){
 function validateEntry(s,names,groups){
   const u=s.ui;
   assert(u&&typeof u.name==='string'&&u.name.trim()&&!names.has(u.name),'Invalid or duplicate wave name: '+u?.name);
+  assert(u.sourceLabel===undefined||(typeof u.sourceLabel==='string'&&u.sourceLabel.trim()),'Invalid source label');
   assert(u.position===undefined||Number.isFinite(u.position),'Invalid menu position');
   assert(identifier(u.group)&&!['layers','study','variables'].includes(u.group)&&typeof u.title==='string'&&u.title,'Invalid material group');
-  assert(['scalar-divergence/1','maxwell/1','fluid/1'].includes(s.equation)&&[1,-1].includes(s.orderSign)&&validRule(s.factorization)&&
+  if(external(s)){
+    operatorFile(s);
+    if(vector(s)){
+      const a=s.channels;
+      assert(Array.isArray(a)&&a.length>=2&&a.length<=8&&a.every(identifier)&&new Set(a).size===a.length,'Invalid vector channels');
+      for(const key of ['inputMode','outputMode'])
+        assert(u.fields[key]?.type==='string'&&JSON.stringify(u.fields[key].enum)===JSON.stringify(a),'Invalid '+key);
+      assert(s.factorization==='direct'&&!u.rules,'Vector plugins require direct assembly');
+    }
+    assert(s.A===undefined&&s.B===undefined&&!s.planar?.layerMedia,'Operator defines its own coefficients');
+  }else assert(s.operator===undefined,'Unexpected physics operator');
+  assert((external(s)||['scalar-divergence/1','maxwell/1','fluid/1'].includes(s.equation))&&[1,-1].includes(s.orderSign)&&validRule(s.factorization)&&
     typeof s.field==='string'&&s.field.length,'Invalid scalar definition: '+u.name);
-  for(const rule of [s.A,s.B]){
+  for(const rule of external(s)?[]:[s.A,s.B]){
     assert(rule&&typeof rule==='object'&&!Array.isArray(rule),'Invalid coefficient');
     for(const [key,power] of Object.entries(rule))
       assert(identifier(key)&&Number.isInteger(power)&&Math.abs(power)<=4,'Invalid coefficient term');
@@ -80,7 +96,7 @@ function validateEntry(s,names,groups){
     else assert(['number','integer'].includes(f.type)&&[f.minimum,f.maximum].every(x=>x===undefined||Number.isFinite(x)),'Invalid numeric field');
   }
   if(u.rules)assert(own(u.fields,u.rules.field)&&u.fields[u.rules.field].enum?.every(v=>
-    own(u.rules.choices,v)&&validRule(u.rules.choices[v])),'Incomplete rule mapping');
+    own(u.rules.choices,v)&&validChoice(s,u.rules.choices[v])),'Incomplete rule mapping');
   const signature=JSON.stringify([u.title,u.fields]);
   assert(!groups.has(u.group)||groups.get(u.group)===signature,'Conflicting group: '+u.group);
   mapInputs(s,defaults(u));
@@ -112,10 +128,12 @@ const defaults=u=>Object.fromEntries(Object.entries(u.fields).map(([k,f])=>[k,f.
 
 // Reuse the 1D constitutive parameters and add the scenario's planar inputs.
 export function planarCatalog(catalog,onInvalid){
-  const entries=catalog.filter(s=>s.planar&&['maxwell/1','fluid/1'].includes(s.equation));
+  const entries=catalog.filter(s=>s.planar);
   return collect(entries,onInvalid,entry=>{
     const s=structuredClone(entry),{ui,planar}=s;
     assert(planar.periodY!==undefined,'Missing planar Y period mapping');
+    if(!['maxwell/1','fluid/1'].includes(s.equation))
+      assert(s.factorization==='direct'&&!ui.rules&&!planar.layerMedia,'Scalar 2D requires direct factorization');
     ui.fields={...ui.fields,...planar.fields};
     ui.materials={...ui.materials,...planar.materials};
     ui.periodY=planar.periodY;
@@ -131,6 +149,13 @@ export function planarCatalog(catalog,onInvalid){
   });
 }
 
+// Keep legacy project identities independent of plugin menu order.
+export function defaultWave(catalog,dimension){
+  const preferred=dimension===2?'Vector Maxwell':'Pressure acoustics';
+  const visible=catalog.filter(s=>!s.ui.launcher?.demoOnly);
+  return (visible.find(s=>s.ui.name===preferred)??visible[0]??catalog[0]).ui.name;
+}
+
 // Generate a per-task projection. Keep the shared method declaration immutable.
 export function projectScalar(schema,catalog,dimension=1){
   const model=structuredClone(schema.properties.model),tree=structuredClone(schema['x-fullmeta-ui-tree']);
@@ -140,7 +165,7 @@ export function projectScalar(schema,catalog,dimension=1){
   const vars=model.properties.variables;
   if(dimension===2){
     Object.assign(sp.order,{title:'Fourier order Mx',default:2,maximum:48});
-    Object.assign(sp.maxM,{title:'Convergence limit Mx',default:4,maximum:48});
+    Object.assign(sp.maxM,{title:'Convergence limit Mx',default:5,maximum:48});
     sp.stepM.default=1;
     study.required.push('orderY','targetY');
     lp.fill.title='X fill or relative diameter';
@@ -168,8 +193,8 @@ export function projectScalar(schema,catalog,dimension=1){
     for(const a of [sp,vars.items.properties])a.axis.enum=a.axis.enum.filter(x=>x!=='Y fill');
   }
   study.default=Object.fromEntries(Object.entries(study.properties).map(([k,v])=>[k,v.default]));
-  study.default.activeWave=catalog[0].ui.name;
-  wave.enum=catalog.map(s=>s.ui.name);wave.default=wave.enum[0];
+  study.default.activeWave=defaultWave(catalog,dimension);
+  wave.enum=catalog.map(s=>s.ui.name);wave.default=study.default.activeWave;
   for(const {ui:u} of catalog){
     if(own(model.properties,u.group))continue;
     model.properties[u.group]={type:'object',properties:u.fields,required:Object.keys(u.fields),
@@ -217,7 +242,9 @@ export function settings(model,catalog){
       return {shape:'Rectangle',fill:1,fillY:1,thickness,ridge,groove:ridge};
     return {...(periodY?{shape:l.shape,fillY:l.fillY}:{}),thickness,fill:l.fill,ridge,groove:region(l,i,'gap','ambient')};
   }
-  return {scenario:{...s,factorization:rule},task:{
+  const resolved=rule==='auto'?recommend({...model,optics:params}).rule:rule;
+  return {scenario:{...s,factorization:resolved},task:{
+    ...(vector(s)?{inputMode:params.inputMode,outputMode:params.outputMode}:{}),
     azimuthDeg:study.azimuthDeg??0,polarization:study.polarization??'s',
     ...(periodY!==undefined?{periodY,orderY:study.orderY}:{}),
     period,frequenciesHz,angleDeg:study.angleDeg,order:study.order,materials,incident:'ambient',exit:materials.exit?'exit':'ambient',

@@ -1,21 +1,21 @@
-# FullMeta RCWA
+# FullMeta RCWA 3.0.3
 
 Model optical and acoustic diffraction in one or two periodic directions. Use a dedicated optical or acoustic profile for existing tasks. Choose a shared wave profile to reuse spectral sweeps, convergence studies and optimization across wave models.
 
-[User guide](docs/README.md) · [Shared waves](scalar/README.md) · [Architecture and verification](docs/PHASE5_REVIEW.md)
+[User guide](docs/README.md) · [Shared waves](scalar/README.md) · [Solver selection and convergence](docs/SOLVERS.md) | [Physics plugins](docs/PLUGIN_GUIDE.md)
 
 | Profile | Use it for |
 | --- | --- |
 | Optical 1D or Optical 2D | Native wavelength studies, material libraries and diffraction analysis. Optical 1D remains the default. |
 | Acoustic 1D or Acoustic 2D | Dedicated acoustic cells and contour models. |
-| Scalar and Vector Waves 1D | Pressure, optical TE/TM, conical Maxwell or fluid waves on a one-dimensional lattice. |
-| Vector Waves 2D | Maxwell Jones matrices or pressure and velocity on a rectangular lattice. |
+| Scalar and Vector Waves 1D | Pressure, optical TE/TM, conical Maxwell, fluid, electron or elastic P-SV waves on a one-dimensional lattice. |
+| Vector Waves 2D | Maxwell, fluid and scalar plugins on a rectangular lattice. |
 
-**Numerical scope.** The shared Maxwell solver supports Full, Li and normal-vector factorization (NVF) in 2D. Metallic, high-contrast and resonant cells require separate convergence checks. Treat the metal examples as experimental. A stable total power can coexist with changing phase or individual diffraction orders.
+**Numerical scope.** The shared Maxwell solver supports Full, Li, normal-vector factorization (NVF) and Mapped Fourier for aligned subwavelength rectangular cells at normal incidence. Metallic, high-contrast and resonant cells require separate convergence checks. The [713 nm example](examples/mapped-au-713/rcwa.json) uses the shared Vector Maxwell 2D worker. A stable total power can coexist with changing phase or individual diffraction orders.
 
 ## RCWA profiles
 
-Keep `rcwa.method` and its sibling `.rcwa/` together in `collections/research/` on FullMeta 3.0.2. In **Research**, select the destination folder in Explorer before choosing **Create Task** on the RCWA card. For local work, select **projects / RCWA** if present. Check the folder path in the dialog before creating the task.
+Keep `rcwa.method` and its sibling `.rcwa/` together in `collections/research/` in the FullMeta installation. In **Research**, select the destination folder in Explorer before choosing **Create Task** on the RCWA card. For local work, select **projects / RCWA** if present. Check the folder path in the dialog before creating the task.
 
 Choose the physics, number of periodic axes and formulation in **Model profile**. Use **Layer stack** or **Pillar array** for wavelength studies in the optical editor and **Layered cell** for the acoustic editor. Choose a wave formulation for shared sweeps, convergence checks and optimization under **Study > Study settings**. For polarization conversion and Jones matrices, choose **Vector Maxwell**.
 
@@ -26,7 +26,7 @@ Choose the physics, number of periodic axes and formulation in **Model profile**
 | Physics | Check the profile. In a shared wave task, choose Wave model and apply the change. |
 | Geometry | Set periods and edit layers. Right-click the layer collection to add geometry. |
 | Materials | Set the active medium or assign library materials. In acoustic unit cells, edit layer properties under Geometry. |
-| Excitation | Set the incident wave and, for shared models, the wavelength or frequency. |
+| Excitation | Set the incident wave and, for shared models, the wavelength, frequency or incident energy. |
 | Solver | Set harmonic truncation and the available numerical formulation. |
 | Study | Choose a sweep or study and configure its sampling. Optical wavelength studies use the existing compute controls. |
 | Results | Inspect optical plots or open Power and diffraction for live results and CSV export. |
@@ -53,7 +53,7 @@ The launcher reads the wave catalog and uses optional UI labels and hints from e
 | Optical 1D | optical-1d | optical1d.json | Native optical RCWA, grating |
 | Optical 2D | optical-2d | optical2d.json | Native optical RCWA, vector diffraction |
 | Scalar and Vector Waves 1D | scalar-1d | scalar1d.json | Shared scalar and vector propagation |
-| Vector Waves 2D | vector-2d | vector2d.json | Shared Maxwell and fluid propagation for pillar arrays |
+| Vector Waves 2D | vector-2d | vector2d.json | Shared Maxwell, fluid and scalar propagation for pillar arrays |
 
 The **Scalar and Vector Waves 1D** and **Vector Waves 2D** profiles use the shared [wave engine](scalar/README.md).
 
@@ -61,7 +61,7 @@ The registry in [rcwa-rust/src/scenarios](rcwa-rust/src/scenarios/registry.json)
 
 The declaration contains the optical and acoustic model schemas. The two optical profiles share one model schema. The scenario files supply editor settings or optical starter parameters. The package selects a per-document schema without changing the shared editor. The pressure solvers run in browser workers. The optical solver uses the existing native operation registry.
 
-Run the test suite from this folder with Node 24 on Windows using `node --import ./tests/resolve.mjs --test tests/*.test.mjs acoustic/*/numerics.test.mjs`. Optical solver smoke tests use the bundled Windows executable.
+Run the test suite from this folder with Node 24 on Windows using `node --import ./tests/resolve.mjs --test tests/*.test.mjs acoustic/*/numerics.test.mjs`. The Windows package includes the native solver. When working from source, build the runtime first. With a running local kernel, use `python tests/http_smoke.py 9876` and substitute your actual port.
 
 ## Optical models
 

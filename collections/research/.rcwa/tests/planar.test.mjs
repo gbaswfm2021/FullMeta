@@ -214,16 +214,16 @@ test('NVF Pors mirror reduction agrees with the native gold reference for both c
 
 test('Spatial budgets follow Maxwell incidence, including convergence endpoints',()=>{
   const m=fresh();
-  Object.assign(m.study,{angleDeg:0,order:15,orderY:15});
+  Object.assign(m.study,{angleDeg:0,order:17,orderY:17});
   planStudy(m,catalog);
-  m.study.order=16;
-  assert.throws(()=>planStudy(m,catalog),/961/);
-  Object.assign(m.study,{angleDeg:5,order:7,orderY:7});
+  m.study.order=18;
+  assert.throws(()=>planStudy(m,catalog),/1225/);
+  Object.assign(m.study,{angleDeg:5,order:8,orderY:8});
   planStudy(m,catalog);
-  m.study.order=8;
-  assert.throws(()=>planStudy(m,catalog),/225/);
-  Object.assign(m.study,{angleDeg:0,mode:'Convergence',maxM:17,stepM:1});
-  assert.throws(()=>planStudy(m,catalog),/961/);
+  m.study.order=9;
+  assert.throws(()=>planStudy(m,catalog),/289/);
+  Object.assign(m.study,{angleDeg:0,mode:'Convergence',maxM:18,stepM:1});
+  assert.throws(()=>planStudy(m,catalog),/1225/);
 });
 
 for(const [name,rule,metric,expected] of [
