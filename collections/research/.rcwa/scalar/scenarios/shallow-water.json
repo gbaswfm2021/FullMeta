@@ -1,0 +1,63 @@
+{
+  "equation": "scalar-divergence/1",
+  "field": "eta",
+  "A": {
+    "depth": 1
+  },
+  "B": {
+    "gravity": -1
+  },
+  "factorization": "direct",
+  "orderSign": 1,
+  "ui": {
+    "name": "Shallow water waves",
+    "launcher": {"demoOnly": true},
+    "position": 7,
+    "group": "shallowWater",
+    "title": "Water depth and gravity",
+    "fields": {
+      "period": {
+        "type": "number",
+        "title": "Period (m)",
+        "default": 7.5,
+        "minimum": 1e-12
+      },
+      "frequency": {
+        "type": "number",
+        "title": "Frequency (Hz)",
+        "default": 0.2,
+        "minimum": 1e-12
+      },
+      "gravity": {
+        "type": "number",
+        "title": "Gravity (m/s2)",
+        "default": 9.81,
+        "minimum": 1e-12
+      },
+      "ambientDepth": {
+        "type": "number",
+        "title": "Ambient depth (m)",
+        "default": 0.1,
+        "minimum": 1e-12
+      },
+      "stripDepth": {
+        "type": "number",
+        "title": "Strip depth (m)",
+        "default": 0.05,
+        "minimum": 1e-12
+      }
+    },
+    "period": "period",
+    "frequency": "frequency",
+    "materials": {
+      "ambient": {
+        "depth": "ambientDepth",
+        "gravity": "gravity"
+      },
+      "bar": {
+        "depth": "stripDepth",
+        "gravity": "gravity"
+      }
+    }
+  }
+}

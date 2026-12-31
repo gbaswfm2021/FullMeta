@@ -1,0 +1,97 @@
+{
+  "application": "rcwa",
+  "format": "fullmeta-rcwa/1",
+  "metadata": {
+    "id": "tio2-pillar",
+    "name": "Dielectric pillar at 810 nm",
+    "description": "Vector Maxwell example with glass incidence and air around a TiO2 pillar. Check both polarizations."
+  },
+  "model": {
+    "study": {
+      "activeWave": "Vector Maxwell",
+      "analyzer": "Both",
+      "azimuthDeg": 0,
+      "polarization": "s",
+      "angleDeg": 0,
+      "order": 5,
+      "points": 1,
+      "span": 0,
+      "mode": "Spectrum",
+      "axis": "Fill fraction",
+      "layer": 1,
+      "start": 0.2,
+      "stop": 0.8,
+      "count": 7,
+      "metric": "Total T",
+      "targetOrder": 0,
+      "goal": "Maximize",
+      "rounds": 3,
+      "stepM": 1,
+      "maxM": 10,
+      "tolerance": 0.005,
+      "orderY": 5,
+      "targetY": 0
+    },
+    "variables": [
+      {
+        "id": "v1",
+        "name": "Variable 1",
+        "axis": "Fill fraction",
+        "layer": 1,
+        "start": 0.2,
+        "stop": 0.8,
+        "count": 5
+      },
+      {
+        "id": "v2",
+        "name": "Variable 2",
+        "axis": "Y fill",
+        "layer": 1,
+        "start": 0.2,
+        "stop": 0.8,
+        "count": 5
+      }
+    ],
+    "layers": [
+      {
+        "id": "s1",
+        "name": "TiO2 pillar",
+        "ratio": 2,
+        "shape": "Rectangle",
+        "fill": 0.6,
+        "fillY": 0.4,
+        "solidMedium": "Default solid",
+        "gapMedium": "Exit"
+      }
+    ],
+    "optics": {
+      "period": 0.5,
+      "wavelength": 0.81,
+      "ambient": 1.45,
+      "index": 2.178,
+      "loss": 0,
+      "rule": "Full",
+      "periodY": 0.5,
+      "substrate": 1
+    },
+    "pressure": {
+      "period": 0.15,
+      "frequency": 3430,
+      "rho0": 1.225,
+      "c0": 343,
+      "rho": 3,
+      "c": 235,
+      "periodY": 0.123
+    }
+  },
+  "x-fullmeta-schema": {
+    "name": "rcwa",
+    "id": "https://fullmeta.local/applications/rcwa/rcwa.schema.json",
+    "version": 1
+  },
+  "scenario": {
+    "physics": "vector",
+    "dimension": 2,
+    "profileId": "vector-2d"
+  }
+}

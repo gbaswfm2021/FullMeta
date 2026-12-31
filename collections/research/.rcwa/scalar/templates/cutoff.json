@@ -1,0 +1,62 @@
+{
+  "equation": "scalar-operator/1",
+  "operator": "cutoff",
+  "field": "u",
+  "orderSign": 1,
+  "factorization": "direct",
+  "ui": {
+    "name": "Cutoff wave",
+    "position": 90,
+    "group": "cutoffDemo",
+    "title": "Cutoff parameters",
+    "fields": {
+      "period": {
+        "title": "Period (m)",
+        "type": "number",
+        "default": 0.06,
+        "minimum": 1e-10
+      },
+      "frequency": {
+        "title": "Frequency (Hz)",
+        "type": "number",
+        "default": 1000,
+        "minimum": 1e-10
+      },
+      "speed": {
+        "title": "Wave speed (m/s)",
+        "type": "number",
+        "default": 100,
+        "minimum": 1e-10
+      },
+      "cutoff": {
+        "title": "Strip cutoff (Hz)",
+        "type": "number",
+        "default": 800,
+        "minimum": 0
+      }
+    },
+    "period": "period",
+    "frequency": "frequency",
+    "materials": {
+      "ambient": {
+        "speed": "speed",
+        "cutoff": 0
+      },
+      "bar": {
+        "speed": "speed",
+        "cutoff": "cutoff"
+      }
+    }
+  },
+  "planar": {
+    "fields": {
+      "periodY": {
+        "title": "Y period (m)",
+        "type": "number",
+        "default": 0.07,
+        "minimum": 1e-10
+      }
+    },
+    "periodY": "periodY"
+  }
+}

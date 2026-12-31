@@ -1,5 +1,7 @@
 # Acoustic 1D RCWA · Acoustic metasurfaces
 
+FullMeta RCWA 3.0.3
+
 In FullMeta, open **collections → research → RCWA → Create Task** and choose **Acoustic 1D**. Start with the default strip array or use the [strip spectrum example](../../../examples/strip-spectrum/rcwa.json). Under **Sweep and results**, scroll down to select a frequency and export the CSV. The solver runs automatically after you apply changes. Use **Stop** to interrupt it. Choose **Validate** to check your inputs before exporting. **File → Save** saves the inputs. Reopening a task recalculates the results.
 
 ## Scope
@@ -23,7 +25,7 @@ B 0.02,0.025 0.10,0.05 0.10,0.125 0.02,0.10
 - Each remaining line gives a material and space-separated x,y vertices in metres. The solver closes the polygon. Measure x from 0 at the layer entrance to `depth` at the exit. The y axis points up and spans −Ly/2 to +Ly/2. Split shapes at periodic boundaries. Approximate curves with straight segments and avoid self-intersections.
 - Reuse names for multiple regions. Later contours override earlier ones. The reserved name `air` restores the ambient fluid. Append `air 0.03,0.05 0.05,0.05 0.04,0.08` to cut a triangular hole in B.
 - Slice boundaries include every vertex x coordinate. The solver allocates remaining slices by length and intersects each slice at its midpoint. Refine narrow gaps, overlaps and corners. The preview colours regions by material and lists their properties below. Validate and save after editing.
-- The example starts at M = 32. For a finer comparison use M = 64 and 256 slices. See the [polygon RCWA data](../validation/polygon.csv) and [FEM data](../validation/polygon-fem.csv).
+- The example starts at M = 32. For a finer comparison use M = 64 and 256 slices. See the [FEM data](../validation/polygon-fem.csv).
 
 ## Inputs
 
@@ -58,6 +60,6 @@ R and T are ratios of integrated squared pressure magnitudes to the incident val
 
 The 2D FEM reference uses 3 kHz, air at 1.225 kg/m³ and 343 m/s, copper at 8960 kg/m³ and 4760 m/s, radius 0.1 m, σ = 0.2 m and a 0.4 m source-to-cylinder gap. The top and bottom FEM boundaries use impedance with mesh pairing only. This example instead repeats every 1.5 m and uses open uniform half-spaces on the left and right. Copper acts as an equivalent fluid. Different boundaries preclude a direct numerical comparison.
 
-The [sliced copper array](../../../examples/copper-sliced/rcwa.json) uses M = 64 and 1024 slices. Reference totals are 38.29006% reflection and 61.70994% transmission. For older tasks, adjust slices in **Layers** and choose Sliced and M under **Sweep and results**. Compare with the [Circular example](../../../examples/air-copper-array/rcwa.json) and [periodic validation data](../validation/comparison.csv).
+The [sliced copper array](../../../examples/copper-sliced/rcwa.json) uses M = 64 and 1024 slices. Reference totals are 38.29006% reflection and 61.70994% transmission. For older tasks, adjust slices in **Layers** and choose Sliced and M under **Sweep and results**. Compare with the [Circular example](../../../examples/air-copper-array/rcwa.json) and [FEM reference](../validation/fem.csv).
 
 Circular applies to one row of cylinders. For radius a, period P and ambient wavenumber k, require 0.2 ≤ ka ≤ 10, internal wavenumber times radius ≤ 10, kP ≥ 32, diameter ≤ 0.55P and M ≤ 32. The same M truncates cylindrical harmonics and output orders. Shift frequencies near cutoff and recheck convergence when changing parameters.

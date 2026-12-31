@@ -1,0 +1,83 @@
+{
+  "equation": "scalar-divergence/1",
+  "field": "uy",
+  "A": {
+    "G": 1
+  },
+  "B": {
+    "rho": 1
+  },
+  "factorization": "direct",
+  "orderSign": 1,
+  "ui": {
+    "name": "Elastic SH",
+    "launcher": {"demoOnly": true},
+    "position": 4,
+    "group": "shear",
+    "title": "SH materials",
+    "fields": {
+      "period": {
+        "type": "number",
+        "title": "Period (m)",
+        "default": 0.15,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "frequency": {
+        "type": "number",
+        "title": "Frequency (Hz)",
+        "default": 30000,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "rho0": {
+        "type": "number",
+        "title": "Ambient density (kg/m³)",
+        "default": 2500,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "G0": {
+        "type": "number",
+        "title": "Ambient shear modulus (GPa)",
+        "default": 22.5,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "rho": {
+        "type": "number",
+        "title": "Strip density (kg/m³)",
+        "default": 2700,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "G": {
+        "type": "number",
+        "title": "Strip shear modulus (GPa)",
+        "default": 10.8,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      }
+    },
+    "period": "period",
+    "frequency": "frequency",
+    "materials": {
+      "ambient": {
+        "rho": "rho0",
+        "G": [
+          "mul",
+          "G0",
+          1000000000.0
+        ]
+      },
+      "bar": {
+        "rho": "rho",
+        "G": [
+          "mul",
+          "G",
+          1000000000.0
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "id": "scalar-1d",
+  "name": "Scalar and Vector Waves 1D",
+  "branch": 3,
+  "description": "Choose a scalar model, vector Maxwell or fluid pressure and velocity under Physics.",
+  "metadata": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1,
+        "readOnly": true
+      },
+      "name": {
+        "type": "string",
+        "minLength": 1,
+        "default": "Scalar and Vector Waves 1D"
+      },
+      "description": {
+        "type": "string",
+        "default": ""
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "description"
+    ],
+    "additionalProperties": false
+  },
+  "tree": {
+    "children": [
+      {
+        "path": [
+          "model",
+          "study"
+        ],
+        "role": "objectRoot",
+        "title": "Wave and study"
+      },
+      {
+        "role": "collection",
+        "path": [
+          "model",
+          "variables"
+        ],
+        "title": "Study variables"
+      },
+      {
+        "path": [
+          "model",
+          "layers"
+        ],
+        "role": "collection",
+        "title": "Layers"
+      }
+    ],
+    "actionMenus": [
+      {
+        "when": {
+          "scope": "item",
+          "path": [
+            "model",
+            "layers",
+            "*"
+          ]
+        },
+        "entries": [
+          {
+            "action": "delete",
+            "label": "Delete layer"
+          }
+        ]
+      },
+      {
+        "when": {
+          "scope": "collection",
+          "path": [
+            "model",
+            "layers"
+          ]
+        },
+        "entries": [
+          {
+            "action": "add-default",
+            "label": "Add scalar layer"
+          }
+        ]
+      },
+      {
+        "when": {
+          "scope": "item",
+          "path": [
+            "model",
+            "variables",
+            "*"
+          ]
+        },
+        "entries": [
+          {
+            "action": "delete",
+            "label": "Delete variable"
+          }
+        ]
+      },
+      {
+        "when": {
+          "scope": "collection",
+          "path": [
+            "model",
+            "variables"
+          ]
+        },
+        "entries": [
+          {
+            "action": "add-default",
+            "label": "Add study variable"
+          }
+        ]
+      }
+    ],
+    "insertions": [
+      {
+        "action": "add-default",
+        "when": {
+          "scope": "collection",
+          "path": [
+            "model",
+            "layers"
+          ]
+        },
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "factory": "schemaItemTemplate",
+        "variant": "layer"
+      },
+      {
+        "action": "add-default",
+        "when": {
+          "scope": "collection",
+          "path": [
+            "model",
+            "variables"
+          ]
+        },
+        "destination": {
+          "from": "arrayPath",
+          "kind": "array"
+        },
+        "factory": "schemaItemTemplate",
+        "variant": "variable"
+      }
+    ]
+  },
+  "editor": {
+    "schema": "fullmeta-model-editor-ui/1",
+    "roles": {},
+    "overviewNote": "Choose a wave under Physics and a study under Study settings. For multi-variable studies, set bounds in Study variables. Right-click the collection to add a variable.",
+    "panels": []
+  },
+  "dimension": 1,
+  "physics": "scalar",
+  "engine": "scalar/worker.js"
+}

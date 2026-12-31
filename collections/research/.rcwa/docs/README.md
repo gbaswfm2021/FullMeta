@@ -1,6 +1,10 @@
-# RCWA
+# Native optical RCWA
 
-The left tree groups **Definitions**, **Geometry**, **Materials**, **Input**, **Study**, and **Results**. Click the RCWA root for the project overview.
+FullMeta RCWA 3.0.3
+
+For the shared profiles see the [wave guide](../scalar/README.md). For acoustic cells see the [1D](../acoustic/1d/docs/README.md) and [2D](../acoustic/2d/docs/README.md) guides. The harmonic budgets and controls below refer to the native optical solver.
+
+The model tree groups **Physics**, **Geometry**, **Materials**, **Excitation**, **Solver**, **Study** and **Results**. Parameter definitions depend on the selected profile.
 
 In **Definitions → Parameters**, add a symbol, its expression and its unit. For example, define `pitch` with expression `1063.8` and unit `nm`. Enter `pitch` in the grating period field, which displays the value in µm. In **Definitions → Global variables**, define a scalar such as `half_pitch` with expression `pitch/2` and unit `um`. Parameters can reference other parameters. Global variables can also reference parameters and other global variables. These definitions can be used in scalar geometry, index, illumination and Study fields. Enter angle expressions as numerical values in degrees, and keep Fourier orders and slice counts integral.
 

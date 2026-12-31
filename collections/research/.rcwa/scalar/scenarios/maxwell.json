@@ -1,0 +1,168 @@
+{
+  "equation": "maxwell/1",
+  "field": "E",
+  "A": {
+    "mu": -1
+  },
+  "B": {
+    "epsilon": 1
+  },
+  "factorization": "inverse",
+  "orderSign": -1,
+  "ui": {
+    "name": "Vector Maxwell",
+    "launcher": {"family": "Optics", "label": "Vector Maxwell", "hint": "Resolve s and p polarization, including conversion between them. Inspect Jones matrices by diffraction order."},
+    "position": 5,
+    "group": "optics",
+    "title": "Optical materials",
+    "fields": {
+      "period": {
+        "type": "number",
+        "title": "Period (um)",
+        "default": 1.5,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "wavelength": {
+        "type": "number",
+        "title": "Vacuum wavelength (um)",
+        "default": 1,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "ambient": {
+        "type": "number",
+        "title": "Ambient index",
+        "default": 1,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "index": {
+        "type": "number",
+        "title": "Strip index n",
+        "default": 1.5,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "loss": {
+        "type": "number",
+        "title": "Extinction coefficient k",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 1000000000000000.0
+      },
+      "rule": {
+        "title": "TM factorization",
+        "type": "string",
+        "enum": [
+          "Full",
+          "Li"
+        ],
+        "default": "Full"
+      }
+    },
+    "period": [
+      "mul",
+      "period",
+      1e-06
+    ],
+    "frequency": [
+      "div",
+      299792458,
+      [
+        "mul",
+        "wavelength",
+        1e-06
+      ]
+    ],
+    "materials": {
+      "ambient": {
+        "mu": 1.25663706212e-06,
+        "epsilon": [
+          "mul",
+          8.854187812800385e-12,
+          "ambient",
+          "ambient"
+        ]
+      },
+      "bar": {
+        "mu": 1.25663706212e-06,
+        "epsilon": [
+          "pair",
+          [
+            "mul",
+            8.854187812800385e-12,
+            [
+              "sub",
+              [
+                "mul",
+                "index",
+                "index"
+              ],
+              [
+                "mul",
+                "loss",
+                "loss"
+              ]
+            ]
+          ],
+          [
+            "mul",
+            -2,
+            8.854187812800385e-12,
+            "index",
+            "loss"
+          ]
+        ]
+      }
+    },
+    "rules": {
+      "field": "rule",
+      "choices": {
+        "Full": "inverse",
+        "Li": "mixed"
+      }
+    }
+  },
+  "planar": {
+    "dispersion": ["Au", "Ag", "Cu"],
+    "factorizations": {"NVF": "nvf", "Mapped Fourier": "mapped", "Auto": "auto"},
+    "layerMedia": {
+      "Default solid": "bar",
+      "Incident": "ambient",
+      "Exit": "exit"
+    },
+    "fields": {
+      "periodY": {
+        "type": "number",
+        "title": "Y period (um)",
+        "default": 1.23,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "substrate": {
+        "type": "number",
+        "title": "Exit index",
+        "default": 1,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      }
+    },
+    "periodY": [
+      "mul",
+      "periodY",
+      1e-06
+    ],
+    "materials": {
+      "exit": {
+        "mu": 1.25663706212e-06,
+        "epsilon": [
+          "mul",
+          8.854187812800385e-12,
+          "substrate",
+          "substrate"
+        ]
+      }
+    }
+  }
+}

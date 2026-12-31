@@ -1,5 +1,7 @@
 # Acoustic 2D RCWA
 
+FullMeta RCWA 3.0.3
+
 In **collections → research → RCWA → Create Task**, choose **Acoustic 2D**. The [stepped cell with two materials](../../../examples/dual-lattice/rcwa.json) reproduces the 3D FEM comparison. The [slanted opening and triangle](../../../examples/oblique-ring/rcwa.json) demonstrates a five-point sweep.
 
 ## Build the model
@@ -29,4 +31,4 @@ The solver uses exp(+iωt) and an incident pressure of 1 Pa. Materials obey line
 
 **Open** uses open half-spaces by default. **Impedance** matches local FullMeta FEM ports at normal incidence with Z = ρc. Include the air gaps on both sides as explicit layers. Port waves are (p ± Z v_z)/2. Use total pressure minus incident pressure for entrance reflection and total pressure at the exit. Port power is the integral of squared pressure magnitude divided by the incident integral. Totals include all Fourier components, so the propagating orders in the table may sum to less than the total. These boundary conditions generally differ for nonzero transverse wavenumbers.
 
-[Validation data](../validation/comparison.csv) · [Solver notes](../specification/README.md)
+[FEM reference](../validation/fem.csv) · [Solver notes](../specification/README.md)

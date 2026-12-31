@@ -1,0 +1,76 @@
+{
+  "equation": "scalar-divergence/1",
+  "field": "p",
+  "A": {
+    "rho": -1
+  },
+  "B": {
+    "rho": -1,
+    "c": -2
+  },
+  "factorization": "direct",
+  "orderSign": 1,
+  "ui": {
+    "name": "Pressure acoustics",
+    "launcher": {"family": "Acoustics", "label": "Scalar pressure", "hint": "Study pressure diffraction with the shared sweep, convergence and optimization controls."},
+    "position": 1,
+    "group": "pressure",
+    "title": "Pressure materials",
+    "fields": {
+      "period": {
+        "type": "number",
+        "title": "Period (m)",
+        "default": 0.15,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "frequency": {
+        "type": "number",
+        "title": "Frequency (Hz)",
+        "default": 3430,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "rho0": {
+        "type": "number",
+        "title": "Ambient density (kg/m³)",
+        "default": 1.225,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "c0": {
+        "type": "number",
+        "title": "Ambient speed (m/s)",
+        "default": 343,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "rho": {
+        "type": "number",
+        "title": "Strip density (kg/m³)",
+        "default": 3,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      },
+      "c": {
+        "type": "number",
+        "title": "Strip speed (m/s)",
+        "default": 235,
+        "minimum": 1e-12,
+        "maximum": 1000000000000000.0
+      }
+    },
+    "period": "period",
+    "frequency": "frequency",
+    "materials": {
+      "ambient": {
+        "rho": "rho0",
+        "c": "c0"
+      },
+      "bar": {
+        "rho": "rho",
+        "c": "c"
+      }
+    }
+  }
+}

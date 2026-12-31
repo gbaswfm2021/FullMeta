@@ -1,7 +1,7 @@
 import {drawPlot1d as drawBase} from '@fullmeta/graphics';
 import {plot1dColor} from '@fullmeta/module/shared/plots/style.js';
 
-// FullMeta 3.0.1 plot coordinates for isolated samples. Delegate axes and lines to Graphics.
+// Plot coordinates for isolated samples. Delegate axes and lines to Graphics.
 function valueRange(values, minimum, maximum) {
   const hasMinimum = Number.isFinite(Number(minimum)), hasMaximum = Number.isFinite(Number(maximum));
   const measured = values.reduce((range, value) => ({ min: Math.min(range.min, value), max: Math.max(range.max, value) }), { min: Infinity, max: -Infinity });
