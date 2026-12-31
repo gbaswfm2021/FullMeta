@@ -55,6 +55,19 @@ fn write_study_artifacts(directory: &Path, request: &Value, spectrum: &Spectrum)
 
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = env::args_os().skip(1).collect();
+    // The checked operation initializes this SDK in native_study::contracts().
+    // Direct CLI workflows must resolve the same packaged Linux library.
+    #[cfg(target_os = "linux")]
+    {
+        let executable = env::current_exe()?;
+        if let Some(directory) = executable.parent() {
+            let local = directory.join("libfullmeta_core.so");
+            if local.is_file() {
+                fullmeta_core_sdk::configure_library_path(local)?;
+            }
+        }
+    }
+
     if args.len() == 1 && args[0] == "--help" {
         println!("Usage: rcwa-engine --run-study [PROJECT.json]\nRead a FullMeta RCWA task from the file or stdin and write result JSON to stdout.");
         return Ok(());
